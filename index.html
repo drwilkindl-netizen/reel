@@ -2,8 +2,12 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0e0f12">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="reel">
   <title>reel — Creador de Reels para Instagram</title>
   <meta name="description" content="Escribe un tema y crea un Reel vertical 9:16 listo para Instagram: guion por escenas, subtítulos animados, música, descripción con hashtags y descarga directa en video.">
 
@@ -37,6 +41,13 @@
           <span class="engine-dot" aria-hidden="true"></span>
           <span class="engine-status-label" id="engine-status-label">Motor rápido</span>
         </span>
+
+        <button type="button" class="btn btn-sm btn-primary" id="install-app-btn" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span class="btn-label">Instalar</span>
+        </button>
 
         <button type="button" class="btn btn-sm" id="open-history-btn" command="show-modal" commandfor="history-dialog">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

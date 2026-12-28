@@ -271,6 +271,10 @@ button {
   transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
 }
 
+.btn[hidden] {
+  display: none;
+}
+
 .btn:hover:not(:disabled) {
   background: var(--surface-hover);
   border-color: var(--border-strong);
@@ -1273,9 +1277,15 @@ dialog::backdrop {
 }
 
 @media (max-width: 760px) {
+  .topbar {
+    padding-block-start: max(0.65rem, env(safe-area-inset-top));
+    padding-inline: max(0.85rem, env(safe-area-inset-left)) max(0.85rem, env(safe-area-inset-right));
+  }
+
   .studio-grid {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
+    padding-block-end: env(safe-area-inset-bottom);
   }
 
   .panel-controls,
@@ -1287,6 +1297,7 @@ dialog::backdrop {
     border-inline: 0;
     border-block-end: 1px solid var(--border-subtle);
     max-block-size: none;
+    padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
   }
 
   .brand-subtitle,
@@ -1300,6 +1311,14 @@ dialog::backdrop {
 
   .topbar-actions .btn {
     padding-inline: 0.65rem;
+    min-block-size: 40px;
+  }
+
+  .btn,
+  .input,
+  .select,
+  .chip {
+    min-block-size: 40px;
   }
 }
 

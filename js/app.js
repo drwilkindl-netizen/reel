@@ -1043,3 +1043,30 @@ applyReel(initialReel, { save: !existingHistory.length, autoScroll: false });
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => renderFrame());
 }
+
+// Register Service Worker for mobile PWA install & offline cache
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// Optional native install prompt hook on Android Chrome
+let deferredInstallPrompt = null;
+const installBtn = document.getElementById('install-app-btn');
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (installBtn) installBtn.hidden = false;
+});
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installBtn.hidden = true;
+    if (outcome === 'accepted') showToast('¡reel instalada en tu dispositivo!');
+  });
+}
+
