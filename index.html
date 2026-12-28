@@ -1,0 +1,400 @@
+// ./js/extras.js — Optimizado para celular, avatares grandes y texto llamativo
+
+// ── 1. MÚSICA PROPIA (MP3 / WAV) ───────────────────────────────
+const customAudioInput = document.getElementById('custom-audio-input');
+const musicVolumeRange = document.getElementById('music-volume-range');
+const playToggleBtn = document.getElementById('play-toggle-btn');
+const restartBtn = document.getElementById('restart-btn');
+const muteToggleBtn = document.getElementById('mute-toggle-btn');
+const previewFrame = document.getElementById('preview-frame');
+
+const customAudio = new Audio();
+customAudio.loop = true;
+customAudio.preload = 'auto';
+customAudio.volume = parseFloat(musicVolumeRange?.value || '0.6');
+
+customAudioInput?.addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  if (customAudio.src) URL.revokeObjectURL(customAudio.src);
+  customAudio.src = URL.createObjectURL(file);
+  customAudio.load();
+});
+
+musicVolumeRange?.addEventListener('input', (e) => {
+  customAudio.volume = parseFloat(e.target.value);
+});
+
+playToggleBtn?.addEventListener('click', () => {
+  if (!customAudio.src) return;
+  requestAnimationFrame(() => {
+    const playing = previewFrame?.dataset.playing === 'true';
+    if (playing) {
+      customAudio.play().catch(() => {});
+    } else {
+      customAudio.pause();
+    }
+  });
+});
+
+restartBtn?.addEventListener('click', () => {
+  if (!customAudio.src) return;
+  customAudio.currentTime = 0;
+});
+
+muteToggleBtn?.addEventListener('click', () => {
+  customAudio.muted = !customAudio.muted;
+});
+
+// ── 2. AVATAR GRANDE Y TEXTO LLAMATIVO (ADAPTADO A CELULAR) ─────
+const avatarStyleSelect = document.getElementById('avatar-style-select');
+const avatarPositionSelect = document.getElementById('avatar-position-select');
+// Si tienes un input para el texto en pantalla, lo detecta automáticamente:
+const captionTextInput =
+  document.getElementById('avatar-text-input') ||
+  document.getElementById('ig-caption-box');
+
+let overlayCanvas = document.getElementById('avatar-overlay-canvas');
+if (!overlayCanvas && previewFrame) {
+  overlayCanvas = document.createElement('canvas');
+  overlayCanvas.id = 'avatar-overlay-canvas';
+  overlayCanvas.width = 540;
+  overlayCanvas.height = 960;
+  overlayCanvas.style.cssText =
+    'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;object-fit:cover;';
+  previewFrame.appendChild(overlayCanvas);
+}
+
+// Asegura que el contenedor se adapte bien a pantallas de celular
+if (previewFrame) {
+  previewFrame.style.maxWidth = '100%';
+  previewFrame.style.position = previewFrame.style.position || 'relative';
+  previewFrame.style.overflow = 'hidden';
+}
+
+const oCtx = overlayCanvas?.getContext('2d');
+let avatarTime = 0;
+let rafId = null;
+let lastFrameTime = 0;
+const FRAME_INTERVAL = 1000 / 30; // 30 fps estables
+
+// Función auxiliar para dibujar texto grande, llamativo y con ajuste de línea
+function drawBoldBannerText(ctx, text, centerX, startY, maxWidth) {
+  if (!text) return;
+  const isMobile = window.innerWidth <= 768;
+  const fontSize = isMobile ? 42 : 36;
+  ctx.save();
+  ctx.font = `900 ${fontSize}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.miterLimit = 2;
+
+  const words = text.trim().split(/\s+/).slice(0, 12); // Máx. 12 palabras visibles
+  const lines = [];
+  let currentLine = '';
+
+  for (const word of words) {
+    const testLine = currentLine ? `${currentLine} ${word}` : word;
+    if (ctx.measureText(testLine).width > maxWidth && currentLine) {
+      lines.push(currentLine);
+      currentLine = word;
+    } else {
+      currentLine = testLine;
+    }
+  }
+  if (currentLine) lines.push(currentLine);
+
+  const lineHeight = fontSize * 1.18;
+  const visibleLines = lines.slice(0, 3); // Máx. 3 líneas limpias
+
+  visibleLines.forEach((line, i) => {
+    const y = startY + i * lineHeight;
+    // Sombra fuerte para destacar sobre cualquier fondo
+    ctx.shadowColor = 'rgba(0,0,0,0.65)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 4;
+
+    // Borde grueso negro
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 10;
+    ctx.strokeText(line.toUpperCase(), centerX, y);
+
+    // Relleno amarillo/blanco muy llamativo
+    ctx.fillStyle = i === 0 ? '#facc15' : '#ffffff';
+    ctx.fillText(line.toUpperCase(), centerX, y);
+  });
+
+  ctx.restore();
+}
+
+function drawAvatar(time) {
+  if (!oCtx || !overlayCanvas || !avatarStyleSelect) return;
+  const W = overlayCanvas.width;
+  const H = overlayCanvas.height;
+  oCtx.clearRect(0, 0, W, H);
+
+  const style = avatarStyleSelect.value;
+  if (style === 'none') return;
+
+  // Escala más grande para que luzca protagonista en celular
+  const scale = window.innerWidth <= 768 ? 1.55 : 1.35;
+  const pos = avatarPositionSelect?.value || 'bottom-center';
+  const baseX = pos === 'bottom-left' ? 140 : pos === 'bottom-right' ? W - 140 : W / 2;
+  const baseY = H - 185;
+
+  const bob = Math.sin(time * 4) * (style === 'walking' ? 9 : 4);
+  const armWave = Math.sin(time * 6) * (style === 'wave' ? 0.65 : 0.15);
+  const legSwing = style === 'walking' ? Math.sin(time * 7) * 0.45 : 0;
+
+  oCtx.save();
+  oCtx.translate(baseX, baseY + bob);
+  oCtx.scale(scale, scale);
+
+  // Sombra en el suelo
+  oCtx.fillStyle = 'rgba(0,0,0,0.35)';
+  oCtx.beginPath();
+  oCtx.ellipse(0, 88, 44, 11, 0, 0, Math.PI * 2);
+  oCtx.fill();
+
+  // Piernas (animadas si camina)
+  oCtx.save();
+  oCtx.translate(-14, 52);
+  oCtx.rotate(legSwing);
+  oCtx.fillStyle = '#1e293b';
+  oCtx.beginPath();
+  oCtx.roundRect(-8, 0, 16, 36, 7);
+  oCtx.fill();
+  oCtx.restore();
+
+  oCtx.save();
+  oCtx.translate(14, 52);
+  oCtx.rotate(-legSwing);
+  oCtx.fillStyle = '#1e293b';
+  oCtx.beginPath();
+  oCtx.roundRect(-8, 0, 16, 36, 7);
+  oCtx.fill();
+  oCtx.restore();
+
+  // Brazo izquierdo
+  oCtx.save();
+  oCtx.translate(-32, 4);
+  oCtx.rotate(0.25 - armWave * 0.5);
+  oCtx.fillStyle = '#2563eb';
+  oCtx.beginPath();
+  oCtx.roundRect(-7, 0, 14, 44, 7);
+  oCtx.fill();
+  oCtx.fillStyle = '#f5cfa0';
+  oCtx.beginPath();
+  oCtx.arc(0, 44, 7.5, 0, Math.PI * 2);
+  oCtx.fill();
+  oCtx.restore();
+
+  // Cuerpo / torso llamativo
+  oCtx.fillStyle = '#2563eb';
+  oCtx.beginPath();
+  oCtx.roundRect(-30, -14, 60, 72, 18);
+  oCtx.fill();
+
+  // Cuello
+  oCtx.fillStyle = '#eab685';
+  oCtx.fillRect(-8, -22, 16, 12);
+
+  // Cabeza más grande
+  oCtx.fillStyle = '#f5cfa0';
+  oCtx.beginPath();
+  oCtx.arc(0, -40, 26, 0, Math.PI * 2);
+  oCtx.fill();
+
+  // Cabello estilizado
+  oCtx.fillStyle = '#1e1b4b';
+  oCtx.beginPath();
+  oCtx.arc(0, -46, 26, Math.PI, Math.PI * 2);
+  oCtx.fill();
+
+  // Ojos expresivos con brillo
+  oCtx.fillStyle = '#111827';
+  oCtx.beginPath();
+  oCtx.arc(-9, -42, 3.2, 0, Math.PI * 2);
+  oCtx.arc(9, -42, 3.2, 0, Math.PI * 2);
+  oCtx.fill();
+  oCtx.fillStyle = '#ffffff';
+  oCtx.beginPath();
+  oCtx.arc(-8, -43.5, 1.1, 0, Math.PI * 2);
+  oCtx.arc(10, -43.5, 1.1, 0, Math.PI * 2);
+  oCtx.fill();
+
+  // Boca animada
+  const mouthOpen =
+    style === 'presenter' ? Math.abs(Math.sin(time * 10)) * 5.5 + 2 : 2.5;
+  oCtx.fillStyle = '#991b1b';
+  oCtx.beginPath();
+  oCtx.ellipse(0, -29, 7, mouthOpen, 0, 0, Math.PI * 2);
+  oCtx.fill();
+
+  // Brazo derecho (saludo / presentador)
+  oCtx.save();
+  oCtx.translate(32, 4);
+  oCtx.rotate(-0.7 + armWave);
+  oCtx.fillStyle = '#2563eb';
+  oCtx.beginPath();
+  oCtx.roundRect(-7, 0, 14, 46, 7);
+  oCtx.fill();
+  oCtx.fillStyle = '#f5cfa0';
+  oCtx.beginPath();
+  oCtx.arc(0, 46, 7.5, 0, Math.PI * 2);
+  oCtx.fill();
+  oCtx.restore();
+
+  oCtx.restore();
+
+  // Dibuja el texto llamativo arriba del avatar si hay texto en la caja
+  const rawText = captionTextInput?.value?.trim();
+  if (rawText) {
+    drawBoldBannerText(oCtx, rawText, W / 2, 130, W - 70);
+  }
+}
+
+function tick(now) {
+  if (previewFrame?.dataset.playing !== 'true') {
+    rafId = null;
+    return;
+  }
+  if (now - lastFrameTime >= FRAME_INTERVAL) {
+    lastFrameTime = now;
+    avatarTime += 0.05;
+    drawAvatar(avatarTime);
+  }
+  rafId = requestAnimationFrame(tick);
+}
+
+function syncPlaybackLoop() {
+  if (previewFrame?.dataset.playing === 'true') {
+    if (!rafId) {
+      lastFrameTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+  } else {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    drawAvatar(avatarTime);
+  }
+}
+
+if (previewFrame) {
+  const observer = new MutationObserver(syncPlaybackLoop);
+  observer.observe(previewFrame, { attributes: true, attributeFilter: ['data-playing'] });
+}
+
+avatarStyleSelect?.addEventListener('change', () => drawAvatar(avatarTime));
+avatarPositionSelect?.addEventListener('change', () => drawAvatar(avatarTime));
+captionTextInput?.addEventListener('input', () => drawAvatar(avatarTime));
+window.addEventListener('resize', () => drawAvatar(avatarTime));
+drawAvatar(0);
+
+// ── 3. CONEXIÓN Y PUBLICACIÓN EN INSTAGRAM (GRAPH API) ─────────
+const igDialog = document.getElementById('ig-connect-dialog');
+const igUserIdInput = document.getElementById('ig-user-id-input');
+const igTokenInput = document.getElementById('ig-token-input');
+const igVideoUrlInput = document.getElementById('ig-video-url-input');
+const igStatusLabel = document.getElementById('ig-status-label');
+const igPublishStatus = document.getElementById('ig-publish-status');
+const igCaptionBox = document.getElementById('ig-caption-box');
+
+const IG_STORAGE_KEY = 'reel_ig_credentials';
+
+function loadIgCreds() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(IG_STORAGE_KEY) || '{}');
+    if (saved.userId) igUserIdInput.value = saved.userId;
+    if (saved.token) igTokenInput.value = saved.token;
+    if (saved.userId && saved.token && igStatusLabel) {
+      igStatusLabel.textContent = 'IG Conectado';
+    }
+  } catch {}
+}
+loadIgCreds();
+
+document.getElementById('publish-ig-btn')?.addEventListener('click', () => {
+  igDialog?.showModal();
+});
+
+document.getElementById('ig-close-x')?.addEventListener('click', () => {
+  igDialog?.close();
+});
+
+document.getElementById('ig-settings-form')?.addEventListener('submit', () => {
+  const userId = igUserIdInput.value.trim();
+  const token = igTokenInput.value.trim();
+  localStorage.setItem(IG_STORAGE_KEY, JSON.stringify({ userId, token }));
+  if (igStatusLabel) {
+    igStatusLabel.textContent = userId && token ? 'IG Conectado' : 'Conectar IG';
+  }
+});
+
+document.getElementById('clear-ig-btn')?.addEventListener('click', () => {
+  localStorage.removeItem(IG_STORAGE_KEY);
+  igUserIdInput.value = '';
+  igTokenInput.value = '';
+  if (igStatusLabel) igStatusLabel.textContent = 'Conectar IG';
+});
+
+document.getElementById('ig-publish-now-btn')?.addEventListener('click', async () => {
+  const userId = igUserIdInput.value.trim();
+  const token = igTokenInput.value.trim();
+  const videoUrl = igVideoUrlInput.value.trim();
+  const caption = igCaptionBox?.value || '';
+
+  if (!userId || !token || !videoUrl) {
+    igPublishStatus.hidden = false;
+    igPublishStatus.textContent = 'Completa User ID, Access Token y la URL pública del video MP4.';
+    return;
+  }
+
+  igPublishStatus.hidden = false;
+  igPublishStatus.textContent = 'Creando contenedor del Reel en Instagram...';
+
+  try {
+    const createRes = await fetch(
+      `https://graph.facebook.com/v21.0/${encodeURIComponent(userId)}/media`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          media_type: 'REELS',
+          video_url: videoUrl,
+          caption,
+          access_token: token,
+        }),
+      }
+    );
+    const createData = await createRes.json();
+    if (!createRes.ok || !createData.id) {
+      throw new Error(createData.error?.message || 'No se pudo crear el contenedor.');
+    }
+
+    igPublishStatus.textContent = 'Publicando Reel en tu cuenta...';
+
+    const publishRes = await fetch(
+      `https://graph.facebook.com/v21.0/${encodeURIComponent(userId)}/media_publish`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          creation_id: createData.id,
+          access_token: token,
+        }),
+      }
+    );
+    const publishData = await publishRes.json();
+    if (!publishRes.ok || !publishData.id) {
+      throw new Error(publishData.error?.message || 'No se pudo publicar el Reel.');
+    }
+
+    igPublishStatus.textContent = `¡Reel publicado con éxito! ID: ${publishData.id}`;
+  } catch (err) {
+    igPublishStatus.textContent = `Error: ${err.message}`;
+  }
+});
