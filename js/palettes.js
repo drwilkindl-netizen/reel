@@ -1,0 +1,113 @@
+// Visual palettes, caption presets, music styles, and quick Spanish topics for reel
+
+export const PALETTES = {
+  coral: {
+    id: 'coral',
+    name: 'Coral',
+    swatch: 'linear-gradient(135deg, #1b1111 0%, #c84b26 55%, #ff9a52 100%)',
+    bgStops: ['#120b0c', '#2b1310', '#160d0e'],
+    orbA: 'rgba(242, 107, 58, 0.42)',
+    orbB: 'rgba(255, 179, 92, 0.28)',
+    orbC: 'rgba(210, 62, 46, 0.22)',
+    accent: '#ff7d47',
+    accentSoft: 'rgba(255, 125, 71, 0.2)',
+    text: '#fbf8f6',
+    subtext: '#e6cfc6',
+    highlightBg: '#f26b3a',
+    highlightText: '#140b08',
+    grain: 0.055,
+  },
+  obsidian: {
+    id: 'obsidian',
+    name: 'Oro',
+    swatch: 'linear-gradient(135deg, #111216 0%, #5b4927 60%, #e6b85c 100%)',
+    bgStops: ['#0b0c10', '#1c1a15', '#101116'],
+    orbA: 'rgba(230, 184, 92, 0.34)',
+    orbB: 'rgba(180, 188, 204, 0.2)',
+    orbC: 'rgba(166, 118, 42, 0.24)',
+    accent: '#f0c467',
+    accentSoft: 'rgba(240, 196, 103, 0.18)',
+    text: '#f7f6f2',
+    subtext: '#d5cfbf',
+    highlightBg: '#f0c467',
+    highlightText: '#171209',
+    grain: 0.05,
+  },
+  studio: {
+    id: 'studio',
+    name: 'Azul',
+    swatch: 'linear-gradient(135deg, #0d1421 0%, #1d4d82 60%, #63b3ed 100%)',
+    bgStops: ['#080e18', '#10253f', '#0a1220'],
+    orbA: 'rgba(59, 152, 232, 0.38)',
+    orbB: 'rgba(116, 204, 244, 0.24)',
+    orbC: 'rgba(30, 80, 148, 0.28)',
+    accent: '#5fb6ff',
+    accentSoft: 'rgba(95, 182, 255, 0.2)',
+    text: '#f4f8fc',
+    subtext: '#c2d5e8',
+    highlightBg: '#5fb6ff',
+    highlightText: '#061421',
+    grain: 0.045,
+  },
+  emerald: {
+    id: 'emerald',
+    name: 'Esmeralda',
+    swatch: 'linear-gradient(135deg, #0b1714 0%, #1b6b56 60%, #52d1a0 100%)',
+    bgStops: ['#07120f', '#0e2d25', '#091512'],
+    orbA: 'rgba(58, 196, 146, 0.36)',
+    orbB: 'rgba(130, 224, 186, 0.2)',
+    orbC: 'rgba(20, 110, 88, 0.26)',
+    accent: '#4cd9a3',
+    accentSoft: 'rgba(76, 217, 163, 0.18)',
+    text: '#f4fbf8',
+    subtext: '#beded1',
+    highlightBg: '#4cd9a3',
+    highlightText: '#061710',
+    grain: 0.048,
+  },
+  cream: {
+    id: 'cream',
+    name: 'Editorial',
+    swatch: 'linear-gradient(135deg, #f3ede4 0%, #dfd2c0 65%, #c95d37 100%)',
+    bgStops: ['#f4eee5', '#ebe1d2', '#f0e7db'],
+    orbA: 'rgba(214, 102, 58, 0.18)',
+    orbB: 'rgba(180, 152, 118, 0.22)',
+    orbC: 'rgba(242, 166, 118, 0.18)',
+    accent: '#c94c24',
+    accentSoft: 'rgba(201, 76, 36, 0.13)',
+    text: '#1b1815',
+    subtext: '#574e44',
+    highlightBg: '#1b1815',
+    highlightText: '#f7f1e8',
+    grain: 0.035,
+  },
+};
+
+export const CAPTION_STYLES = [
+  { id: 'bold-pop', name: 'Impacto Viral' },
+  { id: 'editorial', name: 'Editorial' },
+  { id: 'cinema-card', name: 'Tarjeta' },
+  { id: 'typewriter', name: 'Minimalista' },
+];
+
+export const TONES = [
+  { id: 'viral', name: 'Viral Rápido' },
+  { id: 'educativo', name: 'Educativo' },
+  { id: 'storytelling', name: 'Storytelling' },
+  { id: 'motivacional', name: 'Motivacional' },
+  { id: 'producto', name: 'Venta / Producto' },
+];
+
+export const MUSIC_MOODS = [
+  { id: 'lofi', name: 'Lo-Fi Chill' },
+  { id: 'urban', name: 'Pulso Urbano' },
+  { id: 'epic', name: 'Inspirador Suave' },
+  { id: 'none', name: 'Sin música' },
+];
+
+export const QUICK_TOPICS = [
+  '3 hábitos para ser más productivo',
+  'Cómo preparar café perfecto',
+  'Errores al empezar en el gym',
+  'Cómo ahorrar dinero cada mes',
+];

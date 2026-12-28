@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="reel">
+  <defs>
+    <linearGradient id="rim" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f2f4f8"/>
+      <stop offset="55%" stop-color="#b6bcc8"/>
+      <stop offset="100%" stop-color="#7c8290"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="18" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff934f"/>
+      <stop offset="100%" stop-color="#e84f2b"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#131419"/>
+  <!-- Outer reel rim with coral accent ring -->
+  <circle cx="32" cy="32" r="22" stroke="url(#coral)" stroke-width="2.5" opacity="0.9"/>
+  <circle cx="32" cy="32" r="24" stroke="url(#rim)" stroke-width="3"/>
+  <!-- Reel sprocket holes around perimeter -->
+  <circle cx="32" cy="14" r="3" fill="#131419" stroke="url(#rim)" stroke-width="1.6"/>
+  <circle cx="17" cy="22" r="2.7" fill="#131419" stroke="url(#rim)" stroke-width="1.6"/>
+  <circle cx="47" cy="22" r="2.7" fill="#131419" stroke="url(#rim)" stroke-width="1.6"/>
+  <circle cx="32" cy="50" r="3" fill="#131419" stroke="url(#rim)" stroke-width="1.6"/>
+  <!-- Stylized geometric W spokes -->
+  <path d="M16.5 28.5L23.5 45L32 32.5L40.5 45L47.5 28.5" stroke="url(#rim)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Center play hub -->
+  <circle cx="32" cy="30" r="9.5" fill="#1a1c22" stroke="url(#rim)" stroke-width="1.8"/>
+  <path d="M29.4 25.3L37.4 30L29.4 34.7Z" fill="url(#coral)"/>
+</svg>
