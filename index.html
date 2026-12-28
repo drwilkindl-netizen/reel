@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WDL Salud Studio PRO — 216 Plantillas + 100 Consejos + Figuritas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Playfair+Display:wght@700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131823;
+      --panel-2: #1b2232;
+      --border: #2a3449;
+      --text: #f3f6fb;
+      --muted: #9aa8bf;
+      --accent: #10b981;
+      --accent-2: #06b6d4;
+      --ig: #e1306c;
+      --tt: #fe2c55;
+      --wa: #25d366;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; }
+
+    .app {
+      display: grid;
+      grid-template-columns: 360px 1fr 380px;
+      grid-template-rows: 60px 1fr;
+      height: 100vh;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      background: #131823;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1rem; }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #051412;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .inspector {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 14px;
+      gap: 12px;
+    }
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      gap: 12px;
+      background: radial-gradient(circle at center, #161f31 0%, #0b0e14 72%);
+      overflow-y: auto;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 12px 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-panel { display: none; flex: 1; overflow-y: auto; padding: 12px; flex-direction: column; gap: 10px; }
+    .tab-panel.active { display: flex; }
+
+    input[type="text"], input[type="password"], input[type="url"], textarea, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 70px; line-height: 1.4; }
+    label { font-size: 0.72rem; color: var(--muted); font-weight: 700; display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .chips { display: flex; gap: 5px; flex-wrap: wrap; }
+    .chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: rgba(16,185,129,0.16); border-color: var(--accent); color: var(--accent); }
+
+    .template-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .tpl-card {
+      aspect-ratio: 9 / 12;
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 2px solid transparent;
+      transition: transform 0.14s, border-color 0.14s;
+    }
+    .tpl-card:hover { transform: translateY(-2px); }
+    .tpl-card.selected { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+    .tpl-tag {
+      font-size: 0.6rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 6px;
+      border-radius: 6px;
+      width: fit-content;
+      letter-spacing: 0.04em;
+    }
+    .tpl-title { font-size: 0.8rem; font-weight: 800; line-height: 1.25; }
+    .tpl-meta { font-size: 0.64rem; font-weight: 600; opacity: 0.9; }
+
+    .tip-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      cursor: pointer;
+    }
+    .tip-card:hover { border-color: var(--accent); }
+    .tip-cat { font-size: 0.67rem; color: var(--accent); font-weight: 800; text-transform: uppercase; margin-bottom: 3px; display: flex; justify-content: space-between; }
+    .tip-hook { font-size: 0.85rem; font-weight: 700; margin-bottom: 3px; }
+    .tip-body { font-size: 0.76rem; color: var(--muted); line-height: 1.35; }
+
+    .canvas-shell {
+      position: relative;
+      height: min(69vh, 660px);
+      aspect-ratio: 9 / 16;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.58);
+      border: 1px solid rgba(255,255,255,0.16);
+      background: #000;
+    }
+    #previewCanvas { width: 100%; height: 100%; display: block; }
+    .fps-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0,0,0,0.65);
+      color: #34d399;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .transport {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--panel-2);
+    }
+    .btn:hover { filter: brightness(1.12); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #051412; border: none; }
+    .btn-ig { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); border: none; color: #fff; }
+    .btn-tt { background: #111; border: 1px solid var(--tt); color: #fff; }
+    .btn-wa { background: var(--wa); color: #05200e; border: none; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-block { width: 100%; }
+
+    .card-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sched-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+    .sched-item small { color: var(--muted); display: block; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .status-line { font-size: 0.76rem; color: #34d399; background: rgba(16,185,129,0.1); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(16,185,129,0.3); }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #10b981;
+      color: #051412;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 120;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; height: auto; }
+      .sidebar { max-height: 440px; border-right: none; border-bottom: 1px solid var(--border); }
+      .inspector { border-left: none; border-top: 1px solid var(--border); }
+      .canvas-shell { height: 60vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="brand-badge">WDL</span>
+        <span>Salud Studio PRO <small style="color:var(--muted);font-weight:500;">216 plantillas · 100 consejos · Figuritas</small></span>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="btnOpenApi">⚙️ Conectar APIs</button>
+        <button class="btn" id="btnRandom">🎲 Aleatorio</button>
+        <button class="btn" id="btnCover">🖼️ Portada PNG</button>
+        <button class="btn btn-primary" id="btnExport">🎬 Exportar Video</button>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tpls">Plantillas (216)</button>
+        <button class="tab-btn" data-tab="tips">Consejos (100)</button>
+        <button class="tab-btn" data-tab="sched">Agenda</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-tpls">
+        <input type="text" id="tplSearch" placeholder="Buscar categoría, color o #..." />
+        <div class="chips" id="catChips"></div>
+        <div class="template-grid" id="tplGrid"></div>
+      </div>
+
+      <div class="tab-panel" id="tab-tips">
+        <input type="text" id="tipSearch" placeholder="Buscar en los 100 consejos..." />
+        <div class="chips" id="tipChips"></div>
+        <div id="tipList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div class="tab-panel" id="tab-sched">
+        <div class="card-box">
+          <label>Programar publicación</label>
+          <select id="schedNet">
+            <option value="Instagram Reels">Instagram Reels</option>
+            <option value="TikTok">TikTok</option>
+            <option value="Instagram + TikTok">Instagram + TikTok</option>
+            <option value="Estado WhatsApp">Estado WhatsApp</option>
+          </select>
+          <input type="datetime-local" id="schedDate" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:10px;font-family:inherit;" />
+          <button class="btn btn-primary btn-block" id="btnAddSched">➕ Guardar en Agenda</button>
+        </div>
+        <div id="schedList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </aside>
+
+    <main class="stage-wrap">
+      <div class="canvas-shell">
+        <canvas id="previewCanvas" width="1080" height="1920"></canvas>
+        <div class="fps-badge" id="fpsBadge">60 FPS</div>
+      </div>
+      <div class="transport">
+        <button class="btn" id="btnPlayPause">⏸️ Pausar</button>
+        <button class="btn" id="btnRestart">⏮️ Reiniciar</button>
+        <button class="btn" id="btnAudio">🔇 Audio</button>
+        <label class="btn" style="margin:0;cursor:pointer;">
+          🎵 MP3
+          <input type="file" id="audioUpload" accept="audio/*" hidden />
+        </label>
+        <span id="timeLabel" style="font-size:0.78rem;color:var(--muted);min-width:66px;text-align:center;">0.0 / 12s</span>
+      </div>
+    </main>
+
+    <section class="inspector">
+      <div class="card-box">
+        <label>Gancho / Título principal</label>
+        <input type="text" id="inTitle" />
+        <label>Consejo de salud (cuerpo legible)</label>
+        <textarea id="inBody"></textarea>
+        <label>Recomendación médica obligatoria</label>
+        <input type="text" id="inMedical" value="Si con esto no mejora, consulte a su médico." />
+        <label>Llamada a la acción (CTA)</label>
+        <input type="text" id="inCta" />
+        <label>Firma / Usuario</label>
+        <input type="text" id="inHandle" value="@drwilkindl · Salud Preventiva" />
+      </div>
+
+      <div class="card-box">
+        <label>Figurita animada (dibujo en palitos)</label>
+        <select id="inFigure">
+          <option value="auto" selected>Automática según el tema</option>
+          <option value="pregnancy">Embarazada (mujer embarazada)</option>
+          <option value="water">Bebiendo agua (Hidratación)</option>
+          <option value="sleep">Durmiendo con Zzz (Sueño)</option>
+          <option value="food">Con manzana (Nutrición)</option>
+          <option value="cardio">Caminando + corazón (Cardio)</option>
+          <option value="mental">Meditando (Salud Mental)</option>
+          <option value="posture">Estirando espalda (Postura)</option>
+          <option value="shield">Con escudo (Inmunidad)</option>
+          <option value="eyes">Descanso visual (Ojos)</option>
+          <option value="breath">Respirando (Respiración)</option>
+          <option value="strength">Levantando pesas (Huesos)</option>
+          <option value="doctor">Chequeo médico (Prevención)</option>
+          <option value="none">Sin figurita</option>
+        </select>
+        <div class="btn-row">
+          <div>
+            <label>Duración</label>
+            <select id="inDuration">
+              <option value="8">8 segundos</option>
+              <option value="12" selected>12 segundos</option>
+              <option value="15">15 segundos</option>
+              <option value="20">20 segundos</option>
+            </select>
+          </div>
+          <div>
+            <label>Movimiento</label>
+            <select id="inMotion">
+              <option value="float" selected>Flotación suave</option>
+              <option value="pulse">Pulso editorial</option>
+              <option value="wave">Ondas orgánicas</option>
+              <option value="particles">Partículas zen</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <label>Caption + Hashtags</label>
+        <textarea id="inCaption" style="min-height:92px;"></textarea>
+        <button class="btn btn-block" id="btnCopyCaption">📋 Copiar Caption</button>
+      </div>
+
+      <div class="card-box">
+        <label>Publicación Automática Directa</label>
+        <input type="url" id="inVideoUrl" placeholder="URL pública HTTPS del video (.mp4) para Auto-Publicar" />
+        <div class="btn-row">
+          <button class="btn btn-ig" id="btnAutoIG">Auto Reel IG</button>
+          <button class="btn btn-tt" id="btnAutoTT">Auto TikTok</button>
+        </div>
+        <button class="btn btn-wa btn-block" id="btnWA">💬 Compartir Plantilla en WhatsApp</button>
+        <small id="publishStatus" style="color:var(--muted);font-size:0.72rem;line-height:1.35;">
+          En móvil envía la <b>imagen PNG completa + texto</b> directo a WhatsApp. En PC descarga la imagen y abre WhatsApp con el mensaje listo.
+        </small>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal APIs Instagram & TikTok -->
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal">
+      <div class="modal-header">
+        <strong>Conectar Instagram Reels y TikTok</strong>
+        <button class="btn" id="btnCloseApi" style="padding:4px 10px;">✕</button>
+      </div>
+      <div class="status-line">
+        Las llaves se guardan únicamente en tu navegador (localStorage). Nunca se envían a terceros.
+      </div>
+      <div class="card-box">
+        <label>Instagram Graph API — User ID</label>
+        <input type="text" id="apiIgUser" placeholder="Ej: 17841400000000000" />
+        <label>Instagram Graph API — Access Token</label>
+        <input type="password" id="apiIgToken" placeholder="EAAG..." />
+      </div>
+      <div class="card-box">
+        <label>TikTok — Access Token o Webhook (Make/n8n/Zapier)</label>
+        <input type="url" id="apiTtWebhook" placeholder="https://hook.us1.make.com/..." />
+        <input type="password" id="apiTtToken" placeholder="Opcional: TikTok Content Posting Bearer Token" />
+      </div>
+      <button class="btn btn-primary btn-block" id="btnSaveApi">💾 Guardar Configuración</button>
+    </div>
+  </div>
+
+  <div id="toast">Listo</div>
+
+  <script>
+    (() => {
+      const DEFAULT_MEDICAL_ADVICE = 'Si con esto no mejora, consulte a su médico.';
+
+      const CATEGORIES = [
+        'Hidratación', 'Sueño', 'Nutrición', 'Cardio', 'Salud Mental', 'Postura',
+        'Inmunidad', 'Ojos y Pantallas', 'Respiración', 'Metabolismo', 'Huesos', 'Prevención'
+      ];
+
+      const PALETTES = [
+        { name: 'Esmeralda Pro', bg1: '#064e3b', bg2: '#022c22', card: 'rgba(2, 20, 15, 0.78)', accent: '#34d399', text: '#ffffff', body: '#e6f9f2', font: 'Inter' },
+        { name: 'Crema Editorial', bg1: '#f8f2e9', bg2: '#e9decb', card: 'rgba(255, 255, 255, 0.92)', accent: '#9a3412', text: '#111827', body: '#1f2937', font: 'Playfair Display' },
+        { name: 'Azul Clínico', bg1: '#0c4a6e', bg2: '#072235', card: 'rgba(6, 20, 34, 0.80)', accent: '#38bdf8', text: '#ffffff', body: '#e0f2fe', font: 'Space Grotesk' },
+        { name: 'Salvia Claro', bg1: '#e6efe9', bg2: '#cbdfd1', card: 'rgba(255, 255, 255, 0.92)', accent: '#14532d', text: '#0f1f17', body: '#1e3529', font: 'Inter' },
+        { name: 'Coral Suave', bg1: '#fff1f2', bg2: '#ffdce0', card: 'rgba(255, 255, 255, 0.94)', accent: '#be123c', text: '#1f0910', body: '#3b1520', font: 'Inter' },
+        { name: 'Grafito Nítido', bg1: '#18181b', bg2: '#09090b', card: 'rgba(24, 24, 27, 0.88)', accent: '#22d3ee', text: '#ffffff', body: '#e4e4e7', font: 'Space Grotesk' },
+        { name: 'Lavanda Oscuro', bg1: '#2e1065', bg2: '#14052e', card: 'rgba(18, 7, 42, 0.82)', accent: '#c084fc', text: '#ffffff', body: '#f3e8ff', font: 'Inter' },
+        { name: 'Blanco Médico', bg1: '#f8fafc', bg2: '#e2e8f0', card: 'rgba(255, 255, 255, 0.96)', accent: '#0369a1', text: '#0f172a', body: '#1e293b', font: 'Inter' },
+        { name: 'Teal Vital', bg1: '#115e59', bg2: '#042f2e', card: 'rgba(3, 28, 27, 0.80)', accent: '#2dd4bf', text: '#ffffff', body: '#e6fffa', font: 'Space Grotesk' },
+        { name: 'Arena Zen', bg1: '#f5efe4', bg2: '#e4d7c1', card: 'rgba(255, 255, 255, 0.92)', accent: '#854d0e', text: '#1c1917', body: '#292524', font: 'Playfair Display' },
+        { name: 'Índigo Salud', bg1: '#1e1b4b', bg2: '#0f172a', card: 'rgba(15, 23, 42, 0.82)', accent: '#818cf8', text: '#ffffff', body: '#e0e7ff', font: 'Inter' },
+        { name: 'Menta Fresca', bg1: '#ecfdf5', bg2: '#ccf5e2', card: 'rgba(255, 255, 255, 0.94)', accent: '#047857', text: '#063326', body: '#0e4a38', font: 'Inter' },
+        { name: 'Carbón Dorado', bg1: '#1c1917', bg2: '#0c0a09', card: 'rgba(28, 25, 23, 0.88)', accent: '#facc15', text: '#ffffff', body: '#fef3c7', font: 'Playfair Display' },
+        { name: 'Cielo Claro', bg1: '#e0f2fe', bg2: '#bae6fd', card: 'rgba(255, 255, 255, 0.94)', accent: '#0369a1', text: '#082f49', body: '#0c4a6e', font: 'Space Grotesk' },
+        { name: 'Terracota', bg1: '#7c2d12', bg2: '#3f1306', card: 'rgba(38, 12, 5, 0.82)', accent: '#fb923c', text: '#ffffff', body: '#ffedd5', font: 'Space Grotesk' },
+        { name: 'Oliva Profundo', bg1: '#365314', bg2: '#1a2e05', card: 'rgba(20, 34, 6, 0.82)', accent: '#a3e635', text: '#ffffff', body: '#ecfccb', font: 'Space Grotesk' },
+        { name: 'Rubí Clínico', bg1: '#4c0519', bg2: '#22030c', card: 'rgba(30, 3, 12, 0.84)', accent: '#fb7185', text: '#ffffff', body: '#ffe4e6', font: 'Playfair Display' },
+        { name: 'Cian Nocturno', bg1: '#083344', bg2: '#021720', card: 'rgba(2, 23, 32, 0.84)', accent: '#22d3ee', text: '#ffffff', body: '#cffafe', font: 'Space Grotesk' }
+      ];
+
+      const MOTIONS = ['float', 'pulse', 'wave', 'particles'];
+
+      // 100 CONSEJOS PREVENTIVOS EN SALUD
+      const HEALTH_TIPS = [
+        // 1. Hidratación (9)
+        { cat: 'Hidratación', hook: '¿Dolor de cabeza a las 3 PM?', body: 'Antes de tomar una pastilla, bebe 1 vaso grande de agua. La deshidratación leve causa cefalea y fatiga vespertina.', cta: 'Guárdalo y toma agua ahora 💧', tags: '#hidratacion #saludpreventiva #agua' },
+        { cat: 'Hidratación', hook: '1 vaso de agua al despertar', body: 'Tu cuerpo pierde líquido durante la noche. Beber agua en ayunas activa el metabolismo y mejora la concentración.', cta: 'Hazlo parte de tu mañana ☀️', tags: '#hidratacion #habitos #bienestar' },
+        { cat: 'Hidratación', hook: 'El color de tu orina habla', body: 'Orina amarilla muy clara indica buena hidratación; si es oscura o concentrada, necesitas beber más agua hoy.', cta: 'Revisa este dato simple 💧', tags: '#hidratacion #prevencion #salud' },
+        { cat: 'Hidratación', hook: '¿Hambre o solo sed?', body: 'Muchas veces el cerebro confunde sed con antojo dulce. Toma un vaso de agua y espera 10 minutos antes de picar.', cta: 'Pruébalo la próxima vez ✅', tags: '#hidratacion #nutricion #salud' },
+        { cat: 'Hidratación', hook: 'No esperes a tener sed', body: 'La sed es una señal tardía de deshidratación. Mantén una botella visible cerca de tu escritorio o bolso.', cta: 'Toma un sorbo ahora 🥤', tags: '#agua #saluddiaria #bienestar' },
+        { cat: 'Hidratación', hook: 'Agua antes de cada comida', body: 'Tomar un vaso de agua 20 minutos antes de comer ayuda a la digestión y evita comer en exceso.', cta: 'Guarda este hábito simple 💧', tags: '#digestion #hidratacion #salud' },
+        { cat: 'Hidratación', hook: 'Calor y electrolitos', body: 'Si sudas mucho o haces ejercicio intenso, además de agua repón electrolitos naturales como sodio y potasio.', cta: 'Comparte con quien entrena 💪', tags: '#hidratacion #ejercicio #electrolitos' },
+        { cat: 'Hidratación', hook: 'Café no reemplaza al agua', body: 'Por cada taza de café, acompaña con un vaso de agua para mantener un buen equilibrio hídrico en el día.', cta: 'Etiqueta a un amante del café ☕', tags: '#cafe #hidratacion #salud' },
+        { cat: 'Hidratación', hook: 'Piel seca puede ser sed', body: 'La hidratación interna es la base de una piel elástica y luminosa. Complementa tus cremas con agua suficiente.', cta: 'Cuida tu piel desde adentro ✨', tags: '#piel #hidratacion #bienestar' },
+        // 2. Sueño (9)
+        { cat: 'Sueño', hook: '¿Despiertas cansado tras 8 horas?', body: 'Evita pantallas brillantes 45 minutos antes de dormir. La luz azul frena tu melatonina natural y daña el descanso.', cta: 'Síguenos para dormir mejor 🌙', tags: '#sueño #insomnio #descanso' },
+        { cat: 'Sueño', hook: 'Horario fijo para dormir', body: 'Acostarte y levantarte a la misma hora todos los días entrena tu reloj biológico y facilita conciliar el sueño.', cta: 'Empieza esta noche ⏰', tags: '#higienedelsueño #descanso #salud' },
+        { cat: 'Sueño', hook: 'Cuarto oscuro y fresco', body: 'Una habitación silenciosa, oscura y ligeramente fresca favorece fases de sueño profundo más reparadoras.', cta: 'Optimiza tu dormitorio hoy 🛌', tags: '#dormirbien #sueño #bienestar' },
+        { cat: 'Sueño', hook: 'Corte de cafeína a las 2 PM', body: 'La cafeína puede permanecer activa en tu organismo de 6 a 8 horas y arruinar la calidad de tu sueño profundo.', cta: 'Guárdalo si tomas café tarde ☕', tags: '#cafeina #sueño #salud' },
+        { cat: 'Sueño', hook: 'Cenas ligeras, mejor sueño', body: 'Evita comidas muy pesadas o grasosas justo antes de acostarte para prevenir reflujo y despertares nocturnos.', cta: 'Cena 2 horas antes de dormir 🥗', tags: '#cena #reflujo #descanso' },
+        { cat: 'Sueño', hook: 'Siestas cortas de 20 minutos', body: 'Una siesta breve recarga energía sin afectar tu sueño nocturno ni dejarte con sensación de pesadez.', cta: 'Compártelo con un dormilón 😴', tags: '#siesta #energia #salud' },
+        { cat: 'Sueño', hook: 'Alcohol no te ayuda a dormir', body: 'Aunque da sueño inicial, el alcohol fragmenta las fases profundas y provoca despertares durante la madrugada.', cta: 'Prefiere agua o infusión tibia 🍵', tags: '#sueñosaludable #prevencion #salud' },
+        { cat: 'Sueño', hook: 'Luz solar por la mañana', body: 'Recibir luz natural en los primeros 30 minutos tras despertar regula tu ritmo circadiano para la noche.', cta: 'Sal un minuto al sol hoy ☀️', tags: '#sol #ritmocircadiano #sueño' },
+        { cat: 'Sueño', hook: 'La cama es solo para dormir', body: 'Trabajar o comer en la cama asocia el lugar con alerta mental. Úsala solo para descansar y dormir.', cta: 'Cambia este hábito hoy 🛏️', tags: '#descanso #sueño #saludmental' },
+        // 3. Nutrición (9)
+        { cat: 'Nutrición', hook: 'Prioriza proteína en el desayuno', body: 'Huevos, yogur griego o legumbres en tu primera comida te mantienen saciado más tiempo y estabilizan tu energía.', cta: '¿Qué desayunaste hoy? 🍳', tags: '#nutricion #desayuno #proteina' },
+        { cat: 'Nutrición', hook: 'La regla del plato saludable', body: 'Llena la mitad de tu plato con vegetales, un cuarto con proteína y un cuarto con carbohidratos integrales.', cta: 'Guárdalo para tus comidas 🍽️', tags: '#platohsaludable #nutricion #salud' },
+        { cat: 'Nutrición', hook: 'Mastica lento cada bocado', body: 'Tu cerebro tarda cerca de 20 minutos en recibir la señal de saciedad. Comer despacio mejora tu digestión.', cta: 'Deja el tenedor entre bocados ✅', tags: '#digestion #nutricion #habitos' },
+        { cat: 'Nutrición', hook: 'Colores en tu plato', body: 'Combinar frutas y verduras de distintos colores asegura una mayor variedad de antioxidantes y vitaminas.', cta: 'Suma un color nuevo hoy 🥦', tags: '#antioxidantes #frutas #verduras' },
+        { cat: 'Nutrición', hook: 'Cuidado con azúcares ocultos', body: 'Revisa etiquetas en jugos, yogures y salsas: muchos productos comerciales esconden grandes cantidades de azúcar.', cta: 'Lee la etiqueta antes de comprar 🔍', tags: '#azucar #nutricion #prevencion' },
+        { cat: 'Nutrición', hook: 'Fibra en cada comida', body: 'Avena, semillas, frijoles y vegetales cuidan tu flora intestinal, controlan el colesterol y mejoran el tránsito.', cta: 'Tu intestino te lo agradecerá 🌾', tags: '#fibra #microbiota #salud' },
+        { cat: 'Nutrición', hook: 'Reduce el exceso de sal', body: 'Sazona con ajo, limón, orégano y hierbas naturales en lugar de abusar de la sal para cuidar tu presión arterial.', cta: 'Comparte este tip de cocina 🍋', tags: '#sodio #presionarterial #cocina' },
+        { cat: 'Nutrición', hook: 'Grasas buenas para tu mente', body: 'Aguacate, aceite de oliva, nueces y pescados grasos aportan ácidos grasos esenciales para tu corazón y cerebro.', cta: 'Incluye una grasa sana hoy 🥑', tags: '#omega3 #corazon #nutricion' },
+        { cat: 'Nutrición', hook: 'Fruta entera mejor que jugo', body: 'La fruta entera conserva toda su fibra y evita los picos rápidos de azúcar que producen los jugos colados.', cta: 'Muerde la fruta, no la cueles 🍎', tags: '#fruta #glucosa #salud' },
+        // 4. Cardio (9)
+        { cat: 'Cardio', hook: 'Camina 10 min después de comer', body: 'Una caminata ligera tras las comidas ayuda a reducir el pico de glucosa y favorece la salud cardiovascular.', cta: 'Hazlo hoy tras el almuerzo 🚶', tags: '#cardio #glucosa #corazonsano' },
+        { cat: 'Cardio', hook: '150 min de actividad semanal', body: 'Con solo 30 minutos de caminata rápida 5 días a la semana proteges tu corazón y mejoras tu resistencia.', cta: 'Agenda tu caminata de hoy ❤️', tags: '#ejercicio #corazon #prevencion' },
+        { cat: 'Cardio', hook: 'Sube escaleras cuando puedas', body: 'Pequeños esfuerzos diarios como subir escaleras fortalecen tus pulmones, piernas y sistema cardiovascular.', cta: 'Elige la escalera hoy 💪', tags: '#actividad #cardio #salud' },
+        { cat: 'Cardio', hook: 'Controla tu presión arterial', body: 'La hipertensión suele no dar síntomas. Medir tu presión con regularidad es la mejor forma de prevenir riesgos.', cta: 'Mide tu presión este mes 🩺', tags: '#hipertension #presionarterial #salud' },
+        { cat: 'Cardio', hook: 'Baila para cuidar tu corazón', body: 'No todo es correr: bailar 20 minutos en casa es un ejercicio aeróbico excelente que además levanta el ánimo.', cta: 'Pon tu canción favorita 🎶', tags: '#bailar #cardio #bienestar' },
+        { cat: 'Cardio', hook: 'Estaciona un poco más lejos', body: 'Sumar pasos extra cada día reduce el sedentarismo y mantiene activa la circulación en tus piernas.', cta: 'Cada paso cuenta 👣', tags: '#pasos #sedentarismo #salud' },
+        { cat: 'Cardio', hook: 'Evita el humo del tabaco', body: 'Tanto fumar como la exposición al humo de segunda mano dañan los vasos sanguíneos y aceleran el riesgo cardíaco.', cta: 'Cuida tus pulmones y corazón 🫁', tags: '#notabaco #prevencion #salud' },
+        { cat: 'Cardio', hook: 'Cambia de posición cada hora', body: 'Pasar horas sentado enlentece la circulación. Levántate y camina 2 minutos cada 60 minutos.', cta: 'Ponte de pie un momento ⏱️', tags: '#circulacion #oficina #salud' },
+        { cat: 'Cardio', hook: 'Conoce tu pulso en reposo', body: 'Registrar tu frecuencia cardíaca en reposo te ayuda a notar cómo responde tu corazón al entrenamiento y estrés.', cta: 'Tu salud es tu inversión ❤️', tags: '#pulso #cardiologia #prevencion' },
+        // 5. Salud Mental (8)
+        { cat: 'Salud Mental', hook: 'Micro-pausas para tu cerebro', body: 'Trabajar sin pausa agota tu foco. Descansa 2 a 5 minutos cada hora para mantener tu mente clara y tranquila.', cta: 'Tómate una pausa ahora 🧠', tags: '#saludmental #mindfulness #calma' },
+        { cat: 'Salud Mental', hook: 'Escribe lo que te preocupa', body: 'Anotar tus pendientes o preocupaciones en papel reduce la carga mental y te ayuda a ordenar ideas.', cta: 'Despeja tu mente hoy 📓', tags: '#ansiedad #diario #saludmental' },
+        { cat: 'Salud Mental', hook: 'Aprende a decir no', body: 'Poner límites saludables protege tu energía emocional y evita el agotamiento por sobrecarga de compromisos.', cta: 'Cuida tu paz mental ✨', tags: '#limites #autocuidado #bienestar' },
+        { cat: 'Salud Mental', hook: 'Desconecta de noticias negativas', body: 'Limitar el tiempo en redes sociales y noticias alarmantes disminuye el estrés y la ansiedad innecesaria.', cta: 'Haz un détox digital hoy 📵', tags: '#detoxdigital #saludmental #paz' },
+        { cat: 'Salud Mental', hook: 'Practica la gratitud diaria', body: 'Reconocer 3 cosas buenas de tu día entrena tu mente para enfocarse en soluciones y bienestar.', cta: 'Escribe 1 cosa buena hoy 💚', tags: '#gratitud #bienestar #mente' },
+        { cat: 'Salud Mental', hook: 'Habla con alguien de confianza', body: 'Compartir cómo te sientes con un amigo, familiar o profesional alivia el peso emocional.', cta: 'No tienes que llevarlo solo 🤝', tags: '#apoyo #saludmental #vida' },
+        { cat: 'Salud Mental', hook: 'Contacto con la naturaleza', body: 'Caminar 15 minutos en un parque o espacio verde reduce el cortisol y mejora el estado de ánimo.', cta: 'Regálate aire fresco hoy 🌿', tags: '#naturaleza #estres #calma' },
+        { cat: 'Salud Mental', hook: 'Celebra pequeños avances', body: 'No esperes a la meta final para sentirte orgulloso. Cada hábito positivo pequeño suma gran valor a tu vida.', cta: 'Vas por buen camino 🌟', tags: '#motivacion #autocuidado #salud' },
+        // 6. Postura (8)
+        { cat: 'Postura', hook: 'Tu cuello carga hasta 27 kg', body: 'Inclinar la cabeza para ver el celular multiplica la presión cervical. Sube la pantalla a la altura de tus ojos.', cta: 'Endereza tu cuello ahora ✨', tags: '#postura #cuello #ergonomia' },
+        { cat: 'Postura', hook: 'Pies apoyados al sentarte', body: 'Mantén ambos pies firmes en el suelo y evita cruzar las piernas por mucho tiempo para cuidar tu espalda baja.', cta: 'Revisa tu postura ahora 🪑', tags: '#espalda #oficina #postura' },
+        { cat: 'Postura', hook: 'Hombros atrás y abajo', body: 'Relaja los hombros hacia atrás y abajo varias veces al día para liberar tensión acumulada en el trapecio.', cta: 'Hazlo en este instante 💆', tags: '#hombros #tension #salud' },
+        { cat: 'Postura', hook: 'Monitor a la altura de tus ojos', body: 'El borde superior de tu pantalla debe quedar al nivel de tu mirada para mantener el cuello neutro.', cta: 'Ajusta tu escritorio hoy 💻', tags: '#ergonomia #homeoffice #salud' },
+        { cat: 'Postura', hook: 'Dobla rodillas al cargar peso', body: 'Al levantar objetos pesados, flexiona las rodillas y mantén el objeto cerca de tu cuerpo para proteger tu columna.', cta: 'Cuida tu zona lumbar 💪', tags: '#columna #prevencion #postura' },
+        { cat: 'Postura', hook: 'Cambia la mochila de lado', body: 'Usa ambas tiras de la mochila o alterna de hombro para evitar desbalances musculares y dolor dorsal.', cta: 'Balancea tu carga diaria 🎒', tags: '#espalda #habitos #salud' },
+        { cat: 'Postura', hook: 'Estira el pecho en el marco', body: 'Apoya tus antebrazos en el marco de una puerta e inclínate suave hacia adelante 20 segundos para abrir el tórax.', cta: 'Pruébalo después de trabajar 🧘', tags: '#estiramiento #postura #salud' },
+        { cat: 'Postura', hook: 'Almohada a la medida', body: 'Tu almohada debe mantener el cuello alineado con la columna mientras duermes, ni muy alta ni muy baja.', cta: 'Despierta sin dolor cervical 🛌', tags: '#cuello #dormirbien #postura' },
+        // 7. Inmunidad (8)
+        { cat: 'Inmunidad', hook: 'Vitamina D gratis en 15 min', body: 'La exposición moderada al sol de la mañana apoya tus defensas, tus huesos y tu energía diaria.', cta: 'Comparte este recordatorio ☀️', tags: '#vitaminad #inmunidad #sol' },
+        { cat: 'Inmunidad', hook: 'Lavado de manos correcto', body: 'Lavar tus manos con agua y jabón por 20 segundos sigue siendo una de las mejores barreras contra infecciones.', cta: 'Hábito sencillo que salva vidas 🧼', tags: '#higiene #prevencion #salud' },
+        { cat: 'Inmunidad', hook: 'Frutas cítricas y vitamina C', body: 'Naranja, limón, guayaba y kiwi aportan vitamina C y antioxidantes esenciales para tu sistema inmune.', cta: 'Agrega una fruta cítrica hoy 🍊', tags: '#vitaminac #defensas #nutricion' },
+        { cat: 'Inmunidad', hook: 'Ventila tu casa cada día', body: 'Abrir las ventanas por 15 minutos renueva el aire interior y reduce la concentración de virus y alérgenos.', cta: 'Deja entrar aire fresco hoy 🪟', tags: '#ventilacion #hogar #prevencion' },
+        { cat: 'Inmunidad', hook: 'Dormir bien sube tus defensas', body: 'Durante el sueño profundo tu cuerpo produce proteínas protectoras clave para combatir infecciones.', cta: 'Prioriza tus horas de sueño 🌙', tags: '#inmunidad #sueño #salud' },
+        { cat: 'Inmunidad', hook: 'Estrés crónico baja defensas', body: 'El estrés prolongado eleva el cortisol y debilita tu respuesta inmune. Practica pausas y descanso real.', cta: 'Respira y baja el ritmo 🧘', tags: '#estres #inmunidad #bienestar' },
+        { cat: 'Inmunidad', hook: 'Mantén tus vacunas al día', body: 'La vacunación oportuna prepara a tu sistema inmune para responder de forma segura ante enfermedades prevenibles.', cta: 'Consulta tu esquema vigente 💉', tags: '#vacunas #prevencion #salud' },
+        { cat: 'Inmunidad', hook: 'Cuida tu salud intestinal', body: 'Gran parte de tus defensas residen en el intestino. Incluye alimentos fermentados, fibra y vegetales.', cta: 'Alimenta tu microbiota 🥗', tags: '#microbiota #inmunidad #salud' },
+        // 8. Ojos y Pantallas (8)
+        { cat: 'Ojos y Pantallas', hook: 'La regla 20-20-20 salva tu vista', body: 'Cada 20 minutos frente a la pantalla, mira un objeto a 6 metros durante 20 segundos para relajar tus ojos.', cta: 'Comparte con quien use PC 👀', tags: '#saludvisual #ojos #pantallas' },
+        { cat: 'Ojos y Pantallas', hook: 'Parpadea con más frecuencia', body: 'Frente al celular parpadeamos menos de lo normal, causando ojo seco y ardor. Haz pausas de parpadeo consciente.', cta: 'Parpadea 5 veces lento ahora 👁️', tags: '#ojoseco #vision #salud' },
+        { cat: 'Ojos y Pantallas', hook: 'Ajusta el brillo de tu pantalla', body: 'Evita usar el teléfono al máximo brillo en cuartos oscuros; iguala la luminosidad con la luz del ambiente.', cta: 'Activa el brillo automático 📱', tags: '#brillo #pantallas #ojos' },
+        { cat: 'Ojos y Pantallas', hook: 'Lentes de sol con filtro UV', body: 'Protege tus ojos de la radiación ultravioleta incluso en días nublados con gafas certificadas.', cta: 'Cuida tu vista al salir 🕶️', tags: '#uv #gafasdesol #saludvisual' },
+        { cat: 'Ojos y Pantallas', hook: 'No te frotes los ojos', body: 'Frotar los ojos puede irritar la córnea y llevar bacterias. Si sientes picazón, usa lágrimas artificiales o agua limpia.', cta: 'Guarda tus manos lejos de tus ojos ✋', tags: '#ojos #prevencion #salud' },
+        { cat: 'Ojos y Pantallas', hook: 'Distancia segura del celular', body: 'Mantén el teléfono al menos a 30 o 40 centímetros de tu rostro para disminuir la fatiga ocular.', cta: 'Aleja un poco la pantalla 📏', tags: '#celular #vista #bienestar' },
+        { cat: 'Ojos y Pantallas', hook: 'Revisa tu vista cada año', body: 'Un examen visual anual detecta cambios de graduación y condiciones oculares silenciosas a tiempo.', cta: 'Agenda tu chequeo ocular 👓', tags: '#oftalmologia #saludvisual #salud' },
+        { cat: 'Ojos y Pantallas', hook: 'Aumenta el tamaño de letra', body: 'Si entrecierras los ojos para leer el celular o la computadora, agranda la fuente y reduce la tensión.', cta: 'Hazlo más cómodo para ti 🔤', tags: '#ergonomia #vista #tecnologia' },
+        // 9. Respiración (8)
+        { cat: 'Respiración', hook: 'Técnica 4-7-8 contra el estrés', body: 'Inhala 4 segundos, mantén 7 y exhala lento por 8 segundos. Repite 4 veces para calmar tu pulso y mente.', cta: 'Guárdalo para momentos tensos 🧘', tags: '#respiracion #ansiedad #calma' },
+        { cat: 'Respiración', hook: 'Respira siempre por la nariz', body: 'La nariz filtra, calienta y humedece el aire antes de llegar a tus pulmones, mejorando la oxigenación.', cta: 'Cierra la boca e inhala nasal 👃', tags: '#respiracion #pulmones #salud' },
+        { cat: 'Respiración', hook: 'Respiración diafragmática', body: 'Coloca una mano en el abdomen e inhala haciendo que suba suavemente. Ayuda a relajar todo el sistema nervioso.', cta: 'Haz 3 respiraciones profundas hoy 🌬️', tags: '#diafragma #estres #bienestar' },
+        { cat: 'Respiración', hook: 'Suspiro fisiológico rápido', body: 'Haz dos inhalaciones cortas por la nariz seguidas de una exhalación larga por la boca para bajar el estrés en segundos.', cta: 'Pruébalo ahora mismo ✨', tags: '#calma #respiracion #saludmental' },
+        { cat: 'Respiración', hook: 'Evita aerosoles fuertes', body: 'Los productos con olores químicos muy intensos pueden irritar tus vías respiratorias. Ventila bien al limpiar.', cta: 'Cuida tu aire en casa 🏠', tags: '#airelimpio #pulmones #prevencion' },
+        { cat: 'Respiración', hook: 'Mantén limpias tus sábanas', body: 'Lavar la ropa de cama semanalmente reduce ácaros y polvo que provocan alergias y congestión nasal.', cta: 'Respira mejor al dormir 🛏️', tags: '#alergias #higiene #salud' },
+        { cat: 'Respiración', hook: 'Respiración en caja 4-4-4-4', body: 'Inhala 4 segundos, mantén 4, exhala 4 y espera 4. Ideal para recuperar concentración antes de una tarea difícil.', cta: 'Úsalo antes de estudiar o trabajar 🎯', tags: '#enfoque #respiracion #calma' },
+        { cat: 'Respiración', hook: 'Cambia filtros del aire', body: 'Limpiar los filtros del aire acondicionado evita acumular polvo, moho y partículas irritantes en tu espacio.', cta: 'Haz mantenimiento regular ❄️', tags: '#aire #alergias #prevencion' },
+        // 10. Metabolismo (8)
+        { cat: 'Metabolismo', hook: 'El orden de tus comidas importa', body: 'Empieza por vegetales y fibra, sigue con proteína y deja los carbohidratos al final para suavizar picos de azúcar.', cta: 'Pruébalo en tu próxima comida 🥗', tags: '#metabolismo #glucosa #fibra' },
+        { cat: 'Metabolismo', hook: 'No te saltes comidas al azar', body: 'Mantener horarios de comida consistentes ayuda a regular tus hormonas del hambre y evita atracones nocturnos.', cta: 'Organiza tus comidas hoy ⏰', tags: '#metabolismo #nutricion #salud' },
+        { cat: 'Metabolismo', hook: 'Duerme para cuidar tu peso', body: 'La falta de sueño altera las hormonas del apetito (grelina y leptina), aumentando los antojos de azúcar.', cta: 'Descansar bien también es salud 🌙', tags: '#sueño #metabolismo #bienestar' },
+        { cat: 'Metabolismo', hook: 'Músculo activo = mejor glucosa', body: 'Tener masa muscular saludable ayuda a tu cuerpo a usar la energía de los alimentos de forma más eficiente.', cta: 'Mueve tus músculos hoy 💪', tags: '#musculo #glucosa #metabolismo' },
+        { cat: 'Metabolismo', hook: 'Evita bebidas azucaradas', body: 'Refrescos y bebidas energéticas aportan azúcar líquida que se absorbe rápido y sobrecarga tu metabolismo.', cta: 'Prefiere agua con limón 🍋', tags: '#azucar #metabolismo #prevencion' },
+        { cat: 'Metabolismo', hook: 'Cena sin prisas', body: 'Comer tranquilo y temprano da tiempo a tu metabolismo para procesar los nutrientes antes de descansar.', cta: 'Cena ligero y temprano 🍲', tags: '#digestion #metabolismo #salud' },
+        { cat: 'Metabolismo', hook: 'Mantén una rutina de movimiento', body: 'Pequeñas caminatas durante el día activan el metabolismo incluso si no vas al gimnasio.', cta: 'Suma movimiento hoy 🚶', tags: '#activo #metabolismo #salud' },
+        { cat: 'Metabolismo', hook: 'Escucha tus señales de saciedad', body: 'Aprende a parar cuando estés cómodamente satisfecho, no cuando te sientas excesivamente lleno.', cta: 'Conecta con tu cuerpo ✨', tags: '#nutricion #habitos #bienestar' },
+        // 11. Huesos (7)
+        { cat: 'Huesos', hook: 'Fuerza = huesos más protegidos', body: 'Entrenar fuerza 2 o 3 veces por semana estimula la densidad ósea y protege tus articulaciones a largo plazo.', cta: 'Etiqueta a tu compañero de gym 💪', tags: '#huesos #fuerza #longevidad' },
+        { cat: 'Huesos', hook: 'Calcio en tu alimentación', body: 'Lácteos, brócoli, sardinas, almendras y legumbres ayudan a mantener tus huesos firmes en cada etapa de la vida.', cta: 'Incluye fuentes de calcio hoy 🥛', tags: '#calcio #huesos #nutricion' },
+        { cat: 'Huesos', hook: 'Cuida tu calzado diario', body: 'Usa zapatos cómodos con buen soporte para proteger tus rodillas, caderas y columna al caminar.', cta: 'Tus articulaciones lo agradecerán 👟', tags: '#articulaciones #calzado #salud' },
+        { cat: 'Huesos', hook: 'Entrena tu equilibrio', body: 'Ejercicios simples como pararte en un pie por 20 segundos ayudan a prevenir caídas y fortalecen tobillos.', cta: 'Pruébalo con cuidado hoy ⚖️', tags: '#equilibrio #prevencion #salud' },
+        { cat: 'Huesos', hook: 'Calienta antes de entrenar', body: 'Dedica 5 minutos a movilidad articular antes del ejercicio intenso para reducir el riesgo de lesiones.', cta: 'Nunca te saltes el calentamiento 🔥', tags: '#ejercicio #lesiones #salud' },
+        { cat: 'Huesos', hook: 'Estira al finalizar actividad', body: 'El estiramiento suave tras entrenar ayuda a mantener la flexibilidad y disminuye la rigidez muscular.', cta: 'Regálate 5 minutos de calma 🧘', tags: '#flexibilidad #huesos #bienestar' },
+        { cat: 'Huesos', hook: 'Prevén caídas en casa', body: 'Mantén los pasillos despejados, buena iluminación nocturna y alfombras fijas para evitar tropiezos.', cta: 'Un hogar seguro es salud 🏡', tags: '#seguridad #prevencion #huesos' },
+        // 12. Prevención (8)
+        { cat: 'Prevención', hook: 'Revisa tus valores en reposo', body: 'Conocer tu presión arterial y pulso en reposo al menos una vez al mes ayuda a detectar cambios a tiempo.', cta: 'Tu salud es tu inversión ❤️', tags: '#prevencion #cardiologia #salud' },
+        { cat: 'Prevención', hook: 'Chequeo médico anual', body: 'Acudir a revisión preventiva una vez al año permite detectar factores de riesgo antes de que aparezcan síntomas.', cta: 'Agenda tu chequeo este año 🩺', tags: '#chequeomedico #prevencion #salud' },
+        { cat: 'Prevención', hook: 'Usa protector solar diario', body: 'Aplicar protector solar cada mañana previene el envejecimiento prematuro y protege tu piel del daño solar.', cta: 'No salgas sin protector ☀️', tags: '#protectorsolar #piel #prevencion' },
+        { cat: 'Prevención', hook: 'Higiene bucal completa', body: 'Cepillar tus dientes y usar hilo dental a diario protege tus encías y ayuda a cuidar también tu salud cardíaca.', cta: 'Sonríe con salud hoy 😁', tags: '#saludbucal #higiene #prevencion' },
+        { cat: 'Prevención', hook: 'No te automediques', body: 'Tomar medicamentos sin indicación puede ocultar síntomas o generar efectos secundarios innecesarios.', cta: 'Consulta siempre a un profesional 💊', tags: '#prevencion #seguridad #salud' },
+        { cat: 'Prevención', hook: 'Conoce tus antecedentes', body: 'Saber si en tu familia hay hipertensión, diabetes o problemas cardíacos ayuda a personalizar tu prevención.', cta: 'Habla de salud en familia 👨‍👩‍👧', tags: '#historiafamiliar #prevencion #salud' },
+        { cat: 'Prevención', hook: 'Revisa tu piel con regularidad', body: 'Observa si algún lunar cambia de tamaño, forma o color. La detección temprana hace una gran diferencia.', cta: 'Cuida y observa tu piel 🔍', tags: '#piel #prevencion #salud' },
+        { cat: 'Prevención', hook: 'Lleva un registro de síntomas', body: 'Anotar cuándo aparece un malestar y qué lo alivia facilita mucho una evaluación médica precisa.', cta: 'Información clara es salud 📋', tags: '#consultamedica #prevencion #salud' }
+      ];
+
+      // Generar 216 plantillas
+      const TEMPLATES = [];
+      let id = 1;
+      for (let c = 0; c < CATEGORIES.length; c++) {
+        const catTips = HEALTH_TIPS.filter(t => t.cat === CATEGORIES[c]);
+        for (let p = 0; p < PALETTES.length; p++) {
+          const tip = catTips[p % catTips.length] || HEALTH_TIPS[0];
+          TEMPLATES.push({
+            id: id++,
+            cat: CATEGORIES[c],
+            palette: PALETTES[p],
+            motion: MOTIONS[(c + p) % MOTIONS.length],
+            title: tip.hook,
+            body: tip.body,
+            medical: DEFAULT_MEDICAL_ADVICE,
+            cta: tip.cta,
+            tags: tip.tags
+          });
+        }
+      }
+
+      let state = {
+        tpl: TEMPLATES[0],
+        catFilter: 'Todas',
+        search: '',
+        tipCatFilter: 'Todas',
+        tipSearch: '',
+        title: TEMPLATES[0].title,
+        body: TEMPLATES[0].body,
+        medical: DEFAULT_MEDICAL_ADVICE,
+        cta: TEMPLATES[0].cta,
+        handle: '@drwilkindl · Salud Preventiva',
+        figure: 'auto',
+        duration: 12,
+        motion: TEMPLATES[0].motion,
+        caption: '',
+        playing: true,
+        elapsed: 0,
+        audioOn: false
+      };
+
+      const canvas = document.getElementById('previewCanvas');
+      const ctx = canvas.getContext('2d');
+      const fpsBadge = document.getElementById('fpsBadge');
+      const timeLabel = document.getElementById('timeLabel');
+      const tplGrid = document.getElementById('tplGrid');
+      const catChips = document.getElementById('catChips');
+      const tipChips = document.getElementById('tipChips');
+      const tipList = document.getElementById('tipList');
+      const schedList = document.getElementById('schedList');
+      const toastEl = document.getElementById('toast');
+      const publishStatus = document.getElementById('publishStatus');
+
+      const inTitle = document.getElementById('inTitle');
+      const inBody = document.getElementById('inBody');
+      const inMedical = document.getElementById('inMedical');
+      const inCta = document.getElementById('inCta');
+      const inHandle = document.getElementById('inHandle');
+      const inFigure = document.getElementById('inFigure');
+      const inDuration = document.getElementById('inDuration');
+      const inMotion = document.getElementById('inMotion');
+      const inCaption = document.getElementById('inCaption');
+      const inVideoUrl = document.getElementById('inVideoUrl');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      function buildCaption() {
+        const tags = state.tpl.tags || '#salud #bienestar';
+        const med = state.medical.trim() || DEFAULT_MEDICAL_ADVICE;
+        state.caption = `${state.title}\n\n${state.body}\n\n⚕️ ${med}\n\n${state.cta}\n\n${tags}`;
+        inCaption.value = state.caption;
+      }
+
+      function syncInputs() {
+        inTitle.value = state.title;
+        inBody.value = state.body;
+        inMedical.value = state.medical;
+        inCta.value = state.cta;
+        inHandle.value = state.handle;
+        inFigure.value = state.figure;
+        inDuration.value = state.duration;
+        inMotion.value = state.motion;
+        buildCaption();
+      }
+
+      function applyTemplate(tpl) {
+        state.tpl = tpl;
+        state.title = tpl.title;
+        state.body = tpl.body;
+        state.medical = tpl.medical || DEFAULT_MEDICAL_ADVICE;
+        state.cta = tpl.cta;
+        state.motion = tpl.motion;
+        state.elapsed = 0;
+        syncInputs();
+        renderTemplates();
+        showToast(`Plantilla #${tpl.id} · ${tpl.palette.name}`);
+      }
+
+      function renderChips() {
+        const allCats = ['Todas', ...CATEGORIES];
+        catChips.innerHTML = allCats.map(c => `<button class="chip ${state.catFilter === c ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('');
+        catChips.querySelectorAll('.chip').forEach(b => b.onclick = () => { state.catFilter = b.dataset.cat; renderChips(); renderTemplates(); });
+
+        tipChips.innerHTML = allCats.map(c => `<button class="chip ${state.tipCatFilter === c ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('');
+        tipChips.querySelectorAll('.chip').forEach(b => b.onclick = () => { state.tipCatFilter = b.dataset.cat; renderChips(); renderTips(); });
+      }
+
+      function renderTemplates() {
+        const q = state.search.trim().toLowerCase();
+        const filtered = TEMPLATES.filter(t => {
+          const okCat = state.catFilter === 'Todas' || t.cat === state.catFilter;
+          const okQ = !q || t.cat.toLowerCase().includes(q) || t.palette.name.toLowerCase().includes(q) || String(t.id).includes(q);
+          return okCat && okQ;
+        });
+
+        tplGrid.innerHTML = filtered.map(t => `
+          <div class="tpl-card ${state.tpl.id === t.id ? 'selected' : ''}" data-id="${t.id}"
+               style="background:linear-gradient(155deg, ${t.palette.bg1}, ${t.palette.bg2}); color:${t.palette.text}; font-family:'${t.palette.font}', sans-serif;">
+            <span class="tpl-tag" style="background:${t.palette.accent}; color:#061414;">#${t.id}</span>
+            <div class="tpl-title">${t.title}</div>
+            <div class="tpl-meta" style="color:${t.palette.accent};">${t.palette.name}</div>
+          </div>
+        `).join('');
+
+        tplGrid.querySelectorAll('.tpl-card').forEach(el => {
+          el.onclick = () => {
+            const tpl = TEMPLATES.find(x => x.id === Number(el.dataset.id));
+            if (tpl) applyTemplate(tpl);
+          };
+        });
+      }
+
+      function renderTips() {
+        const q = state.tipSearch.trim().toLowerCase();
+        const filtered = HEALTH_TIPS.filter(t => {
+          const okCat = state.tipCatFilter === 'Todas' || t.cat === state.tipCatFilter;
+          const okQ = !q || t.hook.toLowerCase().includes(q) || t.body.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q);
+          return okCat && okQ;
+        });
+
+        tipList.innerHTML = filtered.map((t, i) => `
+          <div class="tip-card" data-idx="${i}">
+            <div class="tip-cat"><span>${t.cat}</span><span>#${HEALTH_TIPS.indexOf(t) + 1}</span></div>
+            <div class="tip-hook">${t.hook}</div>
+            <div class="tip-body">${t.body}</div>
+          </div>
+        `).join('');
+
+        tipList.querySelectorAll('.tip-card').forEach(el => {
+          el.onclick = () => {
+            const t = filtered[Number(el.dataset.idx)];
+            state.title = t.hook;
+            state.body = t.body;
+            state.medical = DEFAULT_MEDICAL_ADVICE;
+            state.cta = t.cta;
+            state.tpl = { ...state.tpl, cat: t.cat, tags: t.tags };
+            state.elapsed = 0;
+            syncInputs();
+            showToast(`Consejo aplicado (${t.cat})`);
+          };
+        });
+      }
+
+      const SCHED_KEY = 'wdl_salud_agenda_v2';
+      const API_KEY = 'wdl_salud_apis_v1';
+      function getSched() { try { return JSON.parse(localStorage.getItem(SCHED_KEY) || '[]'); } catch { return []; } }
+      function getApis() { try { return JSON.parse(localStorage.getItem(API_KEY) || '{}'); } catch { return {}; } }
+
+      function renderSched() {
+        const list = getSched();
+        if (!list.length) {
+          schedList.innerHTML = '<div style="color:var(--muted);font-size:0.8rem;text-align:center;padding:12px;">Sin publicaciones programadas.</div>';
+          return;
+        }
+        schedList.innerHTML = list.map((item, idx) => `
+          <div class="sched-item">
+            <div><strong>${item.title}</strong><small>${item.net} · ${item.date.replace('T', ' ')}</small></div>
+            <button class="btn" style="padding:4px 8px;font-size:0.72rem;" data-del="${idx}">✕</button>
+          </div>
+        `).join('');
+        schedList.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+          const arr = getSched(); arr.splice(Number(b.dataset.del), 1);
+          localStorage.setItem(SCHED_KEY, JSON.stringify(arr)); renderSched();
+        });
+      }
+
+      // ---------- FIGURITAS ANIMADAS EN PALITOS (STICK FIGURES) ----------
+      function resolveFigureType() {
+        if (state.figure !== 'auto') return state.figure;
+        const txt = `${state.title} ${state.body}`.toLowerCase();
+        if (/embaraz|prenatal|gestaci|beb[eé]|parto/.test(txt)) return 'pregnancy';
+        const map = {
+          'Hidratación': 'water',
+          'Sueño': 'sleep',
+          'Nutrición': 'food',
+          'Cardio': 'cardio',
+          'Salud Mental': 'mental',
+          'Postura': 'posture',
+          'Inmunidad': 'shield',
+          'Ojos y Pantallas': 'eyes',
+          'Respiración': 'breath',
+          'Metabolismo': 'cardio',
+          'Huesos': 'strength',
+          'Prevención': 'doctor'
+        };
+        return map[state.tpl.cat] || 'doctor';
+      }
+
+      function drawStickFigure(cx, cy, type, t, color, accent) {
+        if (type === 'none') return;
+        const bob = Math.sin(t * 2.4) * 5;
+        ctx.save();
+        ctx.translate(cx, cy + bob);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Círculo suave de fondo
+        ctx.fillStyle = accent;
+        ctx.globalAlpha = 0.16;
+        ctx.beginPath(); ctx.arc(0, 0, 108, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, 0, 108, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 9;
+
+        // Cabeza común (salvo sueño acostado)
+        if (type !== 'sleep') {
+          ctx.beginPath(); ctx.arc(0, -52, 20, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        if (type === 'pregnancy') {
+          // Mujer embarazada en palitos con pancita y corazón
+          // Pelo / moño suave
+          ctx.beginPath(); ctx.arc(-18, -62, 9, 0, Math.PI * 2); ctx.stroke();
+          // Espalda ligeramente arqueada
+          ctx.beginPath(); ctx.moveTo(-4, -32); ctx.lineTo(-4, 24); ctx.stroke();
+          // Pancita embarazada redondeada hacia la derecha
+          ctx.fillStyle = accent;
+          ctx.globalAlpha = 0.28;
+          ctx.beginPath(); ctx.arc(14, 0, 26, -Math.PI * 0.55, Math.PI * 0.55); ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = color;
+          ctx.beginPath(); ctx.arc(10, 0, 28, -Math.PI * 0.55, Math.PI * 0.55); ctx.stroke();
+          // Brazo sosteniendo la pancita
+          ctx.beginPath(); ctx.moveTo(-4, -22); ctx.lineTo(24, -4); ctx.stroke();
+          // Piernas
+          ctx.beginPath(); ctx.moveTo(-4, 24); ctx.lineTo(-20, 74); ctx.moveTo(-4, 24); ctx.lineTo(14, 74); ctx.stroke();
+          // Pequeño corazón latiendo arriba de la pancita
+          const s = 1 + Math.sin(t * 4) * 0.14;
+          ctx.save(); ctx.translate(46, -24); ctx.scale(s, s);
+          ctx.fillStyle = accent;
+          ctx.beginPath(); ctx.arc(-6, -4, 7, 0, Math.PI * 2); ctx.arc(6, -4, 7, 0, Math.PI * 2);
+          ctx.moveTo(-12, 0); ctx.lineTo(0, 14); ctx.lineTo(12, 0); ctx.fill();
+          ctx.restore();
+        } else if (type === 'water') {
+          ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(0, 26); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(-22, 74); ctx.moveTo(0, 26); ctx.lineTo(22, 74); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(28, -32); ctx.moveTo(0, -20); ctx.lineTo(-26, 6); ctx.stroke();
+          // Vaso con agua
+          ctx.fillStyle = accent;
+          ctx.fillRect(28, -50, 22, 26);
+          ctx.strokeStyle = color; ctx.lineWidth = 5;
+          ctx.strokeRect(26, -54, 26, 32);
+        } else if (type === 'sleep') {
+          // Cama + figurita acostada + Zzz
+          ctx.beginPath(); ctx.moveTo(-64, 34); ctx.lineTo(64, 34); ctx.stroke();
+          ctx.beginPath(); ctx.arc(-40, 12, 16, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-22, 22); ctx.lineTo(48, 22); ctx.stroke();
+          ctx.fillStyle = accent; ctx.font = '800 30px Inter, sans-serif';
+          const zShift = (t * 20) % 24;
+          ctx.fillText('Z', 24, -10 - zShift);
+          ctx.font = '800 22px Inter, sans-serif';
+          ctx.fillText('z', 48, -34 - zShift);
+        } else if (type === 'cardio') {
+          const swing = Math.sin(t * 5) * 18;
+          ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(0, 26); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(-20 + swing, 74); ctx.moveTo(0, 26); ctx.lineTo(20 - swing, 74); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(-28 - swing * 0.6, 12); ctx.moveTo(0, -18); ctx.lineTo(28 + swing * 0.6, 12); ctx.stroke();
+          const s = 1 + Math.sin(t * 5) * 0.16;
+          ctx.save(); ctx.translate(48, -44); ctx.scale(s, s);
+          ctx.fillStyle = accent;
+          ctx.beginPath(); ctx.arc(-6, -4, 7, 0, Math.PI * 2); ctx.arc(6, -4, 7, 0, Math.PI * 2);
+          ctx.moveTo(-12, 0); ctx.lineTo(0, 14); ctx.lineTo(12, 0); ctx.fill();
+          ctx.restore();
+        } else if (type === 'mental') {
+          // Sentada meditando
+          ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(0, 22); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, 22); ctx.lineTo(-34, 48); ctx.lineTo(-6, 56);
+          ctx.moveTo(0, 22); ctx.lineTo(34, 48); ctx.lineTo(6, 56); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(-36, 14); ctx.moveTo(0, -16); ctx.lineTo(36, 14); ctx.stroke();
+        } else if (type === 'food') {
+          ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(0, 26); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(-22, 74); ctx.moveTo(0, 26); ctx.lineTo(22, 74); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(34, -8); ctx.moveTo(0, -18); ctx.lineTo(-28, 12); ctx.stroke();
+          ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(46, -12, 16, 0, Math.PI * 2); ctx.fill();
+        } else if (type === 'posture') {
+          // Brazos arriba estirando espalda
+          ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(0, 26); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(-20, 74); ctx.moveTo(0, 26); ctx.lineTo(20, 74); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(-34, -56); ctx.moveTo(0, -22); ctx.lineTo(34, -56); ctx.stroke();
+        } else if (type === 'shield') {
+          ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(0, 26); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(-22, 74); ctx.moveTo(0, 26); ctx.lineTo(22, 74); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(34, -4); ctx.moveTo(0, -18); ctx.lineTo(-28, 10); ctx.stroke();
+          ctx.fillStyle = accent;
+          ctx.beginPath(); ctx.moveTo(30, -22); ctx.lineTo(58, -12); ctx.lineTo(54, 18); ctx.lineTo(30, 34); ctx.lineTo(6, 18); ctx.lineTo(2, -12); ctx.closePath(); ctx.fill();
+        } else if (type === 'eyes') {
+          ctx.beginPath(); ctx.moveTo(-18, -32); ctx.lineTo(-18, 26); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-18, 26); ctx.lineTo(-36, 74); ctx.moveTo(-18, 26); ctx.lineTo(0, 74); ctx.stroke();
+          ctx.strokeStyle = accent; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.ellipse(38, -28, 28, 15, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(38, -28, 7, 0, Math.PI * 2); ctx.fill();
+        } else if (type === 'breath') {
+          ctx.beginPath(); ctx.moveTo(-8, -32); ctx.lineTo(-8, 26); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-8, 26); ctx.lineTo(-28, 74); ctx.moveTo(-8, 26); ctx.lineTo(12, 74); ctx.stroke();
+          ctx.strokeStyle = accent; ctx.lineWidth = 6;
+          const r = 16 + Math.sin(t * 2.2) * 8;
+          ctx.beginPath(); ctx.arc(38, -42, r, 0, Math.PI * 2); ctx.stroke();
+        } else if (type === 'strength') {
+          const lift = Math.sin(t * 3.5) * 10;
+          ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(0, 26); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(-22, 74); ctx.moveTo(0, 26); ctx.lineTo(22, 74); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(-36, -34 - lift); ctx.moveTo(0, -20); ctx.lineTo(36, -34 - lift); ctx.stroke();
+          ctx.strokeStyle = accent; ctx.lineWidth = 8;
+          ctx.beginPath(); ctx.moveTo(-54, -34 - lift); ctx.lineTo(54, -34 - lift); ctx.stroke();
+        } else {
+          // Doctor / Prevención
+          ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(0, 26); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(-22, 74); ctx.moveTo(0, 26); ctx.lineTo(22, 74); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(36, -12); ctx.moveTo(0, -18); ctx.lineTo(-30, 10); ctx.stroke();
+          ctx.fillStyle = accent;
+          ctx.fillRect(34, -26, 12, 34);
+          ctx.fillRect(23, -15, 34, 12);
+        }
+
+        ctx.restore();
+      }
+
+      const particles = Array.from({ length: 22 }, (_, i) => ({
+        x: (i * 97) % 1080, y: (i * 173) % 1920, r: 10 + (i % 6) * 8, speed: 16 + (i % 5) * 9, alpha: 0.06 + (i % 4) * 0.03
+      }));
+
+      function wrapText(text, maxWidth, font) {
+        ctx.font = font;
+        const words = (text || '').split(/\s+/);
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function drawFrame(t) {
+        const W = 1080, H = 1920;
+        const p = state.tpl.palette;
+        const progress = Math.min(1, t / state.duration);
+
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, p.bg1); grad.addColorStop(1, p.bg2);
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        if (state.motion === 'wave') {
+          ctx.fillStyle = p.accent; ctx.globalAlpha = 0.09;
+          ctx.beginPath(); ctx.moveTo(0, H * 0.72);
+          for (let x = 0; x <= W; x += 60) ctx.lineTo(x, H * 0.72 + Math.sin(x * 0.005 + t * 1.4) * 55);
+          ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+        } else if (state.motion === 'particles') {
+          ctx.fillStyle = p.accent;
+          for (const pt of particles) {
+            let yy = (pt.y - t * pt.speed) % H;
+            if (yy < 0) yy += H;
+            ctx.globalAlpha = pt.alpha;
+            ctx.beginPath(); ctx.arc(pt.x + Math.sin(t + pt.r) * 18, yy, pt.r, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (state.motion === 'pulse') {
+          const r = 380 + Math.sin(t * 2.2) * 35;
+          ctx.globalAlpha = 0.11; ctx.fillStyle = p.accent;
+          ctx.beginPath(); ctx.arc(W * 0.5, H * 0.45, r, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.globalAlpha = 0.12; ctx.fillStyle = p.accent;
+          ctx.beginPath(); ctx.arc(190 + Math.sin(t * 0.7) * 45, 300 + Math.cos(t * 0.6) * 35, 250, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(890 + Math.cos(t * 0.6) * 45, 1460 + Math.sin(t * 0.7) * 35, 290, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+
+        // Barra superior
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(80, 120, W - 160, 12);
+        ctx.fillStyle = p.accent;
+        ctx.fillRect(80, 120, (W - 160) * progress, 12);
+
+        const floatY = Math.sin(t * 1.9) * 6;
+
+        // Etiqueta categoría
+        ctx.save();
+        ctx.fillStyle = p.accent;
+        ctx.beginPath(); ctx.roundRect(80, 185, 390, 68, 34); ctx.fill();
+        ctx.fillStyle = '#061414';
+        ctx.font = `800 32px Inter, sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(state.tpl.cat.toUpperCase(), 275, 220);
+        ctx.restore();
+
+        // Tarjeta central de ALTO CONTRASTE
+        ctx.save();
+        ctx.translate(0, floatY);
+        const cardX = 80, cardY = 305, cardW = W - 160, cardH = 1075;
+        ctx.fillStyle = p.card;
+        ctx.strokeStyle = p.accent;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.roundRect(cardX, cardY, cardW, cardH, 46); ctx.fill(); ctx.stroke();
+
+        // Dibujo de figurita animada según el tema (en la esquina superior derecha de la tarjeta)
+        const figType = resolveFigureType();
+        if (figType !== 'none') {
+          drawStickFigure(cardX + cardW - 150, cardY + 145, figType, t, p.text, p.accent);
+        }
+
+        // Título (con espacio para la figurita)
+        const titleMaxW = figType !== 'none' ? cardW - 330 : cardW - 120;
+        const titleFont = `800 76px "${p.font}", sans-serif`;
+        const titleLines = wrapText(state.title, titleMaxW, titleFont);
+        ctx.fillStyle = p.text;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.font = titleFont;
+        let curY = cardY + 80;
+        for (const ln of titleLines.slice(0, 3)) {
+          ctx.fillText(ln, cardX + 60, curY);
+          curY += 94;
+        }
+
+        // Separador
+        curY = Math.max(curY + 16, cardY + 290);
+        ctx.fillStyle = p.accent;
+        ctx.fillRect(cardX + 60, curY, 190, 11);
+        curY += 48;
+
+        // Cuerpo
+        const bodyFont = `600 48px Inter, sans-serif`;
+        const bodyLines = wrapText(state.body, cardW - 120, bodyFont);
+        ctx.fillStyle = p.body;
+        ctx.font = bodyFont;
+        for (const ln of bodyLines.slice(0, 6)) {
+          ctx.fillText(ln, cardX + 60, curY);
+          curY += 72;
+        }
+
+        // Franja de recomendación médica obligatoria
+        const medText = state.medical.trim() || DEFAULT_MEDICAL_ADVICE;
+        const medBoxY = cardY + cardH - 170;
+        ctx.fillStyle = p.accent;
+        ctx.globalAlpha = 0.16;
+        ctx.beginPath(); ctx.roundRect(cardX + 46, medBoxY, cardW - 92, 120, 24); ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = p.accent;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(cardX + 46, medBoxY, cardW - 92, 120, 24); ctx.stroke();
+
+        ctx.fillStyle = p.text;
+        ctx.font = `700 34px Inter, sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const medLines = wrapText(`⚕️ ${medText}`, cardW - 140, ctx.font);
+        if (medLines.length === 1) {
+          ctx.fillText(medLines[0], W / 2, medBoxY + 60);
+        } else {
+          ctx.fillText(medLines[0], W / 2, medBoxY + 42);
+          ctx.fillText(medLines[1], W / 2, medBoxY + 82);
+        }
+        ctx.restore();
+
+        // CTA Pill
+        ctx.fillStyle = p.accent;
+        ctx.beginPath(); ctx.roundRect(80, 1440, W - 160, 124, 62); ctx.fill();
+        ctx.fillStyle = '#051412';
+        ctx.font = `800 40px Inter, sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText((state.cta || '').slice(0, 38), W / 2, 1502);
+
+        // Firma
+        ctx.fillStyle = p.text;
+        ctx.globalAlpha = 0.9;
+        ctx.font = `700 36px Inter, sans-serif`;
+        ctx.fillText(state.handle, W / 2, 1640);
+        ctx.globalAlpha = 1;
+      }
+
+      let lastTs = performance.now(), fpsFrames = 0, fpsAcc = 0;
+      function loop(ts) {
+        const dt = Math.min(0.1, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (state.playing) state.elapsed = (state.elapsed + dt) % state.duration;
+        drawFrame(state.elapsed);
+        timeLabel.textContent = `${state.elapsed.toFixed(1)} / ${state.duration}s`;
+        fpsFrames++; fpsAcc += dt;
+        if (fpsAcc >= 0.5) { fpsBadge.textContent = `${Math.round(fpsFrames / fpsAcc)} FPS`; fpsFrames = 0; fpsAcc = 0; }
+        requestAnimationFrame(loop);
+      }
+
+      // Audio
+      let audioCtx = null, osc = null, gain = null, customAudio = null;
+      document.getElementById('btnAudio').onclick = () => {
+        state.audioOn = !state.audioOn;
+        document.getElementById('btnAudio').textContent = state.audioOn ? '🔊 Audio' : '🔇 Audio';
+        if (customAudio) { state.audioOn ? customAudio.play().catch(()=>{}) : customAudio.pause(); return; }
+        if (state.audioOn) {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            osc = audioCtx.createOscillator(); gain = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.value = 174; gain.gain.value = 0.03;
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start();
+          } else audioCtx.resume();
+        } else if (audioCtx) audioCtx.suspend();
+      };
+      document.getElementById('audioUpload').addEventListener('change', (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        if (customAudio) customAudio.pause();
+        customAudio = new Audio(URL.createObjectURL(file)); customAudio.loop = true;
+        if (state.audioOn) customAudio.play().catch(()=>{});
+        showToast('Audio MP3/WAV cargado');
+      });
+
+      // Exportar PNG y Video
+      document.getElementById('btnCover').onclick = () => {
+        const link = document.createElement('a');
+        link.download = `wdl-salud-plantilla-${state.tpl.id}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Portada PNG descargada');
+      };
+
+      document.getElementById('btnExport').onclick = () => {
+        if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+          showToast('Navegador sin soporte MediaRecorder'); return;
+        }
+        const stream = canvas.captureStream(30);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+        const recorder = new MediaRecorder(stream, { mimeType: mime });
+        const chunks = [];
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: mime });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `wdl-salud-reel-${state.tpl.id}.webm`;
+          a.click();
+          showToast('Video descargado listo para subir');
+        };
+        state.elapsed = 0; state.playing = true;
+        recorder.start();
+        showToast(`Grabando ${Math.min(state.duration, 15)}s...`);
+        setTimeout(() => recorder.stop(), Math.min(state.duration, 15) * 1000);
+      };
+
+      // Compartir plantilla COMPLETA hecha por WhatsApp (imagen PNG + caption)
+      document.getElementById('btnWA').onclick = async () => {
+        drawFrame(state.elapsed);
+        const shareText = inCaption.value;
+        const filename = `wdl-salud-plantilla-${state.tpl.id}.png`;
+
+        canvas.toBlob(async (blob) => {
+          if (!blob) {
+            window.open('https://wa.me/?text=' + encodeURIComponent(shareText), '_blank');
+            return;
+          }
+          const file = new File([blob], filename, { type: 'image/png' });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ files: [file], title: state.title, text: shareText });
+              showToast('Plantilla compartida ✅');
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = filename;
+          a.click();
+          navigator.clipboard?.writeText(shareText);
+          showToast('Plantilla descargada · Adjúntala en WhatsApp');
+          setTimeout(() => {
+            window.open('https://wa.me/?text=' + encodeURIComponent(shareText), '_blank');
+          }, 450);
+        }, 'image/png');
+      };
+
+      // Modal APIs
+      const apiModal = document.getElementById('apiModal');
+      document.getElementById('btnOpenApi').onclick = () => {
+        const a = getApis();
+        document.getElementById('apiIgUser').value = a.igUser || '';
+        document.getElementById('apiIgToken').value = a.igToken || '';
+        document.getElementById('apiTtWebhook').value = a.ttWebhook || '';
+        document.getElementById('apiTtToken').value = a.ttToken || '';
+        apiModal.classList.add('open');
+      };
+      document.getElementById('btnCloseApi').onclick = () => apiModal.classList.remove('open');
+      document.getElementById('btnSaveApi').onclick = () => {
+        const data = {
+          igUser: document.getElementById('apiIgUser').value.trim(),
+          igToken: document.getElementById('apiIgToken').value.trim(),
+          ttWebhook: document.getElementById('apiTtWebhook').value.trim(),
+          ttToken: document.getElementById('apiTtToken').value.trim()
+        };
+        localStorage.setItem(API_KEY, JSON.stringify(data));
+        apiModal.classList.remove('open');
+        showToast('APIs guardadas correctamente');
+      };
+
+      // Auto Instagram Reels
+      document.getElementById('btnAutoIG').onclick = async () => {
+        const { igUser, igToken } = getApis();
+        const videoUrl = inVideoUrl.value.trim();
+        navigator.clipboard?.writeText(inCaption.value);
+
+        if (!igUser || !igToken || !videoUrl) {
+          publishStatus.textContent = 'Caption copiado. Para publicar 100% automático agrega IG User ID, Token y URL HTTPS del video.';
+          showToast('Abriendo Instagram con texto copiado');
+          window.open('https://www.instagram.com/', '_blank');
+          return;
+        }
+        try {
+          publishStatus.textContent = 'Creando contenedor de Reel en Instagram...';
+          const cRes = await fetch(`https://graph.facebook.com/v20.0/${igUser}/media`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ media_type: 'REELS', video_url: videoUrl, caption: inCaption.value, access_token: igToken })
+          });
+          const cData = await cRes.json();
+          if (!cData.id) throw new Error(cData.error?.message || 'Error creando contenedor');
+
+          publishStatus.textContent = 'Publicando Reel automáticamente...';
+          const pRes = await fetch(`https://graph.facebook.com/v20.0/${igUser}/media_publish`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ creation_id: cData.id, access_token: igToken })
+          });
+          const pData = await pRes.json();
+          if (!pData.id) throw new Error(pData.error?.message || 'Error al publicar Reel');
+
+          publishStatus.textContent = `¡Reel publicado! ID: ${pData.id}`;
+          showToast('Reel publicado en Instagram ✅');
+        } catch (err) {
+          publishStatus.textContent = `Error Instagram API: ${err.message}`;
+          showToast('Error al publicar en IG');
+        }
+      };
+
+      // Auto TikTok
+      document.getElementById('btnAutoTT').onclick = async () => {
+        const { ttWebhook, ttToken } = getApis();
+        const videoUrl = inVideoUrl.value.trim();
+        navigator.clipboard?.writeText(inCaption.value);
+
+        if (ttWebhook && videoUrl) {
+          try {
+            publishStatus.textContent = 'Enviando video a Webhook de TikTok...';
+            const r = await fetch(ttWebhook, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ video_url: videoUrl, title: state.title, caption: inCaption.value, platform: 'tiktok' })
+            });
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            publishStatus.textContent = 'Enviado al flujo automático de TikTok ✅';
+            showToast('Enviado a TikTok ✅');
+            return;
+          } catch (err) {
+            publishStatus.textContent = `Error Webhook TikTok: ${err.message}`;
+            showToast('Error enviando a Webhook');
+            return;
+          }
+        }
+
+        if (ttToken && videoUrl) {
+          try {
+            publishStatus.textContent = 'Enviando a TikTok Content Posting API...';
+            const r = await fetch('https://open.tiktokapis.com/v2/post/publish/video/init/', {
+              method: 'POST',
+              headers: { 'Authorization': `Bearer ${ttToken}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                post_info: { title: inCaption.value.slice(0, 150), privacy_level: 'SELF_ONLY' },
+                source_info: { source: 'PULL_FROM_URL', video_url: videoUrl }
+              })
+            });
+            const data = await r.json();
+            if (data.error?.code && data.error.code !== 'ok') throw new Error(data.error.message);
+            publishStatus.textContent = 'Video enviado a TikTok correctamente ✅';
+            showToast('Publicado en TikTok ✅');
+            return;
+          } catch (err) {
+            publishStatus.textContent = `Error TikTok API: ${err.message}`;
+            showToast('Error en TikTok API');
+            return;
+          }
+        }
+
+        publishStatus.textContent = 'Caption copiado. Para auto-publicar configura tu Webhook o Token de TikTok y la URL HTTPS del video.';
+        showToast('Abriendo TikTok con texto copiado');
+        window.open('https://www.tiktok.com/upload', '_blank');
+      };
+
+      // Eventos UI
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        };
+      });
+
+      document.getElementById('tplSearch').oninput = e => { state.search = e.target.value; renderTemplates(); };
+      document.getElementById('tipSearch').oninput = e => { state.tipSearch = e.target.value; renderTips(); };
+      document.getElementById('btnRandom').onclick = () => applyTemplate(TEMPLATES[Math.floor(Math.random() * TEMPLATES.length)]);
+      document.getElementById('btnPlayPause').onclick = e => { state.playing = !state.playing; e.target.textContent = state.playing ? '⏸️ Pausar' : '▶️ Reproducir'; };
+      document.getElementById('btnRestart').onclick = () => { state.elapsed = 0; };
+
+      inTitle.oninput = e => { state.title = e.target.value; buildCaption(); };
+      inBody.oninput = e => { state.body = e.target.value; buildCaption(); };
+      inMedical.oninput = e => { state.medical = e.target.value; buildCaption(); };
+      inCta.oninput = e => { state.cta = e.target.value; buildCaption(); };
+      inHandle.oninput = e => { state.handle = e.target.value; };
+      inFigure.onchange = e => { state.figure = e.target.value; };
+      inDuration.onchange = e => { state.duration = Number(e.target.value); state.elapsed = 0; };
+      inMotion.onchange = e => { state.motion = e.target.value; };
+
+      document.getElementById('btnCopyCaption').onclick = () => { navigator.clipboard?.writeText(inCaption.value); showToast('Caption copiado'); };
+
+      document.getElementById('btnAddSched').onclick = () => {
+        const net = document.getElementById('schedNet').value;
+        const date = document.getElementById('schedDate').value || new Date().toISOString().slice(0, 16);
+        const arr = getSched(); arr.unshift({ title: state.title, net, date });
+        localStorage.setItem(SCHED_KEY, JSON.stringify(arr)); renderSched(); showToast('Guardado en la agenda');
+      };
+
+      renderChips(); renderTemplates(); renderTips(); renderSched(); syncInputs();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
