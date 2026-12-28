@@ -1,0 +1,1481 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WDL Salud Studio — Consejos de Salud para TikTok e Instagram</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* =====================================================================
+       WDL SALUD STUDIO - ESTILOS GLOBALES (GPU-ACCELERATED, SIN LAG)
+       ===================================================================== */
+    :root {
+      --bg-main: #070b14;
+      --bg-card: #0f172a;
+      --bg-elevated: #162036;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --accent-teal: #10b981;
+      --accent-cyan: #06b6d4;
+      --accent-purple: #8b5cf6;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Scrollbars sutiles */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070b14; }
+    ::-webkit-scrollbar-thumb { background: #26344f; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+
+    /* Efectos GPU-accelerated sin filter:blur pesados */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1rem;
+    }
+
+    .tab-btn {
+      transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    .tab-btn:active { transform: scale(0.97); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(139,92,246,0.22));
+      border-color: rgba(16,185,129,0.65);
+      color: #ffffff;
+    }
+
+    /* Tarjetas de plantilla ultra rápidas con transform */
+    .template-card {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease;
+      will-change: transform;
+      cursor: pointer;
+    }
+    .template-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(16,185,129,0.7);
+    }
+    .template-card.selected {
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16,185,129,0.35);
+    }
+
+    /* Contenedor 9:16 responsivo */
+    .preview-stage {
+      aspect-ratio: 9 / 16;
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      background: #020617;
+      border: 2px solid rgba(148,163,184,0.2);
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    #studioCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Toast de notificaciones */
+    #toastContainer {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: 90%;
+      max-width: 400px;
+    }
+    .toast-item {
+      background: #0f172a;
+      border: 1px solid #10b981;
+      color: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      animation: toastIn 0.22s ease forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      background: rgba(2, 6, 23, 0.82);
+    }
+
+    /* Ocultar scrollbar horizontal en chips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- =====================================================================
+       HEADER PRINCIPAL
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#070b14]/95">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 via-teal-500 to-violet-600 flex items-center justify-center shrink-0">
+          <!-- Icono SVG Pulso Médico -->
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l2.5-6 4 12 2.5-6H21" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight truncate">WDL Salud Studio</h1>
+          <p class="text-[11px] sm:text-xs text-emerald-400 font-medium truncate">216 plantillas Pinterest • 60fps • TikTok & Reels</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnOpenScheduler" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-100 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="hidden sm:inline">Programar</span>
+          <span id="scheduleBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/30">0</span>
+        </button>
+        <button id="btnQuickExport" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-xs font-extrabold transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span>Exportar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegación en pestañas (responsive) -->
+    <nav class="max-w-7xl mx-auto px-4 pb-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <button data-tab="templates" class="tab-btn active px-3.5 py-2 rounded-xl border border-slate-700/70 bg-slate-900/60 text-xs font-bold text-slate-300 whitespace-nowrap flex items-center gap-1.5">
+        <span>✨ Plantillas</span>
+        <span id="totalTemplatesBadge" class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px]">216</span>
+      </button>
+      <button data-tab="editor" class="tab-btn px-3.5 py-2 rounded-xl border border-slate-700/70 bg-slate-900/60 text-xs font-bold text-slate-300 whitespace-nowrap">
+        ✍️ Editor y Textos
+      </button>
+      <button data-tab="preview" class="tab-btn px-3.5 py-2 rounded-xl border border-slate-700/70 bg-slate-900/60 text-xs font-bold text-slate-300 whitespace-nowrap">
+        🎬 Vista Previa 9:16
+      </button>
+      <button data-tab="publish" class="tab-btn px-3.5 py-2 rounded-xl border border-slate-700/70 bg-slate-900/60 text-xs font-bold text-slate-300 whitespace-nowrap">
+        🚀 Publicar / Exportar
+      </button>
+    </nav>
+  </header>
+
+  <!-- =====================================================================
+       LAYOUT PRINCIPAL (2 COLUMNAS EN PC, PESTAÑAS EN MÓVIL)
+       ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 py-5 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- COLUMNA IZQUIERDA: CONTENIDO DE LA PESTAÑA ACTIVA -->
+    <section class="lg:col-span-7 xl:col-span-8 space-y-5">
+
+      <!-- ===============================================================
+           PESTAÑA 1: CATÁLOGO DE 216 PLANTILLAS
+           =============================================================== -->
+      <div id="tab-templates" class="tab-panel space-y-4">
+        <div class="glass-panel p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-white">Catálogo Pinterest & Editorial</h2>
+              <p class="text-xs text-slate-400">216 plantillas optimizadas con paletas únicas, patrones ligeros y animaciones 60fps.</p>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <input id="templateSearch" type="text" placeholder="Buscar estilo, tema o color..." class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <!-- Filtros de Categoría -->
+          <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <!-- Filtros de Estilo Visual -->
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+            <select id="styleFilter" class="bg-slate-950/90 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+              <option value="Todos">Todos los estilos visuales</option>
+            </select>
+            <span id="filteredCount" class="text-xs text-slate-400 font-medium">216 resultados</span>
+          </div>
+        </div>
+
+        <!-- Grid de Plantillas -->
+        <div id="templatesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- ===============================================================
+           PESTAÑA 2: EDITOR DE TEXTO, BANCO DE CONSEJOS Y ESTILO
+           =============================================================== -->
+      <div id="tab-editor" class="tab-panel hidden space-y-4">
+        <div class="glass-panel p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Editor de Consejo de Salud</h2>
+              <p class="text-xs text-slate-400">Edita en tiempo real o elige un consejo viral listo para publicar.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnRandomTip" class="px-3 py-2 rounded-xl bg-violet-600/25 hover:bg-violet-600/35 border border-violet-500/40 text-violet-200 text-xs font-bold transition">
+                🎲 Texto al azar
+              </button>
+              <button id="btnToggleTipBank" class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">
+                📚 Banco de consejos
+              </button>
+            </div>
+          </div>
+
+          <!-- Banco de consejos desplegable -->
+          <div id="tipBankBox" class="hidden rounded-xl border border-slate-700/80 bg-slate-950/90 p-3 space-y-3">
+            <input id="tipSearchInput" type="text" placeholder="Buscar consejo (ej. agua, 20-20-20, glucosa, sueño, presión)..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            <div id="tipBankList" class="max-h-60 overflow-y-auto space-y-2 pr-1"></div>
+          </div>
+
+          <!-- Campos de edición -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1">Categoría / Etiqueta</label>
+              <input id="inputTag" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1">Marca / Usuario (@)</label>
+              <input id="inputHandle" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1">Gancho Viral (Hook)</label>
+            <input id="inputHook" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1">Consejo Principal (Claro y Directo)</label>
+            <textarea id="inputBody" rows="4" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 resize-none"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1">Llamado a la Acción (CTA)</label>
+            <input id="inputCta" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-violet-400 mb-1">Caption + Hashtags (TikTok / Instagram)</label>
+            <textarea id="inputCaption" rows="4" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-violet-500 resize-none"></textarea>
+          </div>
+        </div>
+
+        <!-- Controles de Animación y Audio -->
+        <div class="glass-panel p-4 sm:p-5 space-y-4">
+          <h3 class="text-sm font-bold text-white">Movimiento Fluido y Audio</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Animación 60fps</label>
+              <select id="selectAnimation" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                <option value="slide">Deslizamiento Suave (Slide Lateral)</option>
+                <option value="zoom">Zoom Cinematográfico</option>
+                <option value="breath">Ondas de Respiración (Pulso)</option>
+                <option value="particles">Partículas Ligeras + Fade-Up</option>
+                <option value="kinetic">Tipografía Cinética (Parallax)</option>
+                <option value="typewriter">Máquina de Escribir Fluida</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Duración del Video</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button data-duration="5" class="dur-btn py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-xs font-bold text-slate-300">5 seg</button>
+                <button data-duration="10" class="dur-btn py-2.5 rounded-xl border border-emerald-500 bg-emerald-500/20 text-xs font-bold text-emerald-300">10 seg</button>
+                <button data-duration="15" class="dur-btn py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-xs font-bold text-slate-300">15 seg</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-800/80">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Audio Relajante (Sin archivos externos)</label>
+              <select id="selectAudioPreset" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                <option value="none">🔇 Sin sonido</option>
+                <option value="zen" selected>🌊 Ondas Zen (Web Audio API)</option>
+                <option value="pulse">💚 Pulso Médico Suave</option>
+                <option value="ambient">✨ Pad Ambiental Armónico</option>
+                <option value="custom">🎵 Mi archivo MP3 / WAV</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Subir MP3 / WAV propio (opcional)</label>
+              <input id="audioFileInput" type="file" accept="audio/*" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-emerald-300 hover:file:bg-slate-700 cursor-pointer" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===============================================================
+           PESTAÑA 3: VISTA PREVIA (EN MÓVIL MUESTRA CONTROLES RÁPIDOS)
+           =============================================================== -->
+      <div id="tab-preview" class="tab-panel hidden space-y-4">
+        <div class="glass-panel p-4 sm:p-5 space-y-3">
+          <h2 class="text-base font-bold text-white">Vista Previa 9:16 (1080×1920)</h2>
+          <p class="text-xs text-slate-400">Renderizada en tiempo real con HTML5 Canvas optimizado para GPU, sin shadowBlur pesados.</p>
+          <div id="previewInfoBadges" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+      </div>
+
+      <!-- ===============================================================
+           PESTAÑA 4: PUBLICAR Y EXPORTAR
+           =============================================================== -->
+      <div id="tab-publish" class="tab-panel hidden space-y-4">
+        <div class="glass-panel p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Exportar y Publicar en Segundos</h2>
+            <p class="text-xs text-slate-400">Descarga tu video en alta fluidez o utiliza los accesos guiados para TikTok, Instagram Reels y WhatsApp.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button id="btnRecordVideo" class="p-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 transition">
+              <span>🎥 Descargar Video (WebM/MP4)</span>
+            </button>
+            <button id="btnDownloadPng" class="p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+              <span>🖼️ Descargar Portada (PNG)</span>
+            </button>
+          </div>
+
+          <!-- Progreso de grabación -->
+          <div id="recordingStatusBox" class="hidden p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-emerald-300">
+              <span id="recordingStatusText">Grabando video fluido en 60fps...</span>
+              <span id="recordingPct">0%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+              <div id="recordingBar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-100" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-800 pt-4 space-y-3">
+            <button id="btnCopyCaption" class="w-full py-3 rounded-xl bg-violet-600/25 hover:bg-violet-600/35 border border-violet-500/45 text-violet-100 font-bold text-sm transition">
+              📋 Copiar Caption + Hashtags
+            </button>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button id="btnPublishIG" class="py-3.5 px-3 rounded-xl bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition hover:opacity-95">
+                <span>📸 Publicar en IG Reels</span>
+              </button>
+              <button id="btnPublishTT" class="py-3.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/60 text-cyan-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                <span>🎵 Publicar en TikTok</span>
+              </button>
+              <button id="btnShareWA" class="py-3.5 px-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/35 border border-emerald-500/50 text-emerald-200 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                <span>💬 Enviar por WhatsApp</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista rápida de recordatorios programados -->
+        <div class="glass-panel p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">Publicaciones Programadas (Local)</h3>
+            <button id="btnOpenScheduler2" class="text-xs font-bold text-emerald-400 hover:text-emerald-300">+ Programar nueva</button>
+          </div>
+          <div id="scheduledListPreview" class="space-y-2 text-xs text-slate-400"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- COLUMNA DERECHA: REPRODUCTOR 9:16 SIEMPRE ACCESIBLE -->
+    <aside class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-28 space-y-4">
+      <div class="glass-panel p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span id="activeTemplateName" class="text-xs font-bold text-white block truncate max-w-[200px]">Plantilla #1</span>
+            <span id="activeTemplateMeta" class="text-[11px] text-emerald-400 font-medium">Minimalista Nórdico • 60fps</span>
+          </div>
+          <span id="fpsIndicator" class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-300">60 FPS</span>
+        </div>
+
+        <!-- Escenario 9:16 -->
+        <div class="preview-stage">
+          <canvas id="studioCanvas" width="720" height="1280"></canvas>
+        </div>
+
+        <!-- Controles de reproducción -->
+        <div class="space-y-2.5 pt-1">
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-500" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <button id="btnPlayPause" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">
+              ⏸ Pausar
+            </button>
+            <button id="btnRestart" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+              ↺
+            </button>
+            <button id="btnToggleMute" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition" title="Activar/Silenciar audio">
+              🔇
+            </button>
+            <span id="timeDisplay" class="text-[11px] font-mono text-slate-400 w-14 text-right">0.0/10s</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- =====================================================================
+       MODAL DE PROGRAMAR PUBLICACIÓN (LOCALSTORAGE)
+       ===================================================================== -->
+  <div id="schedulerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="glass-panel w-full max-w-md p-5 space-y-4 border border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Programar Publicación</h3>
+        <button id="btnCloseScheduler" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 hover:text-white">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Plataforma</label>
+          <select id="schedPlatform" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+            <option value="Instagram Reels">Instagram Reels</option>
+            <option value="TikTok">TikTok</option>
+            <option value="Ambos (IG + TikTok)">Ambos (IG + TikTok)</option>
+            <option value="Estados de WhatsApp">Estados de WhatsApp</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Fecha</label>
+            <input id="schedDate" type="date" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Hora</label>
+            <input id="schedTime" type="time" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Nota / Recordatorio</label>
+          <input id="schedNote" type="text" placeholder="Ej: Publicar consejo de hidratación" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+      </div>
+      <button id="btnSaveSchedule" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-sm">
+        Guardar Recordatorio Local
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenedor de Toasts -->
+  <div id="toastContainer"></div>
+
+  <!-- Audio oculto para MP3/WAV subido -->
+  <audio id="customAudioEl" loop></audio>
+
+  <script>
+    /* =========================================================================
+       WDL SALUD STUDIO — MOTOR PRINCIPAL EN JAVASCRIPT (LOCAL-FIRST, 60FPS)
+       ========================================================================= */
+
+    // --- 1. CATEGORÍAS Y ESTILOS VISUALES ---
+    const CATEGORIES = [
+      'Todas',
+      'Hidratación',
+      'Nutrición',
+      'Sueño',
+      'Salud Visual',
+      'Corazón y Presión',
+      'Diabetes/Glucosa',
+      'Postura/Ergonomía',
+      'Salud Mental',
+      'Primeros Auxilios',
+      'Higiene',
+      'Ejercicio',
+      'Prevención'
+    ];
+
+    const VISUAL_STYLES = [
+      { id: 'nordic', name: 'Minimalista Nórdico', bg1: '#f1f5f9', bg2: '#e2e8f0', text: '#0f172a', muted: '#475569', accent: '#0d9488', card: 'rgba(255,255,255,0.88)', pattern: 'dots' },
+      { id: 'vibrant', name: 'Gradiente Vibrante', bg1: '#0f766e', bg2: '#4c1d95', text: '#ffffff', muted: '#ccfbf1', accent: '#34d399', card: 'rgba(15,23,42,0.42)', pattern: 'waves' },
+      { id: 'neon_med', name: 'Dark Mode Neón Médico', bg1: '#050814', bg2: '#0b192c', text: '#f8fafc', muted: '#94a3b8', accent: '#10b981', card: 'rgba(16,185,129,0.10)', pattern: 'grid' },
+      { id: 'glass', name: 'Glassmorphism', bg1: '#1e1b4b', bg2: '#064e3b', text: '#ffffff', muted: '#e2e8f0', accent: '#38bdf8', card: 'rgba(255,255,255,0.14)', pattern: 'circles' },
+      { id: 'pastel', name: 'Pastel Orgánico', bg1: '#fef3c7', bg2: '#d1fae5', text: '#1e293b', muted: '#475569', accent: '#059669', card: 'rgba(255,255,255,0.72)', pattern: 'circles' },
+      { id: 'editorial', name: 'Tipografía Bold Editorial', bg1: '#09090b', bg2: '#18181b', text: '#fafafa', muted: '#a1a1aa', accent: '#f59e0b', card: 'rgba(245,158,11,0.08)', pattern: 'stripes' },
+      { id: 'polaroid', name: 'Tarjeta Polaroid', bg1: '#e0f2fe', bg2: '#f0fdf4', text: '#0f172a', muted: '#475569', accent: '#0284c7', card: 'rgba(255,255,255,0.95)', pattern: 'dots' },
+      { id: 'infographic', name: 'Infografía Limpia', bg1: '#ffffff', bg2: '#ecfeff', text: '#0f172a', muted: '#334155', accent: '#0891b2', card: 'rgba(8,145,178,0.08)', pattern: 'grid' },
+      { id: 'tiktok_neon', name: 'Neon TikTok', bg1: '#020617', bg2: '#1e1b4b', text: '#ffffff', muted: '#cbd5e1', accent: '#22d3ee', card: 'rgba(236,72,153,0.12)', pattern: 'waves' }
+    ];
+
+    const ANIMATIONS_LIST = ['slide', 'zoom', 'breath', 'particles', 'kinetic', 'typewriter'];
+
+    // Paletas extra para variar visualmente cada una de las 216 plantillas
+    const ACCENT_PAIRS = [
+      ['#10b981', '#06b6d4'],
+      ['#8b5cf6', '#ec4899'],
+      ['#f59e0b', '#ef4444'],
+      ['#06b6d4', '#3b82f6'],
+      ['#22c55e', '#84cc16'],
+      ['#f43f5e', '#fb923c']
+    ];
+
+    // --- 2. GENERADOR ESTRUCTURADO DE 216 PLANTILLAS REALES ---
+    // 12 categorías reales x 9 estilos visuales x 2 variantes = 216 plantillas
+    const TEMPLATES = [];
+    const REAL_CATEGORIES = CATEGORIES.slice(1);
+    let tplId = 1;
+
+    REAL_CATEGORIES.forEach((cat, cIdx) => {
+      VISUAL_STYLES.forEach((style, sIdx) => {
+        for (let v = 1; v <= 2; v++) {
+          const pair = ACCENT_PAIRS[(cIdx + sIdx + v) % ACCENT_PAIRS.length];
+          const anim = ANIMATIONS_LIST[(tplId - 1) % ANIMATIONS_LIST.length];
+          TEMPLATES.push({
+            id: tplId,
+            name: `${cat} • ${style.name} ${v === 1 ? 'A' : 'B'}`,
+            category: cat,
+            styleId: style.id,
+            styleName: style.name,
+            bg1: v === 1 ? style.bg1 : style.bg2,
+            bg2: v === 1 ? style.bg2 : style.bg1,
+            text: style.text,
+            muted: style.muted,
+            accent: v === 1 ? style.accent : pair[0],
+            accent2: pair[1],
+            card: style.card,
+            pattern: style.pattern,
+            layout: (tplId % 3 === 0) ? 'centered' : (tplId % 3 === 1 ? 'card' : 'editorial'),
+            animation: anim
+          });
+          tplId++;
+        }
+      });
+    });
+
+    // --- 3. BANCO DE CONSEJOS DE SALUD PREVENTIVA LISTOS PARA PUBLICAR ---
+    const HEALTH_TIPS = [
+      {
+        category: 'Salud Visual',
+        tag: 'SALUD VISUAL',
+        hook: '¿Ojos cansados frente a la pantalla?',
+        body: 'Aplica la regla 20-20-20: cada 20 minutos, mira un objeto a 20 pies (6 metros) durante 20 segundos. Esto relaja los músculos oculares y reduce la fatiga visual.',
+        cta: 'Guarda este consejo y compártelo con quien trabaja en PC.',
+        caption: '¿Pasas horas frente al celular o la computadora? 👀✨ Aplica la regla 20-20-20 hoy mismo y dale un respiro a tus ojos.\n\nGuarda este video para no olvidarlo.\n\n#SaludVisual #Regla202020 #ConsejosDeSalud #BienestarDigital #WDLSalud #TikTokSalud'
+      },
+      {
+        category: 'Hidratación',
+        tag: 'HIDRATACIÓN',
+        hook: 'Tu cuerpo te avisa antes de tener sed',
+        body: 'Orina oscura, dolor de cabeza leve y cansancio repentino son señales tempranas de deshidratación. Toma un vaso de agua al despertar y mantén una botella cerca.',
+        cta: 'Etiqueta a alguien que necesita tomar agua ahora mismo.',
+        caption: 'No esperes a sentir sed para hidratarte 💧 Tu energía y concentración mejoran de inmediato con un vaso de agua.\n\n#Hidratación #SaludPreventiva #HábitosSaludables #VidaSana #WDLSalud'
+      },
+      {
+        category: 'Diabetes/Glucosa',
+        tag: 'CONTROL DE GLUCOSA',
+        hook: 'El orden de tus comidas sí importa',
+        body: 'Comer vegetales ricos en fibra primero, luego proteínas y al final carbohidratos ayuda a suavizar los picos de glucosa después de comer.',
+        cta: '¿Ya conocías este truco? Cuéntanos en los comentarios.',
+        caption: 'Un cambio sencillo en tu plato puede hacer una gran diferencia en tu glucosa 🥗✨\n\n*Consejo informativo. Consulta a tu médico para un plan personalizado.\n\n#Glucosa #Diabetes #NutriciónConsciente #SaludPreventiva #WDLSalud'
+      },
+      {
+        category: 'Corazón y Presión',
+        tag: 'PRESIÓN ARTERIAL',
+        hook: '¿Mides tu presión correctamente?',
+        body: 'Siéntate tranquilo 5 minutos antes, apoya la espalda, pon los pies planos en el suelo y coloca el brazo a la altura del corazón. Evita café 30 minutos antes.',
+        cta: 'Envíaselo a tu familiar que se toma la presión en casa.',
+        caption: 'Medir bien tu presión arterial evita lecturas falsas ❤️ Toma nota de estos 4 pasos clave.\n\n#PresiónArterial #SaludDelCorazón #Hipertensión #CuidadoEnCasa #WDLSalud'
+      },
+      {
+        category: 'Salud Mental',
+        tag: 'CALMA EN 1 MINUTO',
+        hook: 'Técnica 4-7-8 para bajar el estrés',
+        body: 'Inhala por la nariz 4 segundos, mantén el aire 7 segundos y exhala suavemente por la boca 8 segundos. Repite 4 ciclos para activar tu sistema de relajación.',
+        cta: 'Hazlo conmigo ahora mismo y guarda este video.',
+        caption: 'Respira profundo y reinicia tu sistema nervioso en menos de un minuto 🌿\n\n#SaludMental #Respiración478 #Ansiedad #Bienestar #Mindfulness #WDLSalud'
+      },
+      {
+        category: 'Sueño',
+        tag: 'HIGIENE DEL SUEÑO',
+        hook: '¿Duermes pero despiertas cansado?',
+        body: 'Apaga pantallas 45 minutos antes de dormir, mantén la habitación fresca y oscura, y evita la cafeína después de las 3:00 p.m.',
+        cta: 'Guarda esto para aplicarlo hoy antes de acostarte.',
+        caption: 'Dormir bien es la mejor medicina gratuita 😴✨ Empieza con estos 3 hábitos esta noche.\n\n#HigieneDelSueño #DormirBien #SaludIntegral #Bienestar #WDLSalud'
+      },
+      {
+        category: 'Postura/Ergonomía',
+        tag: 'POSTURA Y CUELLO',
+        hook: 'Tu cuello carga hasta 27 kg al mirar el móvil',
+        body: 'Sube el teléfono a la altura de tus ojos en lugar de inclinar la cabeza hacia abajo. Cada 45 minutos estira los hombros hacia atrás durante 15 segundos.',
+        cta: 'Endereza tu espalda ahora mismo y dale like.',
+        caption: 'Si estás leyendo esto encorvado, ¡esta es tu señal! 📱⬆️ Cuida tu columna cervical.\n\n#Postura #Ergonomía #DolorDeCuello #SaludFísica #WDLSalud'
+      },
+      {
+        category: 'Primeros Auxilios',
+        tag: 'OXIMETRÍA Y PULSO',
+        hook: '¿Cómo leer tu oxímetro sin errores?',
+        body: 'Mantén la mano tibia y quieta, retira esmalte oscuro y espera 15 segundos a que la lectura se estabilice. En adultos sanos suele rondar 95% a 100%.',
+        cta: 'Comparte esta guía útil con tu familia.',
+        caption: 'Aprende a usar correctamente el oxímetro de pulso en casa 🩺\n\n#Oxímetro #PrimerosAuxilios #EducaciónEnSalud #WDLSalud'
+      },
+      {
+        category: 'Prevención',
+        tag: 'EDEMA EN PIERNAS',
+        hook: '¿Se te hinchan los tobillos al final del día?',
+        body: 'Eleva las piernas por 15 minutos, evita permanecer sentado sin moverte por horas y reduce el exceso de sal. Si es repentino o de una sola pierna, consulta al médico.',
+        cta: 'Guarda este aviso y comparte con quien lo necesite.',
+        caption: 'Pequeños cambios ayudan a mejorar la circulación en tus piernas 🦵✨\n\n#Circulación #Edema #SaludPreventiva #CuidadoPersonal #WDLSalud'
+      },
+      {
+        category: 'Higiene',
+        tag: 'PREVENCIÓN DIARIA',
+        hook: 'El error común al lavarse las manos',
+        body: 'La mayoría se lava solo 6 segundos. Para eliminar gérmenes de verdad, frota con agua y jabón durante al menos 20 segundos incluyendo pulgares y entre los dedos.',
+        cta: 'Cuéntanos: ¿siempre llegas a los 20 segundos?',
+        caption: '20 segundos que protegen tu salud y la de tu familia 🧼💧\n\n#Higiene #Prevención #SaludPublica #WDLSalud'
+      },
+      {
+        category: 'Nutrición',
+        tag: 'NUTRICIÓN INTELIGENTE',
+        hook: 'El plato equilibrado en 3 segundos',
+        body: 'Llena la mitad de tu plato con verduras de colores, un cuarto con proteína magra y el otro cuarto con carbohidratos integrales.',
+        cta: 'Guarda esta fórmula para tu almuerzo de hoy.',
+        caption: 'Comer saludable no tiene que ser complicado 🥗 Usa la regla del plato equilibrado.\n\n#Nutrición #ComidaSaludable #Hábitos #WDLSalud'
+      },
+      {
+        category: 'Ejercicio',
+        tag: 'MOVIMIENTO DIARIO',
+        hook: 'Caminar 10 minutos después de comer',
+        body: 'Una caminata ligera de 10 minutos tras el almuerzo mejora la digestión, ayuda a regular el azúcar en sangre y te da energía sin sueño.',
+        cta: 'Invita a alguien a caminar contigo hoy.',
+        caption: 'Solo 10 minutos pueden transformar tu energía diaria 🚶‍♂️✨\n\n#Ejercicio #Caminar #SaludMetabólica #WDLSalud'
+      }
+    ];
+
+    // --- 4. ESTADO GLOBAL DE LA APLICACIÓN ---
+    const state = {
+      selectedCategory: 'Todas',
+      selectedStyle: 'Todos',
+      searchQuery: '',
+      activeTemplate: TEMPLATES[0],
+      animation: 'particles',
+      duration: 10,
+      isPlaying: true,
+      elapsed: 0,
+      lastFrameTime: 0,
+      isRecording: false,
+      audioPreset: 'zen',
+      isMuted: true,
+      content: {
+        tag: HEALTH_TIPS[0].tag,
+        handle: '@wdl.salud',
+        hook: HEALTH_TIPS[0].hook,
+        body: HEALTH_TIPS[0].body,
+        cta: HEALTH_TIPS[0].cta,
+        caption: HEALTH_TIPS[0].caption
+      },
+      particles: []
+    };
+
+    // Inicializar partículas ligeras (solo coordenadas, sin shadowBlur)
+    for (let i = 0; i < 24; i++) {
+      state.particles.push({
+        x: Math.random(),
+        y: Math.random(),
+        r: 2 + Math.random() * 4.5,
+        speed: 0.015 + Math.random() * 0.035,
+        alpha: 0.12 + Math.random() * 0.28
+      });
+    }
+
+    // --- 5. WEB AUDIO API (SONIDOS RELAJANTES SIN ARCHIVOS EXTERNOS) ---
+    let audioCtx = null;
+    let masterGain = null;
+    let synthNodes = [];
+
+    function initAudioEngine() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.08;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function stopSynth() {
+      synthNodes.forEach(n => {
+        try { n.stop && n.stop(); n.disconnect && n.disconnect(); } catch (e) {}
+      });
+      synthNodes = [];
+      const el = document.getElementById('customAudioEl');
+      if (el) el.pause();
+    }
+
+    function startAudioIfAllowed() {
+      stopSynth();
+      if (state.isMuted || !state.isPlaying || state.audioPreset === 'none') return;
+
+      if (state.audioPreset === 'custom') {
+        const el = document.getElementById('customAudioEl');
+        if (el && el.src) el.play().catch(() => {});
+        return;
+      }
+
+      initAudioEngine();
+      if (!audioCtx || !masterGain) return;
+
+      const freqs = state.audioPreset === 'zen' ? [174, 261.63, 392] :
+                    state.audioPreset === 'pulse' ? [110, 220] :
+                    [196, 293.66, 392, 493.88];
+
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = state.audioPreset === 'pulse' ? 'sine' : 'triangle';
+        osc.frequency.value = f;
+        g.gain.value = 0.025 / (idx + 1);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start();
+        synthNodes.push(osc, g);
+      });
+    }
+
+    // --- 6. UTILIDADES UI (TOASTS Y CLIPBOARD SEGURO) ---
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      div.className = 'toast-item';
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => div.remove(), 260);
+      }, 2600);
+    }
+
+    function copyTextSafe(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 ¡Caption y hashtags copiados!');
+      } catch (e) {
+        showToast('No se pudo copiar automáticamente.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // --- 7. RENDERIZADO DEL CATÁLOGO DE 216 PLANTILLAS ---
+    function buildFilters() {
+      const catBox = document.getElementById('categoryFilters');
+      catBox.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition ${
+          state.selectedCategory === cat
+            ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+            : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:border-emerald-500/60'
+        }`;
+        btn.textContent = cat;
+        btn.onclick = () => {
+          state.selectedCategory = cat;
+          buildFilters();
+          renderTemplatesGrid();
+        };
+        catBox.appendChild(btn);
+      });
+
+      const styleSel = document.getElementById('styleFilter');
+      if (styleSel.options.length === 1) {
+        VISUAL_STYLES.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          opt.textContent = s.name;
+          styleSel.appendChild(opt);
+        });
+      }
+    }
+
+    function renderTemplatesGrid() {
+      const grid = document.getElementById('templatesGrid');
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filtered = TEMPLATES.filter(t => {
+        const matchCat = state.selectedCategory === 'Todas' || t.category === state.selectedCategory;
+        const matchStyle = state.selectedStyle === 'Todos' || t.styleId === state.selectedStyle;
+        const matchQ = !q || t.name.toLowerCase().includes(q) || t.category.toLowerCase().includes(q) || t.styleName.toLowerCase().includes(q);
+        return matchCat && matchStyle && matchQ;
+      });
+
+      document.getElementById('filteredCount').textContent = `${filtered.length} resultados`;
+      grid.innerHTML = '';
+
+      filtered.forEach(t => {
+        const card = document.createElement('div');
+        card.className = `template-card rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 ${state.activeTemplate.id === t.id ? 'selected' : ''}`;
+        card.innerHTML = `
+          <div class="h-28 p-2.5 flex flex-col justify-between relative" style="background: linear-gradient(135deg, ${t.bg1}, ${t.bg2}); color: ${t.text};">
+            <span class="self-start text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full" style="background:${t.accent}; color:#020617;">
+              ${t.category}
+            </span>
+            <div class="text-[11px] font-extrabold leading-tight line-clamp-2">${t.styleName}</div>
+            <div class="text-[9px] opacity-80 font-medium">#${t.id} • ${t.animation}</div>
+          </div>
+          <div class="p-2 flex items-center justify-between bg-slate-950/90">
+            <span class="text-[10px] font-bold text-slate-300 truncate">${t.category}</span>
+            <span class="w-3 h-3 rounded-full shrink-0" style="background:${t.accent};"></span>
+          </div>
+        `;
+        card.onclick = () => {
+          state.activeTemplate = t;
+          state.animation = t.animation;
+          document.getElementById('selectAnimation').value = t.animation;
+          updateActiveMeta();
+          renderTemplatesGrid();
+          state.elapsed = 0;
+          showToast(`Plantilla #${t.id} aplicada`);
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function updateActiveMeta() {
+      const t = state.activeTemplate;
+      document.getElementById('activeTemplateName').textContent = `#${t.id} ${t.name}`;
+      document.getElementById('activeTemplateMeta').textContent = `${t.styleName} • ${state.animation} • 60fps`;
+      const badges = document.getElementById('previewInfoBadges');
+      if (badges) {
+        badges.innerHTML = `
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-emerald-300">Plantilla #${t.id}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-cyan-300">${t.styleName}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-violet-300">Animación: ${state.animation}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-200">${state.duration}s • 9:16</span>
+        `;
+      }
+    }
+
+    // --- 8. BANCO DE CONSEJOS ---
+    function renderTipBank(filterText = '') {
+      const list = document.getElementById('tipBankList');
+      const q = filterText.trim().toLowerCase();
+      list.innerHTML = '';
+
+      HEALTH_TIPS.filter(tip =>
+        !q || tip.hook.toLowerCase().includes(q) || tip.body.toLowerCase().includes(q) || tip.category.toLowerCase().includes(q)
+      ).forEach(tip => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/50 transition';
+        btn.innerHTML = `
+          <div class="text-[10px] font-bold text-emerald-400 uppercase">${tip.category}</div>
+          <div class="text-xs font-bold text-white">${tip.hook}</div>
+          <div class="text-[11px] text-slate-400 line-clamp-1">${tip.body}</div>
+        `;
+        btn.onclick = () => {
+          applyTip(tip);
+          document.getElementById('tipBankBox').classList.add('hidden');
+        };
+        list.appendChild(btn);
+      });
+    }
+
+    function applyTip(tip) {
+      state.content.tag = tip.tag;
+      state.content.hook = tip.hook;
+      state.content.body = tip.body;
+      state.content.cta = tip.cta;
+      state.content.caption = tip.caption;
+      syncInputsFromState();
+      state.elapsed = 0;
+      showToast(`Consejo cargado: ${tip.category}`);
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('inputTag').value = state.content.tag;
+      document.getElementById('inputHandle').value = state.content.handle;
+      document.getElementById('inputHook').value = state.content.hook;
+      document.getElementById('inputBody').value = state.content.body;
+      document.getElementById('inputCta').value = state.content.cta;
+      document.getElementById('inputCaption').value = state.content.caption;
+    }
+
+    // --- 9. MOTOR DE RENDERIZADO CANVAS 60FPS (SIN SHADOWBLUR) ---
+    const canvas = document.getElementById('studioCanvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const W = canvas.width;
+    const H = canvas.height;
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapText(ctx, text, maxWidth) {
+      const words = (text || '').split(' ');
+      const lines = [];
+      let line = '';
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? line + ' ' + words[i] : words[i];
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = words[i];
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+    }
+
+    function drawBackgroundPattern(t, progress) {
+      const drift = progress * 40;
+      ctx.save();
+      ctx.globalAlpha = 0.08;
+      ctx.fillStyle = t.accent;
+      ctx.strokeStyle = t.accent;
+      ctx.lineWidth = 2;
+
+      if (t.pattern === 'dots') {
+        for (let x = 30; x < W; x += 64) {
+          for (let y = 30; y < H; y += 64) {
+            ctx.beginPath();
+            ctx.arc(x, (y + drift) % H, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      } else if (t.pattern === 'grid') {
+        for (let x = 0; x < W; x += 72) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+        for (let y = (drift % 72); y < H; y += 72) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+      } else if (t.pattern === 'waves') {
+        for (let i = 0; i < 4; i++) {
+          ctx.beginPath();
+          const baseY = 260 + i * 260;
+          for (let x = 0; x <= W; x += 36) {
+            const y = baseY + Math.sin((x / 140) + progress * Math.PI * 2 + i) * 28;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      } else if (t.pattern === 'stripes') {
+        for (let i = -H; i < W + H; i += 80) {
+          ctx.beginPath();
+          ctx.moveTo(i + drift, 0);
+          ctx.lineTo(i - 220 + drift, H);
+          ctx.stroke();
+        }
+      } else {
+        // circles
+        ctx.beginPath();
+        ctx.arc(W * 0.85, H * 0.16 + Math.sin(progress * Math.PI * 2) * 20, 170, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(W * 0.15, H * 0.82 - Math.sin(progress * Math.PI * 2) * 20, 210, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function renderFrame(progress) {
+      const tpl = state.activeTemplate;
+      const anim = state.animation;
+
+      // 1. Fondo gradiente
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, tpl.bg1);
+      grad.addColorStop(1, tpl.bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Patrón geométrico ligero
+      drawBackgroundPattern(tpl, progress);
+
+      // 3. Partículas flotantes ligeras (siempre suaves en particles/breath)
+      if (anim === 'particles' || anim === 'breath') {
+        ctx.save();
+        ctx.fillStyle = tpl.accent;
+        state.particles.forEach(p => {
+          const py = ((p.y - progress * p.speed * 10) % 1 + 1) % 1;
+          ctx.globalAlpha = p.alpha;
+          ctx.beginPath();
+          ctx.arc(p.x * W, py * H, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      // 4. Transformación global según animación elegida
+      ctx.save();
+      const enter = easeOutCubic(Math.min(1, state.elapsed / 0.9));
+
+      if (anim === 'zoom') {
+        const sc = 1 + Math.sin(progress * Math.PI) * 0.045;
+        ctx.translate(W / 2, H / 2);
+        ctx.scale(sc, sc);
+        ctx.translate(-W / 2, -H / 2);
+      } else if (anim === 'breath') {
+        const sc = 1 + Math.sin(progress * Math.PI * 4) * 0.02;
+        ctx.translate(W / 2, H / 2);
+        ctx.scale(sc, sc);
+        ctx.translate(-W / 2, -H / 2);
+      }
+
+      const slideX = anim === 'slide' ? (1 - enter) * -90 : 0;
+      const fadeY = (anim === 'particles' || anim === 'kinetic') ? (1 - enter) * 50 : 0;
+      const alphaText = anim === 'slide' || anim === 'particles' || anim === 'kinetic' ? enter : 1;
+
+      // 5. Tarjeta contenedora central
+      const padX = 56;
+      const cardX = padX;
+      const cardY = 230;
+      const cardW = W - padX * 2;
+      const cardH = 770;
+
+      ctx.save();
+      ctx.globalAlpha = 0.98;
+      ctx.fillStyle = tpl.card;
+      roundRect(ctx, cardX, cardY, cardW, cardH, 38);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = tpl.accent;
+      ctx.stroke();
+      ctx.restore();
+
+      // Barra decorativa superior
+      ctx.fillStyle = tpl.accent;
+      roundRect(ctx, cardX + 42, cardY + 38, 120, 8, 999);
+      ctx.fill();
+
+      // 6. Textos con animaciones suaves
+      ctx.save();
+      ctx.translate(slideX, fadeY);
+      ctx.globalAlpha = alphaText;
+
+      // Etiqueta / Tag
+      ctx.font = '800 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      const tagText = (state.content.tag || 'CONSEJO DE SALUD').toUpperCase();
+      const tagW = Math.min(cardW - 84, ctx.measureText(tagText).width + 44);
+      ctx.fillStyle = tpl.accent;
+      roundRect(ctx, cardX + 42, cardY + 76, tagW, 46, 999);
+      ctx.fill();
+      ctx.fillStyle = '#020617';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tagText, cardX + 64, cardY + 99);
+
+      // Hook (Título principal)
+      ctx.fillStyle = tpl.text;
+      ctx.font = '900 50px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textBaseline = 'top';
+      const hookLines = wrapText(ctx, state.content.hook, cardW - 84);
+      let curY = cardY + 158;
+      hookLines.slice(0, 3).forEach(line => {
+        ctx.fillText(line, cardX + 42, curY);
+        curY += 60;
+      });
+
+      // Línea separadora
+      curY += 18;
+      ctx.fillStyle = tpl.accent;
+      ctx.fillRect(cardX + 42, curY, cardW - 84, 3);
+      curY += 34;
+
+      // Cuerpo del consejo (con soporte para typewriter fluido)
+      let bodyText = state.content.body || '';
+      if (anim === 'typewriter') {
+        const chars = Math.floor(bodyText.length * Math.min(1, state.elapsed / Math.max(2, state.duration * 0.55)));
+        bodyText = bodyText.slice(0, chars);
+      }
+
+      ctx.fillStyle = tpl.muted;
+      ctx.font = '600 32px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      const bodyLines = wrapText(ctx, bodyText, cardW - 84);
+      bodyLines.slice(0, 7).forEach(line => {
+        ctx.fillText(line, cardX + 42, curY);
+        curY += 46;
+      });
+
+      // Caja de CTA inferior dentro de la tarjeta
+      const ctaBoxY = cardY + cardH - 150;
+      ctx.fillStyle = 'rgba(16,185,129,0.14)';
+      roundRect(ctx, cardX + 36, ctaBoxY, cardW - 72, 108, 24);
+      ctx.fill();
+      ctx.strokeStyle = tpl.accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = tpl.text;
+      ctx.font = '800 26px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      const ctaLines = wrapText(ctx, state.content.cta, cardW - 116);
+      let ctaY = ctaBoxY + 26;
+      ctaLines.slice(0, 2).forEach(line => {
+        ctx.fillText(line, cardX + 58, ctaY);
+        ctaY += 34;
+      });
+
+      ctx.restore();
+
+      // 7. Marca de agua / Handle inferior
+      ctx.fillStyle = tpl.text;
+      ctx.globalAlpha = 0.85;
+      ctx.font = '800 26px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.content.handle || '@wdl.salud', W / 2, H - 150);
+
+      // Barra de progreso integrada en la parte inferior del video
+      ctx.globalAlpha = 0.25;
+      ctx.fillStyle = tpl.text;
+      roundRect(ctx, 80, H - 90, W - 160, 10, 999);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = tpl.accent;
+      roundRect(ctx, 80, H - 90, Math.max(10, (W - 160) * progress), 10, 999);
+      ctx.fill();
+      ctx.textAlign = 'left';
+
+      ctx.restore();
+    }
+
+    // --- 10. BUCLE PRINCIPAL 60FPS ---
+    let fpsFrames = 0;
+    let fpsTimer = 0;
+
+    function loop(timestamp) {
+      if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - state.lastFrameTime) / 1000);
+      state.lastFrameTime = timestamp;
+
+      // Medir FPS aproximados
+      fpsFrames++;
+      fpsTimer += dt;
+      if (fpsTimer >= 1) {
+        const el = document.getElementById('fpsIndicator');
+        if (el) el.textContent = `${Math.min(60, fpsFrames)} FPS`;
+        fpsFrames = 0;
+        fpsTimer = 0;
+      }
+
+      if (state.isPlaying) {
+        state.elapsed += dt;
+        if (state.elapsed >= state.duration) {
+          state.elapsed = 0;
+        }
+      }
+
+      const progress = Math.min(1, state.elapsed / state.duration);
+      renderFrame(progress);
+
+      // Actualizar controles de tiempo
+      document.getElementById('progressBar').style.width = `${progress * 100}%`;
+      document.getElementById('timeDisplay').textContent = `${state.elapsed.toFixed(1)}/${state.duration}s`;
+
+      requestAnimationFrame(loop);
+    }
+
+    // --- 11. EXPORTACIÓN DE VIDEO (MEDIARECORDER) Y PNG ---
+    function downloadPngCover() {
+      renderFrame(0.65);
+      const url = canvas.toDataURL('image/png', 1.0);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wdl-salud-portada-${state.activeTemplate.id}.png`;
+      a.click();
+      showToast('🖼️ Portada PNG descargada en alta calidad');
+    }
+
+    function recordVideo() {
+      if (state.isRecording) return;
+      if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+        showToast('Tu navegador no soporta grabación directa; usa "Descargar Portada (PNG)".');
+        return;
+      }
+
+      state.isRecording = true;
+      state.isPlaying = true;
+      state.elapsed = 0;
+      document.getElementById('btnPlayPause').textContent = '⏸ Pausar';
+
+      const statusBox = document.getElementById('recordingStatusBox');
+      const statusBar = document.getElementById('recordingBar');
+      const statusPct = document.getElementById('recordingPct');
+      statusBox.classList.remove('hidden');
+
+      const stream = canvas.captureStream(30);
+      const mimeTypes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+      const chosenMime = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+      const recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime, videoBitsPerSecond: 3500000 }) : new MediaRecorder(stream);
+
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: chosenMime || 'video/webm' });
+        const ext = (chosenMime && chosenMime.includes('mp4')) ? 'mp4' : 'webm';
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `wdl-salud-video-${state.activeTemplate.id}.${ext}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        state.isRecording = false;
+        statusBox.classList.add('hidden');
+        showToast(`✅ Video .${ext.toUpperCase()} descargado y listo para subir`);
+      };
+
+      recorder.start();
+      const totalMs = state.duration * 1000;
+      const startTime = performance.now();
+
+      const interval = setInterval(() => {
+        const pct = Math.min(100, Math.round(((performance.now() - startTime) / totalMs) * 100));
+        statusBar.style.width = `${pct}%`;
+        statusPct.textContent = `${pct}%`;
+        if (pct >= 100) {
+          clearInterval(interval);
+          recorder.stop();
+        }
+      }, 100);
+    }
+
+    // --- 12. PROGRAMADOR LOCAL (LOCALSTORAGE) ---
+    const SCHED_KEY = 'wdl_salud_schedules_v1';
+
+    function loadSchedules() {
+      try { return JSON.parse(localStorage.getItem(SCHED_KEY) || '[]'); } catch (e) { return []; }
+    }
+
+    function saveSchedules(list) {
+      localStorage.setItem(SCHED_KEY, JSON.stringify(list));
+      renderSchedules();
+    }
+
+    function renderSchedules() {
+      const list = loadSchedules();
+      document.getElementById('scheduleBadge').textContent = list.length;
+      const box = document.getElementById('scheduledListPreview');
+      if (!box) return;
+      if (list.length === 0) {
+        box.innerHTML = '<p class="text-slate-500">No tienes publicaciones programadas aún.</p>';
+        return;
+      }
+      box.innerHTML = '';
+      list.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="font-bold text-white truncate">${item.platform} • ${item.date} ${item.time}</div>
+            <div class="text-[11px] text-slate-400 truncate">${item.note}</div>
+          </div>
+          <button class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[10px] font-bold">Borrar</button>
+        `;
+        row.querySelector('button').onclick = () => {
+          list.splice(idx, 1);
+          saveSchedules(list);
+        };
+        box.appendChild(row);
+      });
+    }
+
+    // --- 13. CONEXIÓN DE EVENTOS ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+      const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+      if (btn) btn.classList.add('active');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('btnQuickExport').addEventListener('click', () => switchTab('publish'));
+
+    document.getElementById('templateSearch').addEventListener('input', e => {
+      state.searchQuery = e.target.value;
+      renderTemplatesGrid();
+    });
+
+    document.getElementById('styleFilter').addEventListener('change', e => {
+      state.selectedStyle = e.target.value;
+      renderTemplatesGrid();
+    });
+
+    document.getElementById('btnRandomTip').addEventListener('click', () => {
+      const tip = HEALTH_TIPS[Math.floor(Math.random() * HEALTH_TIPS.length)];
+      applyTip(tip);
+    });
+
+    document.getElementById('btnToggleTipBank').addEventListener('click', () => {
+      document.getElementById('tipBankBox').classList.toggle('hidden');
+    });
+
+    document.getElementById('tipSearchInput').addEventListener('input', e => {
+      renderTipBank(e.target.value);
+    });
+
+    // Inputs en tiempo real
+    ['Tag', 'Handle', 'Hook', 'Body', 'Cta', 'Caption'].forEach(field => {
+      document.getElementById(`input${field}`).addEventListener('input', e => {
+        state.content[field.toLowerCase()] = e.target.value;
+      });
+    });
+
+    document.getElementById('selectAnimation').addEventListener('change', e => {
+      state.animation = e.target.value;
+      state.elapsed = 0;
+      updateActiveMeta();
+    });
+
+    document.querySelectorAll('.dur-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.duration = parseInt(btn.dataset.duration, 10);
+        state.elapsed = 0;
+        document.querySelectorAll('.dur-btn').forEach(b => {
+          b.className = 'dur-btn py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-xs font-bold text-slate-300';
+        });
+        btn.className = 'dur-btn py-2.5 rounded-xl border border-emerald-500 bg-emerald-500/20 text-xs font-bold text-emerald-300';
+        updateActiveMeta();
+      });
+    });
+
+    // Controles de reproducción
+    document.getElementById('btnPlayPause').addEventListener('click', () => {
+      state.isPlaying = !state.isPlaying;
+      document.getElementById('btnPlayPause').textContent = state.isPlaying ? '⏸ Pausar' : '▶ Reproducir';
+      if (state.isPlaying) startAudioIfAllowed(); else stopSynth();
+    });
+
+    document.getElementById('btnRestart').addEventListener('click', () => {
+      state.elapsed = 0;
+    });
+
+    document.getElementById('btnToggleMute').addEventListener('click', () => {
+      state.isMuted = !state.isMuted;
+      document.getElementById('btnToggleMute').textContent = state.isMuted ? '🔇' : '🔊';
+      if (state.isMuted) stopSynth(); else startAudioIfAllowed();
+    });
+
+    document.getElementById('selectAudioPreset').addEventListener('change', e => {
+      state.audioPreset = e.target.value;
+      if (!state.isMuted) startAudioIfAllowed();
+    });
+
+    document.getElementById('audioFileInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const el = document.getElementById('customAudioEl');
+      el.src = URL.createObjectURL(file);
+      state.audioPreset = 'custom';
+      document.getElementById('selectAudioPreset').value = 'custom';
+      state.isMuted = false;
+      document.getElementById('btnToggleMute').textContent = '🔊';
+      startAudioIfAllowed();
+      showToast('🎵 Audio propio cargado');
+    });
+
+    // Publicar / Exportar
+    document.getElementById('btnDownloadPng').addEventListener('click', downloadPngCover);
+    document.getElementById('btnRecordVideo').addEventListener('click', recordVideo);
+    document.getElementById('btnCopyCaption').addEventListener('click', () => copyTextSafe(state.content.caption));
+
+    document.getElementById('btnPublishIG').addEventListener('click', () => {
+      copyTextSafe(state.content.caption);
+      showToast('Caption copiado. Abriendo Instagram para subir tu Reel...');
+      setTimeout(() => window.open('https://www.instagram.com/', '_blank', 'noopener'), 700);
+    });
+
+    document.getElementById('btnPublishTT').addEventListener('click', () => {
+      copyTextSafe(state.content.caption);
+      showToast('Caption copiado. Abriendo TikTok Studio para subir...');
+      setTimeout(() => window.open('https://www.tiktok.com/upload', '_blank', 'noopener'), 700);
+    });
+
+    document.getElementById('btnShareWA').addEventListener('click', () => {
+      const msg = `${state.content.hook}\n\n${state.content.body}\n\n${state.content.cta}\n\n${state.content.caption}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    });
+
+    // Modal de programación
+    const openSched = () => {
+      const modal = document.getElementById('schedulerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('schedDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('schedTime').value = '09:00';
+      document.getElementById('schedNote').value = state.content.hook;
+    };
+    document.getElementById('btnOpenScheduler').addEventListener('click', openSched);
+    document.getElementById('btnOpenScheduler2').addEventListener('click', openSched);
+    document.getElementById('btnCloseScheduler').addEventListener('click', () => {
+      const modal = document.getElementById('schedulerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+    document.getElementById('btnSaveSchedule').addEventListener('click', () => {
+      const list = loadSchedules();
+      list.unshift({
+        platform: document.getElementById('schedPlatform').value,
+        date: document.getElementById('schedDate').value,
+        time: document.getElementById('schedTime').value,
+        note: document.getElementById('schedNote').value || state.content.hook
+      });
+      saveSchedules(list);
+      document.getElementById('btnCloseScheduler').click();
+      showToast('📅 Publicación programada localmente');
+    });
+
+    // --- 14. INICIALIZACIÓN ---
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('totalTemplatesBadge').textContent = TEMPLATES.length;
+      buildFilters();
+      renderTemplatesGrid();
+      renderTipBank();
+      syncInputsFromState();
+      updateActiveMeta();
+      renderSchedules();
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>
+```
