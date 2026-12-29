@@ -1,4 +1,4 @@
-# reel
+Videos Animados 
 
 Aplicación web para crear **Reels de Instagram (9:16, 1080×1920)** a partir de un solo tema. Escribe tu idea, revisa y ajusta las escenas en vivo, y descarga el video y la portada listos para publicar.
 
