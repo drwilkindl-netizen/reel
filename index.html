@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>WDL Salud Studio — Edición Dinámica</title>
+<style>
+:root{--bg:#07111f;--panel:#101d2e;--panel2:#17283d;--line:#29405b;--txt:#f7fbff;--muted:#a9bdd3;--green:#34d399;--cyan:#38bdf8;--pink:#fb7185}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at 80% 0%,#12334a 0,transparent 35%),var(--bg);color:var(--txt);font:15px Arial,sans-serif}
+header{padding:13px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#0c1929;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;gap:10px;align-items:center;font-weight:900}.logo{background:linear-gradient(135deg,#34d399,#38bdf8);color:#062019;border-radius:10px;padding:6px 11px}
+.actions,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,.filebtn{border:1px solid var(--line);background:#1a2c43;color:var(--txt);padding:10px 13px;border-radius:11px;font-weight:800;cursor:pointer;transition:.2s}
+button:hover,.filebtn:hover{transform:translateY(-2px);filter:brightness(1.18)}button:active{transform:scale(.97)}
+.primary{background:linear-gradient(120deg,#34d399,#38bdf8);color:#062019;border:0}.pink{background:#be185d;border:0}.wa{background:#25d366;color:#062010;border:0}
+.layout{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;padding:16px;max-width:1500px;margin:auto}
+.panel{background:linear-gradient(160deg,#122238,#0d1929);border:1px solid var(--line);border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:13px;box-shadow:0 12px 35px #0005}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tab{background:#17283d;color:var(--muted)}.tab.active{border-color:var(--green);color:var(--green);background:#123b39}
+.pane{display:none;flex-direction:column;gap:12px}.pane.active{display:flex}
+label{display:block;color:#b9cbe0;font-size:.72rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+input,textarea,select{width:100%;background:#071321;color:white;border:1px solid #304760;border-radius:10px;padding:10px;font:inherit;font-size:.88rem}
+textarea{min-height:118px;line-height:1.45;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:240px;overflow:auto}
+.tpl{padding:11px;border-radius:12px;min-height:66px;border:2px solid transparent;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 5px 13px #0004;transition:.2s}.tpl.active{border-color:#fff;outline:2px solid var(--cyan);transform:scale(1.02)}.tpl small{font-weight:900;font-size:.65rem}.tpl b{font-size:.83rem}
+.tiplist{display:flex;flex-direction:column;gap:7px;max-height:300px;overflow:auto}.tip{background:#081523;border:1px solid var(--line);border-radius:11px;padding:9px;font-size:.78rem;line-height:1.4;cursor:pointer}.tip strong{display:block;color:var(--green);margin-bottom:3px}
+.stage{display:flex;align-items:center;flex-direction:column;gap:12px;min-width:0}
+canvas{width:min(100%,440px);height:auto;aspect-ratio:9/16;border-radius:22px;border:1px solid #34516e;box-shadow:0 25px 65px #0009;background:#07111f}
+.status{color:#6ee7b7;text-align:center;font-size:.8rem;min-height:20px}
+.pill{background:#17283d;border:1px solid var(--line);color:#6ee7b7;border-radius:999px;padding:7px 11px;font-size:.76rem;font-weight:900}
+.filebtn{display:flex;align-items:center;justify-content:center}.filebtn input{display:none}
+@media(max-width:900px){.layout{grid-template-columns:1fr;padding:10px}.stage{grid-row:1}.panel{order:2}header{position:static}canvas{width:min(100%,390px)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><span class="logo">WDL</span><span>Salud Studio · Dinámico</span></div>
+ <div class="actions">
+  <button id="saveApp">💻 Guardar HTML</button><button id="shareApp">📤 Compartir</button><button class="primary" id="download">⬇️ Crear video 30 s</button>
+ </div>
+</header>
+<main class="layout">
+<section class="panel">
+ <div class="tabs"><button class="tab active" data-pane="content">🎨 Editor y lienzos</button><button class="tab" data-pane="unlimited">♾️ Consejos ilimitados</button></div>
+ <div class="pane active" id="content">
+  <div><label>Título principal</label><input id="title" value="Guía rápida para cuidar tu salud hoy"></div>
+  <div><label>Contenido · máximo 8 puntos</label><textarea id="body">Agua limpia: mantén una hidratación adecuada.
+Manos limpias: lávalas con agua y jabón.
+Sueño saludable: procura dormir lo suficiente.
+Movimiento: realiza actividad física regularmente.
+Alimentación: prioriza frutas y verduras.
+Vista sana: realiza pausas de las pantallas.
+Alerta: busca ayuda ante dificultad respiratoria.
+Prevención: consulta a un profesional a tiempo.</textarea></div>
+  <div><label>¿Por qué importa?</label><input id="why" value="Los hábitos saludables ayudan a proteger las funciones del organismo."></div>
+  <div><label>Aviso inferior</label><input id="disclaimer" value="Contenido educativo. No sustituye una evaluación médica."></div>
+  <div class="grid2"><div><label>Duración</label><input value="30 segundos" disabled></div><div><label>Audio</label><select id="audioMode"><option value="off">Sin audio</option><option value="calm">Ambiente suave</option><option value="pulse">Pulso rítmico</option><option value="mp3">MP3 / WAV</option></select></div></div>
+  <div><label>Volumen</label><input id="volume" type="range" min="0" max="1" step=".05" value=".22"></div>
+  <div class="grid2"><label class="filebtn">🎵 Subir MP3/WAV<input id="audioFile" type="file" accept="audio/*"></label><button id="testAudio">🔊 Probar audio</button></div>
+  <div><label>12 estilos de lienzo</label><div class="tpl-grid" id="templates"></div></div>
+  <div><label>Caption para redes</label><textarea id="caption" style="min-height:85px"></textarea></div>
+  <button id="copyCaption">📋 Copiar caption</button>
+  <div class="grid2"><button class="pink" id="instagram">📸 Instagram</button><button id="tiktok">🎵 TikTok</button></div>
+  <button class="wa" id="whatsapp">💬 Compartir por WhatsApp</button>
+ </div>
+ <div class="pane" id="unlimited">
+  <div class="row" style="justify-content:space-between"><span class="pill">Motor de consejos · sin límite fijo</span><button id="random">🎲 Nuevo</button></div>
+  <div class="grid2"><div><label>Número de consejo</label><input id="seed" type="number" min="1" value="1"></div><button id="loadSeed" style="align-self:end">Cargar</button></div>
+  <button id="batch">⚡ Generar 12 consejos</button><div class="tiplist" id="tips"></div>
+ </div>
+ <div class="status" id="status">Animación activa · 30 segundos.</div>
+</section>
+<section class="stage">
+ <canvas id="canvas" width="1080" height="1920"></canvas>
+ <div class="row"><button id="fixed">📌 Portada fija: OFF</button><button id="pause">⏸️ Pausar</button><button id="reset">⏮️ Reiniciar</button><button id="png">🖼️ Exportar PNG</button></div>
+ <span class="pill">Formato vertical 9:16 · Texto grande y cápsulas animadas</span>
+</section>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),cv=$('canvas'),c=cv.getContext('2d'),D=30;
+const themes=[
+['Verde Médico','#064e3b','#022c22','#34d399','#fbbf24','#fff'],['Blanco Clínico','#fff','#e2e8f0','#0f766e','#d97706','#102033'],['Azul Clínico','#0c4a6e','#082f49','#38bdf8','#fde047','#fff'],['Ámbar Solar','#fffbeb','#fde68a','#b45309','#dc2626','#1c1917'],['Coral Médico','#fff1f2','#fecdd3','#be123c','#0f766e','#1f2937'],['Violeta Neuro','#312e81','#1e1b4b','#a5b4fc','#fde047','#fff'],['Menta Fresca','#f0fdfa','#99f6e4','#0f766e','#c2410c','#0f172a'],['Pizarra Pro','#1e293b','#0f172a','#22d3ee','#fbbf24','#f8fafc'],['Cian Hospital','#ecfeff','#a5f3fc','#0e7490','#be123c','#0f172a'],['Arena Suave','#fafaf9','#d6d3d1','#3f6212','#b45309','#1c1917'],['Esmeralda','#065f46','#022c22','#6ee7b7','#fde047','#fff'],['Magenta Vital','#831843','#500724','#f472b6','#fde047','#fff']];
+let theme=0,t=0,last=performance.now(),playing=true,fixed=false,custom=null,audioCtx=null,gain=null,audioTimer=null,recorder=null;
+const getSteps=()=>($('body').value.trim().split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,8));
+function wrap(txt,max,font){c.save();c.font=font;let out=[],line='';for(const w of String(txt).split(/\s+/)){let test=line?line+' '+w:w;if(c.measureText(test).width>max&&line){out.push(line);line=w}else line=test}if(line)out.push(line);c.restore();return out}
+function rounded(x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}}
+function draw(now=t){
+ const [name,bg1,bg2,accent,hi,txt]=themes[theme],W=1080,H=1920,steps=getSteps(),n=Math.max(1,steps.length),dur=D/n,idx=fixed?0:Math.min(n-1,Math.floor(t/dur)),pulse=1+Math.sin(now*5)*.018;
+ let grad=c.createLinearGradient(0,0,W,H);grad.addColorStop(0,bg1);grad.addColorStop(1,bg2);c.fillStyle=grad;c.fillRect(0,0,W,H);
+ // Partículas ambientales sutiles
+ for(let i=0;i<24;i++){let x=(i*173+now*12*(i%3+1))%W,y=(i*293+Math.sin(now+i)*28)%H;c.globalAlpha=.10;c.fillStyle=accent;c.beginPath();c.arc(x,y,4+(i%3),0,Math.PI*2);c.fill()}c.globalAlpha=1;
+ rounded(60,48,960,13,'7px',themes[theme][5]==='#fff'?'#ffffff30':'#0f172a25');
+ rounded(60,48,960*Math.min(1,t/D),13,'7px',accent);
+ c.fillStyle=txt;c.font='900 58px Arial';c.textAlign='left';c.textBaseline='top';
+ let titleLines=wrap($('title').value||'Educación para la salud',930,'900 58px Arial').slice(0,2);titleLines.forEach((s,i)=>c.fillText(s,70,95+i*70));
+ c.fillStyle=accent;c.font='bold 25px Arial';c.fillText('WDL SALUD STUDIO  •  '+name.toUpperCase(),70,250);
+ // Figura médica vectorial
+ c.save();c.translate(165,620+Math.sin(now*3)*7);c.scale(1.05,1.05);
+ c.fillStyle=accent+'35';c.beginPath();c.arc(0,0,125,0,Math.PI*2);c.fill();
+ c.fillStyle='#fff';c.strokeStyle='#203449';c.lineWidth=8;rounded(-70,-5,140,210,28,'#fff','#203449');
+ c.fillStyle='#dbeafe';c.beginPath();c.moveTo(-25,0);c.lineTo(0,48);c.lineTo(25,0);c.lineTo(0,155);c.closePath();c.fill();
+ c.fillStyle='#f2c6a5';c.beginPath();c.arc(0,-105,65,0,Math.PI*2);c.fill();c.stroke();
+ c.fillStyle='#1e293b';c.beginPath();c.arc(-23,-112,7,0,7);c.arc(23,-112,7,0,7);c.fill();
+ c.strokeStyle='#1e293b';c.lineWidth=5;c.beginPath();c.arc(0,-90,18,.15*Math.PI,.85*Math.PI);c.stroke();
+ c.fillStyle=accent;rounded(-32,190,64,28,10,accent);c.restore();
+ // Tarjeta destacada
+ const x=330,y=330,w=680;
+ rounded(x,y,w,350,30,txt==='#fff'?'#07182755':'#ffffffa8',txt==='#fff'?'#ffffff35':'#0f172a20');
+ c.fillStyle=accent;c.font='900 28px Arial';c.fillText(`PUNTO ${idx+1} DE ${n}  ·  ${fixed?'PORTADA':Math.max(0,Math.ceil((idx+1)*dur-t))+' s'}`,x+30,y+28);
+ let lines=wrap(steps[idx]||'Añade información educativa',w-60,'900 49px Arial').slice(0,4);c.fillStyle=hi;c.font='900 49px Arial';lines.forEach((s,i)=>c.fillText(s,x+30,y+92+i*60));
+ let why=wrap('¿Por qué importa? '+$('why').value,w-60,'bold 26px Arial').slice(0,3);c.fillStyle=txt;c.font='bold 26px Arial';why.forEach((s,i)=>c.fillText(s,x+30,y+270+i*32));
+ // Cápsulas claras y animadas para todos los puntos
+ const top=790,capH=105,gap=13;
+ steps.forEach((s,i)=>{let yy=top+i*(capH+gap),active=i===idx,scale=active?pulse:1;
+ c.save();c.translate(540,yy+capH/2);c.scale(scale,scale);c.translate(-540,-(yy+capH/2));
+ let fill=active?accent:(txt==='#fff'?'#ffffff18':'#ffffffb8'),stroke=active?hi:(txt==='#fff'?'#ffffff45':'#0f172a20');
+ rounded(62,yy,956,capH,26,fill,stroke);
+ c.fillStyle=active?(txt==='#fff'?'#06251e':'#fff'):accent;c.beginPath();c.arc(115,yy+capH/2,29,0,Math.PI*2);c.fill();
+ c.fillStyle=active?'#05251d':'#fff';c.font='900 27px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(String(i+1),115,yy+capH/2+1);
+ c.textAlign='left';c.textBaseline='middle';c.fillStyle=active?(txt==='#fff'?'#06251e':'#fff'):txt;
+ let fs=36,arr=wrap(s,850,`800 ${fs}px Arial`);if(arr.length>2){fs=30;arr=wrap(s,850,`800 ${fs}px Arial`)}
+ c.font=`800 ${fs}px Arial`;arr.slice(0,2).forEach((line,j)=>c.fillText(line,165,yy+capH/2+(arr.length===1?0:(j===0?-19:19))));
+ if(active){c.fillStyle=txt==='#fff'?'#06251e':'#fff';c.font='900 18px Arial';c.textAlign='right';c.fillText('AHORA',990,yy+22)}
+ c.restore()});
+ let disc=wrap($('disclaimer').value,930,'bold 27px Arial').slice(0,2);c.fillStyle=txt;c.font='bold 27px Arial';c.textAlign='center';disc.forEach((s,i)=>c.fillText(s,540,1770+i*38));
+ c.globalAlpha=.12;c.font='900 80px Arial';c.fillText('WDL SALUD',540,1500);c.globalAlpha=1;
+}
+function caption(){ $('caption').value=$('title').value+'\n\n'+$('why').value+'\n\n'+$('body').value+'\n\n⚠️ '+$('disclaimer').value+'\n\n#salud #prevencion #educacionmedica #WDL';}
+function status(s){$('status').textContent=s}
+function renderThemes(){$('templates').innerHTML=themes.map((a,i)=>`<div class="tpl ${i===theme?'active':''}" data-i="${i}" style="background:linear-gradient(135deg,${a[1]},${a[2]});color:${a[5]}"><small style="color:${a[3]}">ESTILO ${String(i+1).padStart(2,'0')}</small><b>${a[0]}</b></div>`).join('');$('templates').querySelectorAll('.tpl').forEach(el=>el.onclick=()=>{theme=+el.dataset.i;renderThemes();draw();status('Lienzo seleccionado: '+themes[theme][0])})}
+const domain=['Hidratación: bebe agua durante el día.','Prevención: mantén tus vacunas al día.','Actividad: evita permanecer sentado muchas horas.','Sueño: conserva horarios regulares de descanso.','Alimentación: incluye vegetales variados.','Higiene: lava tus manos correctamente.','Presión arterial: realiza controles periódicos.','Consulta: no te automediques.','Salud mental: busca apoyo cuando lo necesites.','Seguridad: utiliza protección en el trabajo.','Respiración: evita el humo del tabaco.','Chequeos: sigue las recomendaciones profesionales.'];
+function tip(seed){let a=domain[(Math.abs(seed)*7+Math.floor(seed/3))%domain.length];return {title:'Consejo de salud #'+seed,body:[a,domain[(seed+2)%domain.length],domain[(seed+5)%domain.length],domain[(seed+8)%domain.length]],why:'La prevención y los hábitos sostenibles favorecen el bienestar.'}}
+function loadTip(seed){let a=tip(seed);$('title').value=a.title;$('body').value=a.body.join('\n');$('why').value=a.why;$('seed').value=seed;caption();t=0;playing=true;draw();status('Consejo #'+seed+' cargado')}
+function batch(seed){$('tips').innerHTML=Array.from({length:12},(_,i)=>{let a=tip(seed+i);return `<div class="tip" data-seed="${seed+i}"><strong>#${seed+i} · ${a.title}</strong>${a.body.join(' · ')}</div>`}).join('');$('tips').querySelectorAll('.tip').forEach(e=>e.onclick=()=>loadTip(+e.dataset.seed))}
+function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(playing&&!fixed){t+=dt;if(t>=D){t=D;playing=false;stopAudio();$('pause').textContent='▶️ Repetir'}}draw(now/1000);requestAnimationFrame(loop)}
+function stopAudio(){if(audioTimer){clearInterval(audioTimer);audioTimer=null}if(custom)custom.pause()}
+function audioSetup(){let AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!audioCtx){audioCtx=new AC();gain=audioCtx.createGain();gain.connect(audioCtx.destination)}if(audioCtx.state==='suspended')audioCtx.resume();gain.gain.value=+$('volume').value;return audioCtx}
+function startAudio(){stopAudio();let mode=$('audioMode').value;if(mode==='off')return;if(mode==='mp3'){if(custom){custom.volume=+$('volume').value;custom.play().catch(()=>status('Toca Probar audio para iniciar el MP3.'))}return}let ac=audioSetup();if(!ac)return;let k=0;audioTimer=setInterval(()=>{let o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=mode==='pulse'?'triangle':'sine';o.frequency.value=mode==='pulse'?(k++%2?190:130):(k++%2?262:174);g.gain.setValueAtTime(.001,n);g.gain.exponentialRampToValueAtTime(.12,n+.08);g.gain.exponentialRampToValueAtTime(.001,n+.6);o.connect(g);g.connect(gain);o.start(n);o.stop(n+.62)},mode==='pulse'?450:900)}
+async function makeVideo(){if(!cv.captureStream||!window.MediaRecorder){status('Este navegador no permite grabar el video.');return}if(fixed){fixed=false;$('fixed').textContent='📌 Portada fija: OFF'}t=0;playing=true;let stream=cv.captureStream(30),chunks=[],mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000})}catch{recorder=new MediaRecorder(stream)}$('download').disabled=true;$('download').textContent='⏺️ Grabando 30 s';status('Generando video… no cierres esta página.');recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{let blob=new Blob(chunks,{type:recorder.mimeType}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='WDL-Salud-30s.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);$('download').disabled=false;$('download').textContent='⬇️ Crear video 30 s';status('Video generado y descargado.')};recorder.start();startAudio();setTimeout(()=>{if(recorder&&recorder.state!=='inactive')recorder.stop();stopAudio()},D*1000)}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.pane').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.pane).classList.add('active')});
+$('saveApp').onclick=()=>{let blob=new Blob(['<!DOCTYPE html>\n'+document.documentElement.outerHTML],{type:'text/html'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='WDL-Salud-Studio.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)};
+$('shareApp').onclick=()=>{let u=location.href.startsWith('http')?location.href:'https://wa.me/';if(navigator.share)navigator.share({title:'WDL Salud Studio',url:u}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(u),'_blank')};
+$('download').onclick=makeVideo;
+$('fixed').onclick=()=>{fixed=!fixed;$('fixed').textContent='📌 Portada fija: '+(fixed?'ON':'OFF');draw();status(fixed?'Portada fija activada.':'Animación por puntos activada.')};
+$('pause').onclick=()=>{if(!playing&&t>=D)t=0;playing=!playing;$('pause').textContent=playing?'⏸️ Pausar':'▶️ Continuar';if(playing)startAudio();else stopAudio()};
+$('reset').onclick=()=>{t=0;playing=true;$('pause').textContent='⏸️ Pausar';draw();startAudio()};
+$('png').onclick=()=>{draw();let a=document.createElement('a');a.download='WDL-portada.png';a.href=cv.toDataURL('image/png');a.click()};
+$('random').onclick=()=>loadTip(Math.floor(Math.random()*999999)+1);
+$('loadSeed').onclick=()=>loadTip(Math.max(1,+$('seed').value||1));
+$('batch').onclick=()=>{let s=Math.floor(Math.random()*90000)+1;batch(s);status('Lote de 12 consejos creado.')};
+$('copyCaption').onclick=async()=>{caption();try{await navigator.clipboard.writeText($('caption').value);status('Caption copiado.')}catch{status('No se pudo copiar automáticamente.')}};
+$('whatsapp').onclick=()=>{caption();window.open('https://wa.me/?text='+encodeURIComponent($('caption').value),'_blank')};
+$('instagram').onclick=()=>{caption();window.open('https://www.instagram.com/','_blank')};
+$('tiktok').onclick=()=>{caption();window.open('https://www.tiktok.com/upload','_blank')};
+$('audioFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(custom){custom.pause();URL.revokeObjectURL(custom.src)}custom=new Audio(URL.createObjectURL(f));custom.loop=true;$('audioMode').value='mp3';status('Audio cargado. Pulsa Probar audio.')};
+$('testAudio').onclick=()=>{if($('audioMode').value==='off')$('audioMode').value='calm';startAudio();status('Audio de prueba activado.')};
+$('audioMode').onchange=startAudio;$('volume').oninput=()=>{if(gain)gain.gain.value=+$('volume').value;if(custom)custom.volume=+$('volume').value};
+['title','body','why','disclaimer'].forEach(id=>$(id).addEventListener('input',()=>{caption();draw()}));
+renderThemes();batch(1);caption();draw();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
