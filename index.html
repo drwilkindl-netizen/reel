@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WDL Salud Studio — Figuras en Acción + Cápsulas 3D + ECG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #1a2333;
+      --border: #273349;
+      --text: #f3f6fb;
+      --muted: #9fb0c8;
+      --accent: #10b981;
+      --ig: #e1306c;
+      --tt: #fe2c55;
+      --wa: #25d366;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 0.98rem; }
+    .badge {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #041610;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 14px;
+      padding: 14px;
+      flex: 1;
+      align-items: start;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .tab-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(16,185,129,0.18); border-color: var(--accent); color: var(--accent); }
+    .pane { display: none; flex-direction: column; gap: 10px; }
+    .pane.active { display: flex; }
+    label { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 4px; }
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 90px; resize: vertical; line-height: 1.38; }
+    button, .btn-file {
+      border: 1px solid var(--border);
+      background: #1d273a;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:hover, .btn-file:hover { filter: brightness(1.12); }
+    .primary { background: linear-gradient(135deg, #10b981, #06b6d4); color: #041610; border: none; }
+    .ig { background: linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); color: #fff; border: none; }
+    .tt { background: #111; border-color: var(--tt); color: #fff; }
+    .wa { background: var(--wa); color: #05200e; border: none; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tpl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 290px; overflow-y: auto; padding-right: 2px; }
+    .tpl-card {
+      border-radius: 12px;
+      padding: 9px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      min-height: 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .tpl-card.active { border-color: #38bdf8; box-shadow: 0 0 0 2px var(--accent); }
+    .tpl-card small { font-size: 0.64rem; font-weight: 800; opacity: 0.92; }
+    .tpl-card strong { font-size: 0.8rem; line-height: 1.15; }
+    .tip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .tip-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      line-height: 1.32;
+    }
+    .tip-item:hover { border-color: var(--accent); }
+    .tip-item strong { display: block; color: var(--accent); font-size: 0.75rem; margin-bottom: 2px; }
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    canvas {
+      width: min(100%, 400px);
+      aspect-ratio: 9 / 16;
+      border-radius: 22px;
+      background: #000;
+      border: 1px solid var(--border);
+      box-shadow: 0 22px 55px rgba(0,0,0,0.65);
+    }
+    .status { font-size: 0.76rem; color: #34d399; min-height: 18px; text-align: center; }
+    .counter-pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="badge">WDL</span>
+      <span>Salud Studio · Acciones + Cápsulas 3D + ECG</span>
+    </div>
+    <div class="row">
+      <button id="btnOpenPC" type="button">💻 Abrir en PC</button>
+      <button id="btnShareApp" type="button">📤 Compartir App</button>
+      <button class="primary" id="btnDownload" type="button">⬇️ Descargar Video</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-pane="pane-content" type="button">🎨 12 Lienzos + Texto</button>
+        <button class="tab-btn" data-pane="pane-unlimited" type="button">♾️ Ilimitados</button>
+      </div>
+
+      <div class="pane active" id="pane-content">
+        <div>
+          <label>Título principal</label>
+          <input id="inTitle" value="Se contagia en la casa, desde niño." />
+        </div>
+        <div>
+          <label>Consejo (3 o 4 cápsulas 3D)</label>
+          <textarea id="inBody">Familia en casa: el contagio circula entre niños y adultos. Lavado de manos frecuente y agua segura. Ventila espacios y evita compartir vasos. Ante síntomas o fiebre, consulta al médico.</textarea>
+        </div>
+        <div>
+          <label>Aviso de consulta (adaptativo)</label>
+          <input id="inDisclaimer" value="Si sientes que estás enfermo, consulta a un profesional de la salud." />
+        </div>
+        <div class="grid2">
+          <div>
+            <label>Duración</label>
+            <select id="inDur">
+              <option value="60" selected>60 seg (1 min)</option>
+              <option value="45">45 seg</option>
+              <option value="30">30 seg</option>
+            </select>
+          </div>
+          <div>
+            <label>Pulso ECG</label>
+            <select id="inEcgMode">
+              <option value="right" selected>Lateral derecho</option>
+              <option value="left">Lateral izquierdo</option>
+              <option value="off">Oculto</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label>Audio</label>
+            <select id="inAudioMode">
+              <option value="off" selected>Sin audio</option>
+              <option value="calm">Ambiente suave (174 Hz)</option>
+              <option value="pulse">Pulso rítmico</option>
+              <option value="merengue">Merengue/Güira synth</option>
+              <option value="mp3">MP3 / WAV local</option>
+            </select>
+          </div>
+          <div>
+            <label>Volumen</label>
+            <input id="inAudioVol" type="range" min="0" max="1" step="0.05" value="0.25" />
+          </div>
+        </div>
+        <div class="grid2">
+          <label class="btn-file">
+            🎵 Subir MP3 / WAV
+            <input id="audioUpload" type="file" accept="audio/*" hidden />
+          </label>
+          <button id="btnAudioTest" type="button">🔊 Probar audio</button>
+        </div>
+
+        <div>
+          <label>Lienzos (2 base + 10 nuevos)</label>
+          <div class="tpl-grid" id="tplGrid"></div>
+        </div>
+
+        <div>
+          <label>Caption</label>
+          <textarea id="inCaption"></textarea>
+        </div>
+        <button id="btnCopyCap" type="button">📋 Copiar Caption</button>
+        <div class="grid2">
+          <button class="ig" id="btnIG" type="button">📸 Instagram</button>
+          <button class="tt" id="btnTT" type="button">🎵 TikTok</button>
+        </div>
+        <button class="wa" id="btnWA" type="button">💬 WhatsApp</button>
+      </div>
+
+      <div class="pane" id="pane-unlimited">
+        <div class="row" style="justify-content:space-between;">
+          <span class="counter-pill">Motor: ♾️ Ilimitado</span>
+          <button id="btnRandTip" type="button" style="padding:5px 9px;font-size:0.74rem;">🎲 Nuevo consejo</button>
+        </div>
+        <div class="grid2">
+          <div>
+            <label>Semilla / # consejo</label>
+            <input id="jumpIdx" type="number" min="1" value="1" />
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button id="btnGoIdx" type="button" style="width:100%;">Cargar</button>
+          </div>
+        </div>
+        <button id="btnBatch12" type="button">⚡ Generar lote de 12 consejos</button>
+        <div class="tip-list" id="tipList"></div>
+      </div>
+
+      <div class="status" id="status">Listo (acciones + cápsulas 3D + ECG).</div>
+    </section>
+
+    <section class="stage">
+      <canvas id="cv" width="1080" height="1920"></canvas>
+      <div class="row">
+        <button id="btnToggle" type="button">⏸️ Pausar</button>
+        <button id="btnReset" type="button">⏮️ Reiniciar</button>
+        <button id="btnPNG" type="button">🖼️ Portada PNG</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const cv = document.getElementById('cv');
+      const ctx = cv ? cv.getContext('2d') : null;
+      if (!cv || !ctx) return;
+
+      const FONT = "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif";
+
+      if (typeof ctx.roundRect !== 'function') {
+        ctx.roundRect = function(x, y, w, h, r) {
+          const rad = typeof r === 'number' ? r : (Array.isArray(r) ? r[0] : 0);
+          const rr = Math.max(0, Math.min(rad, w / 2, h / 2));
+          this.beginPath();
+          this.moveTo(x + rr, y);
+          this.arcTo(x + w, y, x + w, y + h, rr);
+          this.arcTo(x + w, y + h, x, y + h, rr);
+          this.arcTo(x, y + h, x, y, rr);
+          this.arcTo(x, y, x + w, y, rr);
+          this.closePath();
+          return this;
+        };
+      }
+
+      const inTitle = document.getElementById('inTitle');
+      const inBody = document.getElementById('inBody');
+      const inDisclaimer = document.getElementById('inDisclaimer');
+      const inDur = document.getElementById('inDur');
+      const inEcgMode = document.getElementById('inEcgMode');
+      const inCaption = document.getElementById('inCaption');
+      const statusEl = document.getElementById('status');
+      const tplGrid = document.getElementById('tplGrid');
+      const tipList = document.getElementById('tipList');
+
+      const TEMPLATES = [
+        { id: 'white', name: 'Lienzo Blanco', tag: 'Base · Limpio', bg1: '#f8fafc', bg2: '#e2e8f0', card: '#ffffff', accent: '#0f766e', text: '#0f172a', light: true },
+        { id: 'medical', name: 'Verde Médico', tag: 'Base · Clínico', bg1: '#064e3b', bg2: '#022c22', card: '#065f46', accent: '#6ee7b7', text: '#ffffff', light: false },
+        { id: 'blue', name: 'Azul Clínico', tag: 'Nuevo 1', bg1: '#0c4a6e', bg2: '#082f49', card: '#0369a1', accent: '#7dd3fc', text: '#ffffff', light: false },
+        { id: 'amber', name: 'Ámbar Solar', tag: 'Nuevo 2', bg1: '#fef3c7', bg2: '#fde68a', card: '#ffffff', accent: '#b45309', text: '#1c1917', light: true },
+        { id: 'coral', name: 'Coral Médico', tag: 'Nuevo 3', bg1: '#ffe4e6', bg2: '#fecdd3', card: '#ffffff', accent: '#be123c', text: '#1f2937', light: true },
+        { id: 'violet', name: 'Violeta Neuro', tag: 'Nuevo 4', bg1: '#312e81', bg2: '#1e1b4b', card: '#3730a3', accent: '#c7d2fe', text: '#ffffff', light: false },
+        { id: 'mint', name: 'Menta Fresca', tag: 'Nuevo 5', bg1: '#ccfbf1', bg2: '#99f6e4', card: '#ffffff', accent: '#0f766e', text: '#0f172a', light: true },
+        { id: 'slate', name: 'Pizarra Pro', tag: 'Nuevo 6', bg1: '#1e293b', bg2: '#0f172a', card: '#334155', accent: '#67e8f9', text: '#f8fafc', light: false },
+        { id: 'cyan', name: 'Cian Hospital', tag: 'Nuevo 7', bg1: '#cffafe', bg2: '#a5f3fc', card: '#ffffff', accent: '#0e7490', text: '#0f172a', light: true },
+        { id: 'sand', name: 'Arena Suave', tag: 'Nuevo 8', bg1: '#e7e5e4', bg2: '#d6d3d1', card: '#ffffff', accent: '#3f6212', text: '#1c1917', light: true },
+        { id: 'forest', name: 'Esmeralda Oscuro', tag: 'Nuevo 9', bg1: '#065f46', bg2: '#022c22', card: '#047857', accent: '#a7f3d0', text: '#ffffff', light: false },
+        { id: 'magenta', name: 'Magenta Vital', tag: 'Nuevo 10', bg1: '#831843', bg2: '#500724', card: '#9d174d', accent: '#f9a8d4', text: '#ffffff', light: false }
+      ];
+
+      const CAPSULE_3D = [
+        { main: '#0284c7', dark: '#075985', glow: '#38bdf8', badge: 'PASO 01' },
+        { main: '#059669', dark: '#065f46', glow: '#34d399', badge: 'PASO 02' },
+        { main: '#d97706', dark: '#92400e', glow: '#fbbf24', badge: 'PASO 03' },
+        { main: '#e11d48', dark: '#9f1239', glow: '#fb7185', badge: 'PASO 04' }
+      ];
+
+      let activeTpl = TEMPLATES[0];
+      let playing = true, t = 0, last = performance.now(), lastVideo = null, recording = false;
+
+      const DOMAINS = [
+        {
+          key: 'family',
+          hooks: ['Se contagia en la casa, desde niño.', 'Flujo familiar en 4 pasos'],
+          steps: [
+            'Familia en casa: el contagio circula entre niños y adultos.',
+            'Lavado de manos frecuente y agua segura.',
+            'Ventila espacios y evita compartir vasos.',
+            'Ante síntomas o fiebre, consulta al médico.'
+          ]
+        },
+        {
+          key: 'headache',
+          hooks: ['¿Dolor de cabeza a las 3 PM?', 'Alivio rápido en 4 pasos'],
+          steps: [
+            'Toma 1 vaso de agua simple antes de pastillas.',
+            'Revisa sueño y horas frente a pantallas.',
+            'Haz una pausa de 2 minutos y respira.',
+            'Si empeora o hay fiebre, consulta al médico.'
+          ]
+        }
+      ];
+
+      function hashSeed(n) {
+        let x = (Math.floor(Math.abs(n)) + 1) * 2654435761;
+        x = ((x >>> 16) ^ x) * 0x45d9f3b;
+        x = ((x >>> 16) ^ x) * 0x45d9f3b;
+        return ((x >>> 16) ^ x) >>> 0;
+      }
+
+      function getUnlimitedTip(seed) {
+        const s = Math.max(1, Math.floor(seed));
+        const h = hashSeed(s);
+        const dom = DOMAINS[h % DOMAINS.length];
+        return { id: s, title: dom.hooks[(h >>> 13) % dom.hooks.length], body: dom.steps.join(' ') };
+      }
+
+      function hexToRgb(hex) {
+        const clean = (hex || '#10b981').replace('#', '');
+        const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+        const n = parseInt(full, 16) || 0x10b981;
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+
+      function rgba(hex, alpha) {
+        const { r, g, b } = hexToRgb(hex);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function setStatus(msg) { if (statusEl) statusEl.textContent = msg; }
+      function syncCaption() {
+        inCaption.value = `${inTitle.value}\n\n${inBody.value}\n\n⚠️ ${inDisclaimer.value}\n\n#salud #prevencion #familia #drwilkin`;
+      }
+
+      function renderTemplates() {
+        tplGrid.innerHTML = TEMPLATES.map(tpl => `
+          <div class="tpl-card ${tpl.id === activeTpl.id ? 'active' : ''}" data-id="${tpl.id}"
+               style="background:linear-gradient(145deg,${tpl.bg1},${tpl.bg2});color:${tpl.text};">
+            <small style="color:${tpl.accent};">${tpl.tag}</small>
+            <strong>${tpl.name}</strong>
+          </div>
+        `).join('');
+        tplGrid.querySelectorAll('.tpl-card').forEach(el => {
+          el.onclick = () => {
+            activeTpl = TEMPLATES.find(x => x.id === el.dataset.id) || TEMPLATES[0];
+            lastVideo = null; renderTemplates();
+            setStatus(`Lienzo activo: ${activeTpl.name}`);
+          };
+        });
+      }
+
+      function renderBatchTips(startSeed = 1) {
+        let html = '';
+        for (let i = 0; i < 12; i++) {
+          const item = getUnlimitedTip(startSeed + i);
+          html += `<div class="tip-item" data-seed="${item.id}"><strong>#${item.id} · ${item.title}</strong>${item.body}</div>`;
+        }
+        tipList.innerHTML = html;
+        tipList.querySelectorAll('.tip-item').forEach(el => {
+          el.onclick = () => {
+            const item = getUnlimitedTip(Number(el.dataset.seed));
+            inTitle.value = item.title; inBody.value = item.body;
+            lastVideo = null; syncCaption(); t = 0; playing = true;
+            setStatus(`Cargado consejo #${item.id}`);
+          };
+        });
+      }
+
+      function wrapLines(text, maxW, font) {
+        ctx.font = font;
+        const words = (text || '').split(/\s+/).filter(Boolean);
+        const lines = [];
+        let cur = '';
+        for (const w of words) {
+          const test = cur ? `${cur} ${w}` : w;
+          if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
+          else cur = test;
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      function splitCapsules(text) {
+        const clean = (text || '').trim();
+        if (!clean) return [];
+        const raw = clean.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+        const count = raw.length >= 4 ? 4 : Math.max(3, raw.length);
+        return raw.slice(0, count);
+      }
+
+      // 1) FIGURAS DIVIDIDAS HACIENDO DIFERENTES ACCIONES
+      function drawSplitActionTeam(x0, yBase, time, tpl, theme3D, activeIdx) {
+        ctx.save();
+        const ink = tpl.light ? '#0f172a' : '#f8fafc';
+        const coat = tpl.light ? '#ffffff' : '#0f172a';
+        const actions = [
+          { dx: 0,   role: 'ALERTA',  skin: '#7c4a2d', hair: '#1f1612', beard: true,  bun: false, armAngle: -0.65, prop: 'wave' },
+          { dx: 185, role: 'HIGIENE', skin: '#f5d0b5', hair: '#334155', beard: false, bun: false, armAngle: 0.35,  prop: 'wash' },
+          { dx: 370, role: 'CHEQUEO', skin: '#ecc3a5', hair: '#475569', beard: true,  bun: false, armAngle: -0.25, prop: 'pulse' },
+          { dx: 555, role: 'GUÍA',    skin: '#f7d6be', hair: '#5c3a21', beard: false, bun: true,  armAngle: -0.1,  prop: 'point' }
+        ];
+
+        actions.forEach((d, idx) => {
+          const isAct = idx === activeIdx % actions.length;
+          const bob = Math.sin(time * (isAct ? 6.5 : 3.2) + idx) * (isAct ? 11 : 4);
+          const px = x0 + d.dx;
+          const py = yBase + bob;
+
+          ctx.save();
+          ctx.translate(px, py);
+
+          // Sombra en piso
+          ctx.fillStyle = rgba(ink, 0.14);
+          ctx.beginPath(); ctx.ellipse(0, 152, 46, 11, 0, 0, Math.PI * 2); ctx.fill();
+
+          // Bata médica
+          ctx.fillStyle = coat;
+          ctx.strokeStyle = isAct ? theme3D.main : ink;
+          ctx.lineWidth = isAct ? 7 : 5;
+          ctx.beginPath(); ctx.roundRect(-44, -84, 88, 224, 24); ctx.fill(); ctx.stroke();
+
+          if (d.bun) {
+            ctx.fillStyle = d.hair;
+            ctx.beginPath(); ctx.arc(0, -188, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+
+          // Cabeza
+          ctx.fillStyle = d.skin; ctx.strokeStyle = ink; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.arc(0, -126, 40, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          // Ojos y boca
+          ctx.fillStyle = ink;
+          ctx.beginPath();
+          ctx.arc(-13, -130, 4.5, 0, Math.PI * 2);
+          ctx.arc(13, -130, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (d.beard) {
+            ctx.fillStyle = rgba(d.hair, 0.7);
+            ctx.beginPath(); ctx.arc(0, -104, 27, 0, Math.PI); ctx.fill();
+          }
+
+          // Brazo en acción específica
+          ctx.save();
+          ctx.translate(28, -42);
+          ctx.rotate(d.armAngle + Math.sin(time * 6 + idx) * 0.18);
+          ctx.strokeStyle = isAct ? theme3D.main : ink;
+          ctx.lineWidth = 11; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(68, 0); ctx.stroke();
+
+          if (d.prop === 'wash') {
+            // Gotas de higiene
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.arc(76, 16 + (time * 30) % 24, 7, 0, Math.PI * 2); ctx.fill();
+          } else if (d.prop === 'pulse') {
+            // Aro de chequeo
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(78, 0, 16 + Math.sin(time * 9) * 3, 0, Math.PI * 2); ctx.stroke();
+          } else if (d.prop === 'point') {
+            // Flecha direccional
+            ctx.fillStyle = theme3D.main;
+            ctx.beginPath(); ctx.moveTo(92, 0); ctx.lineTo(66, -13); ctx.lineTo(66, 13); ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+
+          // Etiqueta de acción bajo la figura
+          ctx.fillStyle = isAct ? theme3D.main : rgba(ink, 0.14);
+          ctx.roundRect(-48, 158, 96, 30, 10);
+          ctx.fill();
+          ctx.fillStyle = isAct ? '#ffffff' : ink;
+          ctx.font = `800 17px ${FONT}`; ctx.textAlign = 'center';
+          ctx.fillText(d.role, 0, 179);
+
+          ctx.restore();
+        });
+
+        // Casa / flujo a la derecha (referencia 1000132901.webp)[span_1](start_span)[span_1](end_span)
+        const hx = x0 + 695, hy = yBase - 145, hw = 250, hh = 295;
+        ctx.strokeStyle = ink; ctx.lineWidth = 6; ctx.fillStyle = coat;
+        ctx.beginPath();
+        ctx.moveTo(hx, hy + 78); ctx.lineTo(hx + hw / 2, hy); ctx.lineTo(hx + hw, hy + 78);
+        ctx.lineTo(hx + hw, hy + hh); ctx.lineTo(hx, hy + hh); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = ink; ctx.font = `800 20px ${FONT}`; ctx.textAlign = 'center';
+        ctx.fillText('Hogar', hx + hw / 2, hy + 122);
+
+        // Familia dentro + flecha animada
+        ctx.beginPath(); ctx.arc(hx + 85, hy + 188, 22, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(hx + 168, hy + 188, 22, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = theme3D.main;
+        ctx.beginPath(); ctx.arc(hx + 126, hy + 245, 18, 0, Math.PI * 2); ctx.fill();
+
+        ctx.restore();
+      }
+
+      // 2) CÁPSULAS EN 3D COLORIDAS CON TEXTO RESALTADO
+      function draw3DCapsule(x, y, w, h, theme3D, capText, realIdx, totalCaps, isCurrent, isPast, localProg) {
+        ctx.save();
+        const lift = isCurrent ? -8 : 0;
+        const cy = y + lift;
+
+        // Sombra 3D proyectada
+        ctx.fillStyle = rgba(theme3D.dark, isCurrent ? 0.52 : 0.24);
+        ctx.roundRect(x + 8, cy + 14, w, h, 28);
+        ctx.fill();
+
+        // Cara inferior (profundidad 3D)
+        ctx.fillStyle = theme3D.dark;
+        ctx.roundRect(x, cy + 10, w, h, 28);
+        ctx.fill();
+
+        // Cara superior brillante
+        const grad = ctx.createLinearGradient(x, cy, x + w, cy + h);
+        grad.addColorStop(0, theme3D.main);
+        grad.addColorStop(1, theme3D.dark);
+        ctx.globalAlpha = isCurrent ? 1 : (isPast ? 0.92 : 0.72);
+        ctx.fillStyle = grad;
+        ctx.roundRect(x, cy, w, h, 28);
+        ctx.fill();
+
+        // Brillo superior (bisel 3D)
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.roundRect(x + 12, cy + 6, w - 24, 24, 14);
+        ctx.fill();
+
+        // Borde luminoso en cápsula activa
+        if (isCurrent) {
+          ctx.strokeStyle = theme3D.glow;
+          ctx.lineWidth = 5;
+          ctx.roundRect(x, cy, w, h, 28);
+          ctx.stroke();
+        }
+
+        // Badge de paso
+        ctx.fillStyle = '#0f172a';
+        ctx.roundRect(x + 26, cy + 28, 175, 38, 12);
+        ctx.fill();
+        ctx.fillStyle = theme3D.glow;
+        ctx.font = `900 22px ${FONT}`; ctx.textAlign = 'left';
+        ctx.fillText(`${theme3D.badge} / 0${totalCaps}`, x + 40, cy + 54);
+
+        // Escritura por palabra con alto contraste
+        const words = capText.split(/\s+/);
+        let shown = capText;
+        if (!isPast) {
+          if (isCurrent) {
+            const count = Math.max(1, Math.ceil(words.length * Math.min(1, localProg * 1.45)));
+            shown = words.slice(0, count).join(' ');
+          } else {
+            shown = words.slice(0, 3).join(' ') + '...';
+          }
+        }
+
+        const font = `900 40px ${FONT}`;
+        const lines = wrapLines(shown, w - 64, font);
+        ctx.textAlign = 'left';
+        lines.slice(0, 2).forEach((ln, idx) => {
+          const ly = cy + 114 + idx * 50;
+          ctx.fillStyle = 'rgba(0,0,0,0.45)';
+          ctx.fillText(ln, x + 30, ly + 3);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(ln, x + 28, ly);
+        });
+
+        ctx.restore();
+      }
+
+      // 3) PULSO DE ELECTROCARDIOGRAMA (ECG) LATIENDO A UN LADO
+      function drawMiniECG(x, y, w, h, time, color, tpl) {
+        ctx.save();
+        ctx.fillStyle = tpl.light ? '#0f172a' : 'rgba(2,6,23,0.88)';
+        ctx.strokeStyle = color; ctx.lineWidth = 4;
+        ctx.roundRect(x, y, w, h, 22);
+        ctx.fill(); ctx.stroke();
+
+        // Etiqueta BPM
+        const beat = Math.abs(Math.sin(time * Math.PI * 2.2));
+        const bpm = 72 + Math.round(beat * 6);
+        ctx.fillStyle = color; ctx.font = `900 20px ${FONT}`; ctx.textAlign = 'left';
+        ctx.fillText(`ECG ♥ ${bpm}`, x + 18, y + 32);
+
+        // Onda ECG en movimiento
+        const midY = y + h * 0.64;
+        const speed = time * 260;
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        for (let px = 14; px < w - 14; px += 4) {
+          const phase = ((px + speed) % 140) / 140;
+          let dy = 0;
+          if (phase > 0.15 && phase < 0.22) dy = -10;
+          else if (phase >= 0.22 && phase < 0.27) dy = 14;
+          else if (phase >= 0.27 && phase < 0.34) dy = -58;
+          else if (phase >= 0.34 && phase < 0.40) dy = 24;
+          else if (phase >= 0.55 && phase < 0.66) dy = -14;
+          const drawX = x + px;
+          const drawY = midY + dy;
+          if (px === 14) ctx.moveTo(drawX, drawY);
+          else ctx.lineTo(drawX, drawY);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawFrame(time) {
+        const W = 1080, H = 1920, dur = Number(inDur.value) || 60, p = activeTpl;
+        const capsules = splitCapsules(inBody.value);
+        const ecgMode = inEcgMode.value;
+
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, p.bg1); bg.addColorStop(1, p.bg2);
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+        // Barra superior
+        ctx.fillStyle = rgba(p.text, 0.16);
+        ctx.fillRect(64, 72, W - 128, 12);
+        ctx.fillStyle = p.accent;
+        ctx.fillRect(64, 72, (W - 128) * Math.min(1, time / dur), 12);
+
+        // Título principal
+        const headFont = `900 56px ${FONT}`;
+        const headLines = wrapLines(inTitle.value, W - 128, headFont);
+        ctx.fillStyle = p.text; ctx.font = headFont; ctx.textAlign = 'left';
+        headLines.slice(0, 2).forEach((ln, idx) => ctx.fillText(ln, 64, 168 + idx * 66));
+
+        const hookEnd = Math.min(2.0, dur * 0.04);
+        const closingStart = dur * 0.95;
+        const bodySpan = Math.max(6, closingStart - hookEnd);
+        const totalCaps = capsules.length || 1;
+        const rawPos = Math.max(0, ((time - hookEnd) / bodySpan) * totalCaps);
+        const activeIdx = Math.min(totalCaps - 1, Math.floor(rawPos));
+        const localProg = Math.min(1, Math.max(0, rawPos - activeIdx));
+        const activeTheme = CAPSULE_3D[activeIdx % CAPSULE_3D.length];
+
+        // 1) Figuras divididas haciendo diferentes acciones
+        drawSplitActionTeam(92, 515, time, p, activeTheme, activeIdx);
+
+        // 2) Cápsulas 3D + ECG lateral
+        const showEcg = ecgMode !== 'off';
+        const ecgW = 240;
+        const capW = showEcg ? (W - 156 - ecgW) : (W - 128);
+        const capX = (showEcg && ecgMode === 'left') ? (92 + ecgW) : 64;
+        const ecgX = (ecgMode === 'left') ? 64 : (W - 64 - ecgW);
+
+        const startIdx = Math.max(0, Math.min(totalCaps - 3, activeIdx - 1));
+        const visible = capsules.slice(startIdx, startIdx + 3);
+
+        visible.forEach((cap, i) => {
+          const realIdx = startIdx + i;
+          const isCurrent = realIdx === activeIdx;
+          const isPast = realIdx < activeIdx;
+          const theme3D = CAPSULE_3D[realIdx % CAPSULE_3D.length];
+          const y = 785 + i * 245;
+          draw3DCapsule(capX, y, capW, 212, theme3D, cap, realIdx, totalCaps, isCurrent, isPast, localProg);
+        });
+
+        if (showEcg) {
+          drawMiniECG(ecgX, 785, ecgW, 702, time, activeTheme.main, p);
+        }
+
+        // Aviso inferior
+        const disc = inDisclaimer.value.trim();
+        if (disc) {
+          const dFont = `700 34px ${FONT}`;
+          const dLines = wrapLines(disc, W - 128, dFont);
+          ctx.fillStyle = p.text; ctx.font = dFont; ctx.textAlign = 'center';
+          dLines.slice(0, 2).forEach((ln, idx) => ctx.fillText(ln, W / 2, 1620 + idx * 44));
+        }
+
+        // Marca de agua flotante "Drwilkin"
+        ctx.save();
+        ctx.translate(W / 2 + Math.cos(time * 0.7) * 180, H / 2 + Math.sin(time * 0.9) * 260);
+        ctx.rotate(-0.22); ctx.globalAlpha = 0.08; ctx.fillStyle = p.text;
+        ctx.font = `900 84px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('Drwilkin', 0, 0);
+        ctx.restore();
+      }
+
+      function loop(now) {
+        try {
+          const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+          last = now;
+          const dur = Number(inDur.value) || 60;
+          if (playing) {
+            t = Math.min(dur, t + dt);
+            if (t >= dur) {
+              playing = false;
+              const btnT = document.getElementById('btnToggle');
+              if (btnT) btnT.textContent = '▶️ Repetir';
+              stopSynth();
+              if (customAudioEl) customAudioEl.pause();
+            }
+          }
+          drawFrame(t);
+        } catch (err) {
+          setStatus('Error en lienzo: ' + (err && err.message ? err.message : 'revisa el texto'));
+        }
+        requestAnimationFrame(loop);
+      }
+
+      let audioCtx = null, masterGain = null, synthTimer = null, customAudioEl = null, customAudioConnected = false, audioStreamDest = null;
+      const inAudioMode = document.getElementById('inAudioMode');
+      const inAudioVol = document.getElementById('inAudioVol');
+
+      function ensureAudio() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) {
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = Number(inAudioVol.value) || 0.25;
+          audioStreamDest = audioCtx.createMediaStreamDestination();
+          masterGain.connect(audioCtx.destination);
+          masterGain.connect(audioStreamDest);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        masterGain.gain.value = Number(inAudioVol.value) || 0.25;
+        return audioCtx;
+      }
+
+      function stopSynth() { if (synthTimer) { clearInterval(synthTimer); synthTimer = null; } }
+
+      function applyAudioMode() {
+        const mode = inAudioMode.value;
+        stopSynth();
+        if (customAudioEl) customAudioEl.pause();
+        if (mode === 'off') { setStatus('Audio desactivado.'); return; }
+        const ac = ensureAudio();
+        if (!ac) return;
+        if (mode === 'mp3') {
+          if (customAudioEl) { customAudioEl.volume = Number(inAudioVol.value) || 0.25; customAudioEl.play().catch(() => {}); }
+          return;
+        }
+        let step = 0;
+        const intervalMs = mode === 'merengue' ? 220 : mode === 'pulse' ? 450 : 1200;
+        synthTimer = setInterval(() => {
+          if (!playing || inAudioMode.value !== mode) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator(); const g = ac.createGain();
+          if (mode === 'calm') {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(step % 2 === 0 ? 174 : 261.63, now);
+            g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.25, now + 0.15); g.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+            osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 1.15);
+          } else if (mode === 'pulse') {
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(step % 4 === 0 ? 130.8 : 196, now);
+            g.gain.setValueAtTime(0.2, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 0.35);
+          } else {
+            const isGuira = step % 2 === 1;
+            osc.type = isGuira ? 'square' : 'sine';
+            osc.frequency.setValueAtTime(isGuira ? 1480 : (step % 4 === 0 ? 220 : 330), now);
+            g.gain.setValueAtTime(isGuira ? 0.08 : 0.2, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 0.2);
+          }
+          step++;
+        }, intervalMs);
+      }
+
+      async function downloadVideo() {
+        if (recording) return lastVideo;
+        if (!cv.captureStream || typeof MediaRecorder === 'undefined') { setStatus('Sin grabación en este navegador.'); return null; }
+        recording = true; t = 0; playing = true;
+        const tracks = [...cv.captureStream(30).getVideoTracks()];
+        if (inAudioMode.value !== 'off') {
+          ensureAudio(); applyAudioMode();
+          if (audioStreamDest) audioStreamDest.stream.getAudioTracks().forEach(at => tracks.push(at));
+        }
+        const stream = new MediaStream(tracks);
+        const preferred = [
+          { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+          { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+          { mime: 'video/webm', ext: 'webm' }
+        ];
+        const chosen = preferred.find(m => MediaRecorder.isTypeSupported(m.mime)) || { mime: 'video/webm', ext: 'webm' };
+        const filename = `wdl-salud-${activeTpl.id}-${Number(inDur.value) || 60}s.${chosen.ext}`;
+        const chunks = []; const sec = Number(inDur.value) || 60;
+        const btnDl = document.getElementById('btnDownload');
+        btnDl.disabled = true; btnDl.textContent = '⏺️ Grabando...';
+        let rec;
+        try { rec = new MediaRecorder(stream, { mimeType: chosen.mime, videoBitsPerSecond: 5000000 }); }
+        catch { rec = new MediaRecorder(stream); }
+        const startedAt = performance.now();
+        const progTimer = setInterval(() => {
+          const el = Math.min(sec, Math.floor((performance.now() - startedAt) / 1000));
+          setStatus(`Grabando ${el}s / ${sec}s...`);
+        }, 1000);
+        return new Promise((resolve) => {
+          rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+          rec.onstop = () => {
+            clearInterval(progTimer); recording = false; stopSynth();
+            btnDl.disabled = false; btnDl.textContent = '⬇️ Descargar Video';
+            const blob = new Blob(chunks, { type: rec.mimeType || chosen.mime });
+            const file = new File([blob], filename, { type: blob.type });
+            lastVideo = { blob, file, ext: chosen.ext, filename };
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            setStatus(`Descargado ${filename}`); resolve(lastVideo);
+          };
+          rec.start();
+          setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, sec * 1000);
+        });
+      }
+
+      async function openManual(platform, url) {
+        try { await navigator.clipboard?.writeText(inCaption.value); } catch {}
+        if (!lastVideo) await downloadVideo();
+        if (lastVideo?.file && navigator.canShare?.({ files: [lastVideo.file] })) {
+          try { await navigator.share({ files: [lastVideo.file], text: inCaption.value }); return; } catch {}
+        }
+        setStatus(`Caption copiado. Sube ${lastVideo?.filename || 'el video'} en ${platform}.`);
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+          document.querySelectorAll('.pane').forEach(x => x.classList.remove('active'));
+          b.classList.add('active'); document.getElementById(b.dataset.pane).classList.add('active');
+        };
+      });
+
+      document.getElementById('btnOpenPC').onclick = () => {
+        const blob = new Blob(['<!doctype html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'wdl-salud-3d-ecg.html'; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+      };
+      document.getElementById('btnShareApp').onclick = async () => {
+        const url = location.href.startsWith('http') ? location.href : 'https://drwilkindl-netizen.github.io/';
+        if (navigator.share) { try { await navigator.share({ title: 'WDL Salud Studio', url }); return; } catch {} }
+        window.open('https://wa.me/?text=' + encodeURIComponent(url), '_blank', 'noopener,noreferrer');
+      };
+      document.getElementById('btnRandTip').onclick = () => {
+        const seed = Math.floor(Math.random() * 99999999) + 1;
+        const item = getUnlimitedTip(seed);
+        inTitle.value = item.title; inBody.value = item.body;
+        document.getElementById('jumpIdx').value = item.id;
+        syncCaption(); t = 0; playing = true; lastVideo = null;
+        setStatus(`Consejo #${item.id}`);
+      };
+      document.getElementById('btnGoIdx').onclick = () => {
+        const seed = Math.max(1, Number(document.getElementById('jumpIdx').value) || 1);
+        const item = getUnlimitedTip(seed);
+        inTitle.value = item.title; inBody.value = item.body;
+        syncCaption(); t = 0; playing = true; lastVideo = null; renderBatchTips(seed);
+      };
+      document.getElementById('btnBatch12').onclick = () => {
+        const base = Math.floor(Math.random() * 100000) + 1;
+        renderBatchTips(base); setStatus(`Lote de 12 consejos desde #${base}`);
+      };
+      document.getElementById('btnDownload').onclick = () => { lastVideo = null; downloadVideo(); };
+      document.getElementById('btnPNG').onclick = () => {
+        const a = document.createElement('a'); a.download = `wdl-${activeTpl.id}.png`; a.href = cv.toDataURL('image/png'); a.click();
+      };
+      document.getElementById('btnIG').onclick = () => openManual('Instagram', 'https://www.instagram.com/');
+      document.getElementById('btnTT').onclick = () => openManual('TikTok', 'https://www.tiktok.com/upload');
+      document.getElementById('btnCopyCap').onclick = async () => {
+        try { await navigator.clipboard?.writeText(inCaption.value); setStatus('Caption copiado ✅'); } catch {}
+      };
+      document.getElementById('btnWA').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(inCaption.value), '_blank', 'noopener,noreferrer');
+      inAudioMode.onchange = applyAudioMode;
+      inAudioVol.oninput = () => {
+        if (masterGain) masterGain.gain.value = Number(inAudioVol.value) || 0;
+        if (customAudioEl) customAudioEl.volume = Number(inAudioVol.value) || 0;
+      };
+      document.getElementById('audioUpload').onchange = (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        if (customAudioEl) customAudioEl.pause();
+        customAudioEl = new Audio(URL.createObjectURL(f)); customAudioEl.loop = true; customAudioConnected = false;
+        const ac = ensureAudio();
+        if (ac && audioStreamDest && !customAudioConnected) {
+          try { ac.createMediaElementSource(customAudioEl).connect(masterGain); customAudioConnected = true; } catch {}
+        }
+        inAudioMode.value = 'mp3'; applyAudioMode();
+      };
+      document.getElementById('btnAudioTest').onclick = () => {
+        if (inAudioMode.value === 'off') inAudioMode.value = 'calm';
+        playing = true; applyAudioMode();
+      };
+      document.getElementById('btnToggle').onclick = (e) => {
+        const dur = Number(inDur.value) || 60;
+        if (!playing && t >= dur) t = 0;
+        playing = !playing; e.target.textContent = playing ? '⏸️ Pausar' : '▶️ Seguir';
+        if (!playing) stopSynth(); else applyAudioMode();
+      };
+      document.getElementById('btnReset').onclick = () => {
+        t = 0; playing = true; document.getElementById('btnToggle').textContent = '⏸️ Pausar'; applyAudioMode();
+      };
+      [inTitle, inBody, inDisclaimer].forEach(el => el.addEventListener('input', () => { syncCaption(); lastVideo = null; }));
+      [inDur, inEcgMode].forEach(el => el.addEventListener('change', () => { t = 0; playing = true; lastVideo = null; }));
+
+      renderTemplates(); renderBatchTips(1); syncCaption(); requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
