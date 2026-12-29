@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WDL Salud Studio — 50 Plantillas & 300,000 Consejos</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #1a2333;
+      --border: #273349;
+      --text: #f3f6fb;
+      --muted: #9fb0c8;
+      --accent: #10b981;
+      --ig: #e1306c;
+      --tt: #fe2c55;
+      --wa: #25d366;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 0.98rem; }
+    .badge {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #041610;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 14px;
+      padding: 14px;
+      flex: 1;
+      align-items: start;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .tab-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(16,185,129,0.18); border-color: var(--accent); color: var(--accent); }
+    .pane { display: none; flex-direction: column; gap: 10px; }
+    .pane.active { display: flex; }
+    label { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 4px; }
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 82px; resize: vertical; line-height: 1.38; }
+    button, .btn-file {
+      border: 1px solid var(--border);
+      background: #1d273a;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:hover, .btn-file:hover { filter: brightness(1.12); }
+    .primary { background: linear-gradient(135deg, #10b981, #06b6d4); color: #041610; border: none; }
+    .ig { background: linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); color: #fff; border: none; }
+    .tt { background: #111; border-color: var(--tt); color: #fff; }
+    .wa { background: var(--wa); color: #05200e; border: none; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .tpl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .tpl-card {
+      border-radius: 11px;
+      padding: 8px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      min-height: 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    .tpl-card.active { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+    .tpl-card small { font-size: 0.65rem; font-weight: 800; opacity: 0.9; }
+    .tpl-card strong { font-size: 0.76rem; line-height: 1.15; }
+    .tip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .tip-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      line-height: 1.3;
+    }
+    .tip-item:hover { border-color: var(--accent); }
+    .tip-item strong { display: block; color: var(--accent); font-size: 0.74rem; margin-bottom: 2px; }
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    canvas {
+      width: min(100%, 400px);
+      aspect-ratio: 9 / 16;
+      border-radius: 22px;
+      background: #000;
+      border: 1px solid var(--border);
+      box-shadow: 0 22px 55px rgba(0,0,0,0.65);
+    }
+    .status { font-size: 0.76rem; color: #34d399; min-height: 18px; text-align: center; }
+    .counter-pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="badge">WDL</span>
+      <span>Salud Studio · 50 Plantillas &amp; 300,000 Consejos</span>
+    </div>
+    <div class="row">
+      <button id="btnOpenPC" type="button">💻 Abrir en PC</button>
+      <button id="btnShareApp" type="button">📤 Compartir App</button>
+      <button class="primary" id="btnDownload" type="button">⬇️ Descargar Video</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-pane="pane-content" type="button">🎨 50 Plantillas + Texto</button>
+        <button class="tab-btn" data-pane="pane-300k" type="button">📚 300,000 Consejos</button>
+      </div>
+
+      <div class="pane active" id="pane-content">
+        <div>
+          <label>Título principal</label>
+          <input id="inTitle" value="¿Dolor de cabeza a las 3 PM? Lo que casi nadie revisa" />
+        </div>
+        <div>
+          <label>Consejo de salud (largo y claro)</label>
+          <textarea id="inBody">Empieza tomando 1 vaso de agua simple antes de recurrir a pastillas; revisa el sueño, el estrés visual por pantallas y si el dolor cambia o empeora, pide evaluación médica.</textarea>
+        </div>
+        <div>
+          <label>Aviso predeterminado (separado · color adaptativo)</label>
+          <input id="inDisclaimer" value="Si sientes que estás enfermo, consulta a un profesional de la salud." />
+        </div>
+        <div class="grid2">
+          <div>
+            <label>Estilo de texto</label>
+            <select id="inMsgStyle">
+              <option value="capsules" selected>Cápsulas adaptativas</option>
+              <option value="typewriter">Máquina de escribir</option>
+            </select>
+          </div>
+          <div>
+            <label>Animación</label>
+            <select id="inAnim">
+              <option value="stick" selected>Ambulancia + 2 paramédicos</option>
+              <option value="sheet">Hoja 6 doctores</option>
+              <option value="none">Sin figura</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label>Duración</label>
+            <select id="inDur">
+              <option value="15">15 seg</option>
+              <option value="20">20 seg</option>
+              <option value="30" selected>30 seg</option>
+            </select>
+          </div>
+          <div>
+            <label>Audio de fondo</label>
+            <select id="inAudioMode">
+              <option value="off" selected>Sin audio</option>
+              <option value="calm">Ambiente suave (174 Hz)</option>
+              <option value="pulse">Pulso rítmico</option>
+              <option value="merengue">Merengue/Güira synth</option>
+              <option value="mp3">MP3 / WAV propio</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label>Volumen</label>
+            <input id="inAudioVol" type="range" min="0" max="1" step="0.05" value="0.25" />
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button id="btnAudioTest" type="button" style="width:100%;">🔊 Probar audio</button>
+          </div>
+        </div>
+        <div class="grid2">
+          <label class="btn-file">
+            🎵 Subir MP3 / WAV
+            <input id="audioUpload" type="file" accept="audio/*" hidden />
+          </label>
+          <label class="btn-file">
+            🩺 Subir 6 Doctores
+            <input id="docUpload" type="file" accept="image/*" hidden />
+          </label>
+        </div>
+        <div>
+          <label>Doctor de la hoja</label>
+          <select id="docPick">
+            <option value="0">1. Verde</option>
+            <option value="1">2. Espejo</option>
+            <option value="2">3. Libreta</option>
+            <option value="3">4. Morado</option>
+            <option value="4">5. Jeringa</option>
+            <option value="5">6. Corazón</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="row" style="justify-content:space-between;margin-bottom:4px;">
+            <label style="margin:0;">50 Plantillas llamativas</label>
+            <button id="btnRandTpl" type="button" style="padding:3px 8px;font-size:0.7rem;">🎲 Azar</button>
+          </div>
+          <div class="tpl-grid" id="tplGrid"></div>
+        </div>
+
+        <div>
+          <label>Caption (manual)</label>
+          <textarea id="inCaption"></textarea>
+        </div>
+        <button id="btnCopyCap" type="button">📋 Copiar Caption</button>
+        <div class="grid2">
+          <button class="ig" id="btnIG" type="button">📸 Publicar Instagram</button>
+          <button class="tt" id="btnTT" type="button">🎵 Publicar TikTok</button>
+        </div>
+        <button class="wa" id="btnWA" type="button">💬 Compartir en WhatsApp</button>
+      </div>
+
+      <div class="pane" id="pane-300k">
+        <div class="row" style="justify-content:space-between;">
+          <span class="counter-pill">Motor: 300,000 consejos</span>
+          <button id="btnRandTip" type="button" style="padding:5px 9px;font-size:0.74rem;">🎲 Consejo al azar</button>
+        </div>
+        <div class="grid2">
+          <div>
+            <label>Ir al consejo # (1 - 300000)</label>
+            <input id="jumpIdx" type="number" min="1" max="300000" value="1" />
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button id="btnGoIdx" type="button" style="width:100%;">Ir y aplicar</button>
+          </div>
+        </div>
+        <div class="grid3">
+          <button id="btnPrevPage" type="button">‹ Anterior</button>
+          <span id="pageLabel" style="font-size:0.72rem;color:var(--muted);text-align:center;align-self:center;">Pág. 1</span>
+          <button id="btnNextPage" type="button">Siguiente ›</button>
+        </div>
+        <div class="tip-list" id="tipList"></div>
+        <button class="primary" id="btnExport300k" type="button">⬇️ Descargar 300,000 (.jsonl)</button>
+        <small style="color:var(--muted);font-size:0.72rem;line-height:1.3;">
+          Calculados en memoria O(1) con el contenido clínico de tus guías en palabras de diario (orina, riñones, corazón, presión, pulmones, electrolitos, digestivo, ELA, EPOC, VHS, ocupación, anemia, tiroides y prevención).
+        </small>
+      </div>
+
+      <div class="status" id="status">Listo.</div>
+    </section>
+
+    <section class="stage">
+      <canvas id="cv" width="1080" height="1920"></canvas>
+      <div class="row">
+        <button id="btnToggle" type="button">⏸️ Pausar</button>
+        <button id="btnReset" type="button">⏮️ Reiniciar</button>
+        <button id="btnPNG" type="button">🖼️ Portada PNG</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+      const inTitle = document.getElementById('inTitle'), inBody = document.getElementById('inBody');
+      const inDisclaimer = document.getElementById('inDisclaimer');
+      const inMsgStyle = document.getElementById('inMsgStyle');
+      const inAnim = document.getElementById('inAnim'), inDur = document.getElementById('inDur');
+      const inCaption = document.getElementById('inCaption'), docPick = document.getElementById('docPick');
+      const statusEl = document.getElementById('status'), tplGrid = document.getElementById('tplGrid');
+      const tipList = document.getElementById('tipList'), pageLabel = document.getElementById('pageLabel');
+
+      // 1) 50 PLANTILLAS LLAMATIVAS
+      const BASE_STYLES = [
+        { name: 'Esmeralda Clínica', bg1: '#059669', bg2: '#022c22', card: 'rgba(5,28,22,0.9)', accent: '#34d399', text: '#ffffff', body: '#d1fae5' },
+        { name: 'Coral Alerta', bg1: '#e11d48', bg2: '#4c0519', card: 'rgba(38,6,18,0.9)', accent: '#fda4af', text: '#ffffff', body: '#ffe4e6' },
+        { name: 'Cobalto Pulso', bg1: '#0284c7', bg2: '#082f49', card: 'rgba(7,27,44,0.9)', accent: '#38bdf8', text: '#ffffff', body: '#e0f2fe' },
+        { name: 'Crema Editorial', bg1: '#fff7ed', bg2: '#fed7aa', card: 'rgba(255,255,255,0.95)', accent: '#c2410c', text: '#111827', body: '#1f2937' },
+        { name: 'Lima Vital', bg1: '#65a30d', bg2: '#1a2e05', card: 'rgba(20,34,7,0.9)', accent: '#bef264', text: '#ffffff', body: '#ecfccb' },
+        { name: 'Violeta Neuro', bg1: '#7c3aed', bg2: '#2e1065', card: 'rgba(30,11,61,0.9)', accent: '#d8b4fe', text: '#ffffff', body: '#f3e8ff' },
+        { name: 'Ámbar Diario', bg1: '#d97706', bg2: '#451a03', card: 'rgba(42,18,5,0.9)', accent: '#fde68a', text: '#ffffff', body: '#fef3c7' },
+        { name: 'Cian Hidra', bg1: '#0891b2', bg2: '#083344', card: 'rgba(6,33,44,0.9)', accent: '#67e8f9', text: '#ffffff', body: '#cffafe' },
+        { name: 'Menta Suave', bg1: '#ecfdf5', bg2: '#99f6e4', card: 'rgba(255,255,255,0.95)', accent: '#0f766e', text: '#042f2e', body: '#134e4a' },
+        { name: 'Grafito Pro', bg1: '#27272a', bg2: '#09090b', card: 'rgba(20,21,27,0.92)', accent: '#22d3ee', text: '#ffffff', body: '#e4e4e7' }
+      ];
+      const LAYOUTS = ['Clásico', 'Pulso', 'Ondas', 'Partículas', 'Editorial'];
+      const TEMPLATES = Array.from({ length: 50 }, (_, i) => {
+        const s = BASE_STYLES[i % BASE_STYLES.length];
+        const layout = LAYOUTS[Math.floor(i / BASE_STYLES.length) % LAYOUTS.length];
+        return { id: i + 1, layout, ...s };
+      });
+
+      function hexToRgb(hex) {
+        const clean = (hex || '#10b981').replace('#', '');
+        const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+        const n = parseInt(full, 16) || 0x10b981;
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+
+      function rgba(hex, alpha) {
+        const { r, g, b } = hexToRgb(hex);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function shiftHex(hex, amt) {
+        const { r, g, b } = hexToRgb(hex);
+        const clamp = v => Math.max(0, Math.min(255, Math.round(v + amt)));
+        return `#${[clamp(r), clamp(g), clamp(b)].map(v => v.toString(16).padStart(2, '0')).join('')}`;
+      }
+
+      function isLightTheme(tpl) {
+        const { r, g, b } = hexToRgb(tpl.bg1);
+        return (r * 0.299 + g * 0.587 + b * 0.114) > 155;
+      }
+
+      function getAdaptiveCapsules(tpl) {
+        const light = isLightTheme(tpl);
+        const base = tpl.accent;
+        const shifts = [0, 32, -26, 56, -42];
+        return shifts.map((s, idx) => {
+          const tone = shiftHex(base, s);
+          return {
+            bg: light ? rgba(tone, idx % 2 === 0 ? 0.16 : 0.24) : rgba(tone, idx % 2 === 0 ? 0.28 : 0.18),
+            border: tone,
+            dot: idx === 0 ? tpl.bg1 : tone,
+            text: light ? tpl.text : '#ffffff'
+          };
+        });
+      }
+
+      // 2) GENERADOR DETERMINISTA DE 300,000 CONSEJOS
+      const TOPICS = [
+        { area: 'Orina y Riñones', sign: 'acidez fuera de rango (5.0–8.0) o ardor al orinar', action: 'toma más agua y no aguantes las ganas; si persiste pide urianálisis' },
+        { area: 'Presión y Corazón', sign: 'dolor de pecho que corre al brazo o presión sobre 180/120', action: 'pide un electro y valoración médica de inmediato' },
+        { area: 'Pulmón y Tos', sign: 'tos de más de 3 semanas o falta de aire al caminar', action: 'evita el humo y consulta para revisar pulmones y oxígeno' },
+        { area: 'Hidratación', sign: 'dolor de cabeza en la tarde o cansancio repentino', action: 'bebe un vaso de agua simple antes de tomar pastillas' },
+        { area: 'Sueño', sign: 'despertares frecuentes o fatiga tras dormir 8 horas', action: 'apaga pantallas 45 minutos antes de acostarte y mantén horario fijo' },
+        { area: 'Nutrición', sign: 'picos de sueño o pesadez después de comer', action: 'arma tu plato con mitad verduras, un cuarto proteína y un cuarto carbohidrato integral' },
+        { area: 'Azúcar y Peso', sign: 'sed intensa o cansancio después de harinas', action: 'camina 10 minutos suave tras la comida principal' },
+        { area: 'Salud Mental', sign: 'agotamiento o dificultad para concentrarte', action: 'haz pausas cortas de 2 a 5 minutos cada hora y respira lento' },
+        { area: 'Postura', sign: 'tensión en cuello u hombros frente al celular', action: 'sube la pantalla a la altura de los ojos' },
+        { area: 'Ojos y Pantallas', sign: 'ardor visual o vista cansada en la PC', action: 'aplica la regla 20-20-20: mira a 6 metros por 20 segundos' },
+        { area: 'Prevención', sign: 'fiebre alta, cuello duro o ataques nuevos', action: 'no te automediques y acude a urgencias de inmediato' },
+        { area: 'Hígado y Defensas', sign: 'ojos amarillos, orina oscura o infecciones seguidas', action: 'evita alcohol y medicinas sin receta y revisa tus análisis' },
+        { area: 'Electrolitos y Sodio', sign: 'mareo, calambres o confusión tras vómitos o sudor excesivo', action: 'repón líquidos con criterio médico y controla sodio sérico (135–145 mEq/L)' },
+        { area: 'Digestivo y Sangrado', sign: 'heces oscuras, dolor abdominal intenso o acidez persistente', action: 'evita AINES sin indicación y solicita evaluación urgente' },
+        { area: 'Neurología y ELA', sign: 'debilidad progresiva, fasciculaciones o pérdida de fuerza en manos', action: 'agenda valoración neurológica y electromiografía con especialista' },
+        { area: 'EPOC y Oxígeno', sign: 'silbidos al respirar, expectoración crónica o saturación baja', action: 'mantén adherencia a inhaladores recetados y vacunación anual' },
+        { area: 'Infecciones Virales / VHS', sign: 'ampollas dolorosas, hormigueo previo o lesiones oculares', action: 'no manipules las lesiones y consulta temprano para antiviral' },
+        { area: 'Salud Ocupacional', sign: 'ruido laboral, exposición a polvos o turnos nocturnos', action: 'usa equipo de protección (EPP) y cumple exámenes periódicos' },
+        { area: 'Coagulación y Anemia', sign: 'palidez marcada, disnea mínima o moretones sin golpe', action: 'solicita hemograma completo y ferritina para descartar anemia' },
+        { area: 'Tiroides y Energía', sign: 'intolerancia al frío o calor, temblor o cambios de peso', action: 'revisa TSH y T4 libre en ayunas según indicación médica' }
+      ];
+      const AUDIENCES = ['en adultos', 'en turnos de trabajo', 'en días calurosos', 'en oficina', 'en controles de rutina'];
+      const FORMATS = ['Regla rápida', 'Señal de alerta', 'Hábito diario', 'Pregunta al médico', 'Checklist', 'Dato claro', 'Nota preventiva', 'Guía de bolsillo', 'Paso clave', 'Recordatorio'];
+      const TOTAL_TIPS = 300000;
+      const PAGE_SIZE = 20;
+
+      function getTip(index) {
+        const i = Math.max(0, Math.min(TOTAL_TIPS - 1, index));
+        const topic = TOPICS[i % TOPICS.length];
+        const aud = AUDIENCES[Math.floor(i / TOPICS.length) % AUDIENCES.length];
+        const fmt = FORMATS[Math.floor(i / (TOPICS.length * AUDIENCES.length)) % FORMATS.length];
+        return {
+          id: i + 1,
+          area: topic.area,
+          title: `${fmt}: ${topic.area}`,
+          body: `Si notas ${topic.sign} ${aud}, ${topic.action}.`
+        };
+      }
+
+      const CROPS = [
+        {x:.12,y:.14,w:.27,h:.34},{x:.36,y:.14,w:.28,h:.34},{x:.62,y:.14,w:.29,h:.34},
+        {x:.09,y:.51,w:.29,h:.36},{x:.36,y:.50,w:.29,h:.37},{x:.62,y:.50,w:.31,h:.37}
+      ];
+
+      let activeTpl = TEMPLATES[0], tipPage = 0, docImg = null;
+      let playing = true, t = 0, last = performance.now(), lastVideo = null, recording = false;
+
+      function drawDynamicBackground(W, H, time, tpl) {
+        ctx.save();
+        const orb1X = W * 0.22 + Math.cos(time * 0.9) * 120;
+        const orb1Y = H * 0.28 + Math.sin(time * 0.7) * 140;
+        const grad1 = ctx.createRadialGradient(orb1X, orb1Y, 20, orb1X, orb1Y, 340);
+        grad1.addColorStop(0, rgba(tpl.accent, 0.28));
+        grad1.addColorStop(1, rgba(tpl.accent, 0));
+        ctx.fillStyle = grad1;
+        ctx.beginPath(); ctx.arc(orb1X, orb1Y, 340, 0, Math.PI * 2); ctx.fill();
+
+        const orb2X = W * 0.8 + Math.sin(time * 0.65) * 110;
+        const orb2Y = H * 0.68 + Math.cos(time * 0.8) * 130;
+        const grad2 = ctx.createRadialGradient(orb2X, orb2Y, 20, orb2X, orb2Y, 300);
+        grad2.addColorStop(0, rgba(tpl.bg1, 0.22));
+        grad2.addColorStop(1, rgba(tpl.bg1, 0));
+        ctx.fillStyle = grad2;
+        ctx.beginPath(); ctx.arc(orb2X, orb2Y, 300, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = rgba(tpl.accent, 0.22);
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        const baseY = H * 0.88;
+        for (let x = 0; x <= W; x += 24) {
+          const phase = (x * 0.025 - time * 6) % (Math.PI * 2);
+          const spike = Math.pow(Math.max(0, Math.sin(phase)), 12) * -75;
+          const y = baseY + spike + Math.sin(x * 0.01 + time * 2) * 14;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.globalAlpha = 0.16; ctx.fillStyle = tpl.accent;
+        if (tpl.layout === 'Ondas') {
+          ctx.beginPath(); ctx.moveTo(0, H * 0.72);
+          for (let x = 0; x <= W; x += 60) ctx.lineTo(x, H * 0.72 + Math.sin(x * 0.005 + time * 2.2) * 72);
+          ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+        } else if (tpl.layout === 'Partículas') {
+          for (let i = 0; i < 18; i++) {
+            const px = (i * 97 + time * 32) % W, py = (i * 151 - time * 48 + H) % H;
+            ctx.beginPath(); ctx.arc(px, py, 10 + (i % 4) * 6, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (tpl.layout === 'Pulso') {
+          ctx.beginPath(); ctx.arc(W / 2, H / 2, 390 + Math.sin(time * 3.1) * 58, 0, Math.PI * 2); ctx.fill();
+        } else if (tpl.layout === 'Editorial') {
+          ctx.fillRect(0, 260 + Math.sin(time * 1.4) * 35, W, 18);
+        }
+        ctx.restore();
+      }
+
+      function setStatus(msg) { statusEl.textContent = msg; }
+      function syncCaption() {
+        inCaption.value = `${inTitle.value}\n\n${inBody.value}\n\n⚠️ ${inDisclaimer.value}\n\n#salud #prevencion #tiktok #reels`;
+      }
+
+      function renderTemplates() {
+        tplGrid.innerHTML = TEMPLATES.map(tpl => `
+          <div class="tpl-card ${tpl.id === activeTpl.id ? 'active' : ''}" data-id="${tpl.id}"
+               style="background:linear-gradient(145deg,${tpl.bg1},${tpl.bg2});color:${tpl.text};">
+            <small style="color:${tpl.accent};">#${String(tpl.id).padStart(2,'0')} · ${tpl.layout}</small>
+            <strong>${tpl.name}</strong>
+          </div>
+        `).join('');
+        tplGrid.querySelectorAll('.tpl-card').forEach(el => {
+          el.onclick = () => {
+            activeTpl = TEMPLATES.find(x => x.id === Number(el.dataset.id));
+            lastVideo = null;
+            renderTemplates();
+            setStatus(`Plantilla #${activeTpl.id}: ${activeTpl.name}`);
+          };
+        });
+      }
+
+      function renderTipPage() {
+        const start = tipPage * PAGE_SIZE;
+        const maxPage = Math.ceil(TOTAL_TIPS / PAGE_SIZE) - 1;
+        pageLabel.textContent = `Pág. ${tipPage + 1} / ${maxPage + 1}`;
+        let html = '';
+        for (let i = start; i < Math.min(TOTAL_TIPS, start + PAGE_SIZE); i++) {
+          const item = getTip(i);
+          html += `<div class="tip-item" data-idx="${i}"><strong>#${item.id} · ${item.title}</strong>${item.body}</div>`;
+        }
+        tipList.innerHTML = html;
+        tipList.querySelectorAll('.tip-item').forEach(el => {
+          el.onclick = () => {
+            const item = getTip(Number(el.dataset.idx));
+            inTitle.value = item.title;
+            inBody.value = item.body;
+            lastVideo = null;
+            syncCaption();
+            t = 0;
+            setStatus(`Aplicado consejo #${item.id}`);
+          };
+        });
+      }
+
+      function wrapAll(text, maxW, font) {
+        ctx.font = font;
+        const words = (text || '').split(/\s+/).filter(Boolean), lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? `${line} ${w}` : w;
+          if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; }
+          else line = test;
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function fitWrappedTextAll(text, maxW, maxH, startSize, minSize, weight) {
+        let best = null;
+        for (let size = startSize; size >= minSize; size -= 2) {
+          const font = `${weight} ${size}px system-ui`;
+          const step = Math.round(size * 1.18);
+          const lines = wrapAll(text, maxW, font);
+          const totalH = lines.length * step;
+          if (!best || totalH <= maxH) {
+            best = { font, size, step, lines, totalH };
+            if (totalH <= maxH) break;
+          }
+        }
+        return best || { font: `${weight} ${minSize}px system-ui`, size: minSize, step: Math.round(minSize * 1.18), lines: wrapAll(text, maxW, `${weight} ${minSize}px system-ui`), totalH: 0 };
+      }
+
+      function splitIntoCapsules(text) {
+        const clean = (text || '').trim();
+        if (!clean) return [];
+        const parts = clean
+          .split(/(?<=[.;!?])\s+|;\s*/)
+          .map(s => s.trim())
+          .filter(Boolean);
+        const capsules = [];
+        for (const part of parts) {
+          if (part.length <= 82) {
+            capsules.push(part);
+          } else {
+            const words = part.split(/\s+/);
+            let cur = '';
+            for (const w of words) {
+              const test = cur ? `${cur} ${w}` : w;
+              if (test.length > 78 && cur) {
+                capsules.push(cur);
+                cur = w;
+              } else {
+                cur = test;
+              }
+            }
+            if (cur) capsules.push(cur);
+          }
+        }
+        return capsules.slice(0, 5);
+      }
+
+      function easeOutBack(x) {
+        const c1 = 1.45, c3 = c1 + 1;
+        return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+      }
+
+      function drawCapsuleMessages(capsules, x, startY, maxW, availH, time, spanDur, paletteList) {
+        if (!capsules.length || time < 0) return { bottomY: startY };
+        const usableSpan = Math.max(1.5, spanDur - 0.8);
+        const slot = usableSpan / capsules.length;
+        const fontSize = capsules.length >= 4 ? 42 : 48;
+        const lineStep = Math.round(fontSize * 1.2);
+        const padY = 24;
+        const gap = 20;
+        let curY = startY;
+
+        capsules.forEach((capText, idx) => {
+          const appearAt = idx * slot;
+          const localT = time - appearAt;
+          if (localT < -0.15) return;
+          const progress = Math.min(1, Math.max(0, (localT + 0.15) / 0.52));
+          const spring = easeOutBack(progress);
+
+          const lines = wrapAll(capText, maxW - 76, `800 ${fontSize}px system-ui`);
+          const boxH = lines.length * lineStep + padY * 2;
+          if (curY + boxH > startY + availH) return;
+
+          const palette = paletteList[idx % paletteList.length];
+          const isActive = localT >= 0 && localT < slot + 0.6;
+          const pulseScale = isActive ? 1 + Math.sin(time * 7 + idx) * 0.012 : 1;
+          const offsetY = (1 - Math.min(1.15, spring)) * 34;
+
+          ctx.save();
+          ctx.translate(x + maxW / 2, curY + offsetY + boxH / 2);
+          ctx.scale(pulseScale, pulseScale);
+          ctx.translate(-(x + maxW / 2), -(curY + offsetY + boxH / 2));
+
+          ctx.globalAlpha = 0.25 + Math.min(1, progress) * 0.75;
+          ctx.fillStyle = palette.bg;
+          ctx.strokeStyle = palette.border;
+          ctx.lineWidth = isActive ? 5 : 3.5;
+          ctx.beginPath();
+          ctx.roundRect(x, curY + offsetY, maxW, boxH, Math.min(44, boxH / 2));
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = palette.dot;
+          ctx.beginPath();
+          ctx.arc(x + 34, curY + offsetY + boxH / 2, 12 + (isActive ? Math.sin(time * 10) * 2.5 : 0), 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = palette.text;
+          ctx.font = `800 ${fontSize}px system-ui`;
+          lines.forEach((line, lIdx) => {
+            ctx.fillText(line, x + 64, curY + offsetY + padY + fontSize * 0.82 + lIdx * lineStep);
+          });
+          ctx.restore();
+
+          curY += boxH + gap;
+        });
+
+        return { bottomY: curY };
+      }
+
+      function drawSmallStick(x, y, scale, color, accent, sway = 0, celebrating = false, time = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.rotate(sway);
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.moveTo(-14, -18); ctx.lineTo(14, -18); ctx.lineTo(9, 8); ctx.lineTo(-9, 8); ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = color; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, -30, 9.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath();
+        if (celebrating) {
+          const wave = Math.sin(time * 14) * 5;
+          ctx.moveTo(-12, -15); ctx.lineTo(-26, -38 + wave);
+          ctx.moveTo(12, -15); ctx.lineTo(26, -38 - wave);
+        } else {
+          ctx.moveTo(-12, -13); ctx.lineTo(-20, -2);
+          ctx.moveTo(12, -13); ctx.lineTo(20, -2);
+        }
+        ctx.moveTo(-6, 8); ctx.lineTo(-10, 26);
+        ctx.moveTo(6, 8); ctx.lineTo(10, 26);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawParamedic(x, y, scale, walkPhase, carrying = false) {
+        const legSwing = Math.sin(walkPhase) * 9;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath(); ctx.roundRect(-14, -22, 28, 30, 6); ctx.fill();
+        ctx.fillStyle = '#fef08a'; ctx.fillRect(-13, -12, 26, 6);
+
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath(); ctx.arc(0, -34, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(0, -37, 10.5, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-2, -45, 4, 9);
+        ctx.fillRect(-4.5, -42.5, 9, 4);
+
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-6, 8); ctx.lineTo(-6 + legSwing, 28);
+        ctx.moveTo(6, 8); ctx.lineTo(6 - legSwing, 28);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#f97316'; ctx.lineWidth = 5;
+        ctx.beginPath();
+        if (carrying) {
+          ctx.moveTo(-12, -16); ctx.lineTo(14, -10);
+          ctx.moveTo(12, -16); ctx.lineTo(24, -10);
+        } else {
+          ctx.moveTo(-12, -16); ctx.lineTo(-18, -2 - legSwing * 0.4);
+          ctx.moveTo(12, -16); ctx.lineTo(18, -2 + legSwing * 0.4);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawAmbulance(x, y, scale, time) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath(); ctx.ellipse(0, 44, 118, 12, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.roundRect(-110, -56, 220, 88, 16); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-108, -10, 216, 16);
+        ctx.fillRect(-46, -42, 10, 28);
+        ctx.fillRect(-55, -33, 28, 10);
+
+        ctx.fillStyle = '#0ea5e9';
+        ctx.beginPath(); ctx.roundRect(58, -44, 44, 30, 8); ctx.fill();
+
+        const blink = Math.floor(time * 9) % 2 === 0;
+        ctx.fillStyle = blink ? '#ef4444' : '#38bdf8';
+        ctx.beginPath(); ctx.roundRect(-12, -74, 36, 18, 8); ctx.fill();
+        ctx.globalAlpha = 0.25;
+        ctx.beginPath(); ctx.arc(6, -65, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+
+        [-64, 68].forEach(wx => {
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(wx, 34, 20, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#cbd5e1';
+          ctx.beginPath(); ctx.arc(wx, 34, 9, 0, Math.PI * 2); ctx.fill();
+        });
+
+        ctx.restore();
+      }
+
+      function drawAmbulanceRescueScene(zoneTop, zoneBottom, time, animDur, color, accent) {
+        const cycle = Math.min(1, Math.max(0, time / Math.max(1, animDur)));
+        if (cycle >= 1) return;
+
+        const zoneH = zoneBottom - zoneTop;
+        const groundY = zoneTop + zoneH * 0.68;
+        const sc = Math.max(1.25, Math.min(2.05, zoneH / 440));
+        const fadeOut = time > animDur - 0.45 ? Math.max(0, (animDur - time) / 0.45) : 1;
+
+        ctx.save();
+        ctx.globalAlpha = fadeOut;
+        ctx.beginPath();
+        ctx.roundRect(64, 150, 952, 1275, 44);
+        ctx.clip();
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.beginPath();
+        ctx.roundRect(84, groundY - 6, 912, 22, 11);
+        ctx.fill();
+
+        const patientRestX = 270;
+        let ambX = -300;
+        let showPatientOnGround = true;
+        let param1X = -340, param2X = -340, walk1 = 0, walk2 = 0, carrying = false;
+        let patientX = patientRestX, patientY = groundY - 24 * sc, patientScale = 0.88 * sc, patientSway = 0;
+
+        if (cycle < 0.28) {
+          const p = cycle / 0.28;
+          const ease = 1 - Math.pow(1 - p, 2);
+          ambX = -300 + ease * (760 - (-300));
+          patientSway = Math.sin(time * 7) * 0.08;
+        } else if (cycle < 0.50) {
+          const p = (cycle - 0.28) / 0.22;
+          ambX = 760;
+          param1X = 690 + (patientRestX + 34 - 690) * p;
+          param2X = 740 + (patientRestX - 38 - 740) * p;
+          walk1 = time * 16;
+          walk2 = time * 16 + 1.4;
+          patientSway = Math.sin(time * 8) * 0.1;
+        } else if (cycle < 0.76) {
+          const p = (cycle - 0.50) / 0.26;
+          ambX = 760;
+          carrying = true;
+          const targetX = ambX - 95;
+          param1X = (patientRestX + 34) + (targetX + 26 - (patientRestX + 34)) * p;
+          param2X = (patientRestX - 38) + (targetX - 24 - (patientRestX - 38)) * p;
+          patientX = patientRestX + (targetX - patientRestX) * p;
+          patientY = groundY - 40 * sc + Math.sin(p * Math.PI) * -6 * sc;
+          patientScale = 0.74 * sc;
+          walk1 = time * 15;
+          walk2 = time * 15 + 1.2;
+        } else {
+          const p = (cycle - 0.76) / 0.24;
+          showPatientOnGround = false;
+          ambX = 760 + p * 740;
+        }
+
+        if (showPatientOnGround) {
+          drawSmallStick(patientX, patientY, patientScale, color, accent, patientSway);
+        }
+        if (cycle >= 0.28 && cycle < 0.76) {
+          drawParamedic(param1X, groundY - 26 * sc, 0.92 * sc, walk1, carrying);
+          drawParamedic(param2X, groundY - 26 * sc, 0.92 * sc, walk2, carrying);
+        }
+        drawAmbulance(ambX, groundY - 38 * sc, 0.96 * sc, time);
+        ctx.restore();
+      }
+
+      function drawAmbulanceReturnCelebration(time, returnStart, dur, tpl) {
+        const span = Math.max(1.2, dur - returnStart);
+        const p = Math.min(1, Math.max(0, (time - returnStart) / span));
+        const boxTop = 1170, boxH = 235, groundY = boxTop + boxH - 36;
+        const palette = getAdaptiveCapsules(tpl);
+
+        ctx.save();
+        ctx.fillStyle = isLightTheme(tpl) ? 'rgba(255, 255, 255, 0.94)' : rgba(tpl.bg2, 0.92);
+        ctx.strokeStyle = tpl.accent;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(84, boxTop, 912, boxH, 32);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.roundRect(84, boxTop, 912, boxH, 32);
+        ctx.clip();
+
+        ctx.fillStyle = isLightTheme(tpl) ? 'rgba(15, 23, 42, 0.16)' : rgba(tpl.accent, 0.2);
+        ctx.fillRect(84, groundY - 4, 912, 14);
+
+        const ambTargetX = 790;
+        const ambX = p < 0.45 ? 1280 + (ambTargetX - 1280) * (p / 0.45) : ambTargetX;
+        drawAmbulance(ambX, groundY - 28, 0.62, time);
+
+        if (p >= 0.45) {
+          const dropP = Math.min(1, (p - 0.45) / 0.30);
+          const patientX = 360;
+          const jump = p >= 0.72 ? Math.abs(Math.sin(time * 10)) * 22 : 0;
+          const celebrating = p >= 0.65;
+
+          drawParamedic(ambTargetX - 135 - dropP * 260, groundY - 18, 0.62, time * 14, dropP < 0.8);
+          drawSmallStick(
+            patientX,
+            groundY - 18 - jump,
+            0.66,
+            tpl.text,
+            tpl.accent,
+            celebrating ? Math.sin(time * 9) * 0.16 : 0,
+            celebrating,
+            time
+          );
+
+          if (celebrating) {
+            for (let i = 0; i < 16; i++) {
+              const cx = patientX - 150 + ((i * 37 + time * 46) % 300);
+              const cy = boxTop + 26 + ((i * 29 + time * 72) % 135);
+              ctx.fillStyle = palette[i % palette.length].border;
+              ctx.beginPath();
+              ctx.arc(cx, cy, 6 + (i % 3) * 2.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawTypewriterLines(lines, x, startY, step, font, color, time, dur, accent, cursorH = 68) {
+        if (time < 0) return { progress: 0 };
+        ctx.font = font;
+        ctx.fillStyle = color;
+        const totalChars = lines.reduce((acc, l) => acc + l.length, 0) || 1;
+        const progress = Math.min(1, Math.max(0, time / Math.max(1.0, dur)));
+        let budget = Math.floor(progress * totalChars);
+
+        let lastX = x;
+        let lastY = startY;
+
+        lines.forEach((line, idx) => {
+          const y = startY + idx * step;
+          const take = Math.max(0, Math.min(line.length, budget));
+          budget -= take;
+          const visible = line.slice(0, take);
+          ctx.fillText(visible, x, y);
+          if (take > 0) {
+            lastX = x + Math.min(880, ctx.measureText(visible).width);
+            lastY = y;
+          }
+        });
+
+        if (progress > 0 && progress < 1 && Math.floor(time * 4) % 2 === 0) {
+          ctx.fillStyle = accent;
+          ctx.fillRect(lastX + 8, lastY - cursorH * 0.85, 10, cursorH);
+        }
+
+        return { progress };
+      }
+
+      function drawFrame(time) {
+        const W = 1080, H = 1920, dur = Number(inDur.value) || 30, p = activeTpl;
+        const light = isLightTheme(p);
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, p.bg1); g.addColorStop(1, p.bg2);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+        drawDynamicBackground(W, H, time, p);
+
+        // Barra de progreso adaptativa
+        ctx.fillStyle = light ? 'rgba(15,23,42,.14)' : 'rgba(255,255,255,.22)';
+        ctx.fillRect(64, 90, W - 128, 16);
+        ctx.fillStyle = p.accent;
+        ctx.fillRect(64, 90, (W - 128) * Math.min(1, time / dur), 16);
+
+        // Tarjeta principal limpia
+        const cardTop = 150, cardH = 1275, cardBottom = cardTop + cardH;
+        ctx.fillStyle = p.card;
+        ctx.beginPath(); ctx.roundRect(64, cardTop, W - 128, cardH, 44); ctx.fill();
+        ctx.strokeStyle = p.accent; ctx.lineWidth = 5; ctx.stroke();
+
+        // Secuencia de 30 s
+        const anim = inAnim.value;
+        const animEnd = anim === 'none' ? 0 : dur * 0.36;
+        const titleStart = anim === 'none' ? 0 : animEnd + 0.15;
+        const titleDur = Math.max(2.2, dur * 0.15);
+        const capStart = titleStart + titleDur + 0.15;
+        const returnStart = dur * 0.85;
+
+        if (time < animEnd) {
+          if (anim === 'sheet' && docImg) {
+            const c = CROPS[Number(docPick.value) || 0], bob = Math.sin(time * 3.5) * 14;
+            const r = 240;
+            ctx.save(); ctx.beginPath(); ctx.arc(W / 2, cardTop + cardH / 2 + bob, r, 0, Math.PI * 2); ctx.clip();
+            ctx.drawImage(docImg, c.x * docImg.naturalWidth, c.y * docImg.naturalHeight, c.w * docImg.naturalWidth, c.h * docImg.naturalHeight, W / 2 - r, cardTop + cardH / 2 - r + bob, r * 2, r * 2);
+            ctx.restore();
+          } else if (anim === 'stick') {
+            drawAmbulanceRescueScene(cardTop + 60, cardBottom - 60, time, animEnd, p.text, p.accent);
+          }
+        } else {
+          const textX = 96;
+          const titleFit = fitWrappedTextAll(inTitle.value, W - 192, 240, 84, 48, '900');
+          const titleStartY = cardTop + 120;
+          if (time >= titleStart) {
+            drawTypewriterLines(titleFit.lines, textX, titleStartY, titleFit.step, titleFit.font, p.text, time - titleStart, titleDur, p.accent, titleFit.size);
+          }
+
+          const bodyTop = titleStartY + titleFit.lines.length * titleFit.step + 38;
+          const reserveForReturn = (anim === 'stick' && time >= returnStart) ? 265 : 44;
+          const bodyAvailH = Math.max(260, (cardBottom - reserveForReturn) - bodyTop);
+          if (time >= capStart) {
+            if (inMsgStyle.value === 'capsules') {
+              const capsules = splitIntoCapsules(inBody.value);
+              const adaptivePalette = getAdaptiveCapsules(p);
+              drawCapsuleMessages(capsules, textX, bodyTop, W - 192, bodyAvailH, time - capStart, dur - capStart, adaptivePalette);
+            } else {
+              const bodyFit = fitWrappedTextAll(inBody.value, W - 192, bodyAvailH, 68, 36, '800');
+              drawTypewriterLines(bodyFit.lines, textX, bodyTop, bodyFit.step, bodyFit.font, p.body, time - capStart, Math.max(2.5, (dur - capStart) * 0.8), p.accent, bodyFit.size);
+            }
+          }
+
+          if (anim === 'stick' && time >= returnStart) {
+            drawAmbulanceReturnCelebration(time, returnStart, dur, p);
+          }
+        }
+
+        // Aviso adaptado al color de la plantilla
+        const discText = inDisclaimer.value.trim();
+        if (discText) {
+          ctx.save();
+          ctx.fillStyle = light ? rgba(p.accent, 0.14) : rgba(p.accent, 0.18);
+          ctx.strokeStyle = p.accent;
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.roundRect(64, 1465, W - 128, 162, 30);
+          ctx.fill();
+          ctx.stroke();
+
+          const dFit = fitWrappedTextAll(`ℹ ${discText}`, W - 180, 136, 46, 30, '800');
+          ctx.fillStyle = light ? p.text : '#ffffff';
+          ctx.font = dFit.font;
+          ctx.textAlign = 'center';
+          const startY = dFit.lines.length === 1 ? 1562 : 1528;
+          dFit.lines.forEach((line, idx) => {
+            ctx.fillText(line, W / 2, startY + idx * dFit.step);
+          });
+          ctx.restore();
+        }
+
+        // ÚNICA MARCA: agua flotante "Drwilkin"
+        ctx.save();
+        ctx.translate(W / 2 + Math.cos(time * .7) * 180, H / 2 + Math.sin(time * .9) * 260);
+        ctx.rotate(-0.22); ctx.globalAlpha = 0.16; ctx.fillStyle = p.text;
+        ctx.font = '900 84px system-ui'; ctx.textAlign = 'center'; ctx.fillText('Drwilkin', 0, 0);
+        ctx.restore();
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        const dur = Number(inDur.value) || 30;
+        if (playing) {
+          t = Math.min(dur, t + dt);
+          if (t >= dur) {
+            playing = false;
+            const btnToggle = document.getElementById('btnToggle');
+            if (btnToggle) btnToggle.textContent = '▶️ Repetir';
+            stopSynth();
+            if (customAudioEl) customAudioEl.pause();
+          }
+        }
+        drawFrame(t);
+        requestAnimationFrame(loop);
+      }
+
+      let audioCtx = null, masterGain = null, synthTimer = null, customAudioEl = null, audioStreamDest = null;
+      const inAudioMode = document.getElementById('inAudioMode');
+      const inAudioVol = document.getElementById('inAudioVol');
+
+      function ensureAudio() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) {
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = Number(inAudioVol.value) || 0.25;
+          audioStreamDest = audioCtx.createMediaStreamDestination();
+          masterGain.connect(audioCtx.destination);
+          masterGain.connect(audioStreamDest);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        masterGain.gain.value = Number(inAudioVol.value) || 0.25;
+        return audioCtx;
+      }
+
+      function stopSynth() {
+        if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+      }
+
+      function applyAudioMode() {
+        const mode = inAudioMode.value;
+        stopSynth();
+        if (customAudioEl) { customAudioEl.pause(); }
+        if (mode === 'off') { setStatus('Audio desactivado.'); return; }
+        const ac = ensureAudio();
+        if (!ac) { setStatus('Audio no soportado en este navegador.'); return; }
+
+        if (mode === 'mp3') {
+          if (customAudioEl) {
+            customAudioEl.volume = Number(inAudioVol.value) || 0.25;
+            customAudioEl.play().catch(() => {});
+            setStatus('Reproduciendo MP3/WAV de fondo.');
+          } else {
+            setStatus('Sube un archivo MP3/WAV con el botón.');
+          }
+          return;
+        }
+
+        let step = 0;
+        const intervalMs = mode === 'merengue' ? 220 : mode === 'pulse' ? 450 : 1200;
+        synthTimer = setInterval(() => {
+          if (!playing || inAudioMode.value !== mode) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          if (mode === 'calm') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(step % 2 === 0 ? 174 : 261.63, now);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.exponentialRampToValueAtTime(0.28, now + 0.15);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+            osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 1.15);
+          } else if (mode === 'pulse') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(step % 4 === 0 ? 130.8 : 196, now);
+            g.gain.setValueAtTime(0.22, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 0.35);
+          } else {
+            const isGuira = step % 2 === 1;
+            osc.type = isGuira ? 'square' : 'sine';
+            osc.frequency.setValueAtTime(isGuira ? 1480 : (step % 4 === 0 ? 220 : 330), now);
+            g.gain.setValueAtTime(isGuira ? 0.08 : 0.22, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + (isGuira ? 0.08 : 0.18));
+            osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 0.2);
+          }
+          step++;
+        }, intervalMs);
+        setStatus(`Audio activo: ${inAudioMode.options[inAudioMode.selectedIndex].text}`);
+      }
+
+      async function downloadVideo() {
+        if (recording) return lastVideo;
+        if (!cv.captureStream || typeof MediaRecorder === 'undefined') { setStatus('Navegador sin grabación de lienzo.'); return null; }
+        recording = true; t = 0; playing = true;
+        document.getElementById('btnToggle').textContent = '⏸️ Pausar';
+        const canvasStream = cv.captureStream(30);
+        const tracks = [...canvasStream.getVideoTracks()];
+        if (inAudioMode.value !== 'off') {
+          ensureAudio();
+          applyAudioMode();
+          if (audioStreamDest) {
+            audioStreamDest.stream.getAudioTracks().forEach(at => tracks.push(at));
+          }
+        }
+        const stream = new MediaStream(tracks);
+        const preferredMimes = [
+          { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+          { mime: 'video/mp4;codecs=avc1', ext: 'mp4' },
+          { mime: 'video/mp4', ext: 'mp4' },
+          { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+          { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+          { mime: 'video/webm', ext: 'webm' }
+        ];
+        const chosen = preferredMimes.find(m => MediaRecorder.isTypeSupported(m.mime)) || { mime: 'video/webm', ext: 'webm' };
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(11, 19);
+        const filename = `wdl-salud-p${String(activeTpl.id).padStart(2,'0')}-${stamp}.${chosen.ext}`;
+        const rec = new MediaRecorder(stream, { mimeType: chosen.mime, videoBitsPerSecond: 5000000 });
+        const chunks = [];
+        const sec = Math.min(Number(inDur.value) || 30, 30);
+        const btnDl = document.getElementById('btnDownload');
+        if (btnDl) { btnDl.disabled = true; btnDl.textContent = '⏺️ Grabando...'; }
+        drawFrame(0);
+        return new Promise((resolve) => {
+          rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+          rec.onerror = () => {
+            recording = false;
+            if (btnDl) { btnDl.disabled = false; btnDl.textContent = '⬇️ Descargar Video'; }
+            setStatus('Error al grabar el video. Intenta de nuevo.');
+            resolve(null);
+          };
+          rec.onstop = () => {
+            recording = false;
+            stopSynth();
+            if (btnDl) { btnDl.disabled = false; btnDl.textContent = '⬇️ Descargar Video'; }
+            const blob = new Blob(chunks, { type: chosen.mime });
+            const file = new File([blob], filename, { type: chosen.mime });
+            lastVideo = { blob, file, ext: chosen.ext, filename };
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            if (chosen.ext === 'mp4') {
+              setStatus(`Listo para TikTok: ${filename} (MP4)`);
+            } else {
+              setStatus(`Descargado ${filename}. Este navegador no graba MP4 nativo: conviértelo a MP4 (ej. CloudConvert o CapCut) antes de subir a TikTok.`);
+            }
+            resolve(lastVideo);
+          };
+          rec.start();
+          setStatus(`Grabando ${sec}s...`);
+          setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, sec * 1000);
+        });
+      }
+
+      async function openManual(platform, url) {
+        try { await navigator.clipboard?.writeText(inCaption.value); } catch {}
+        if (!lastVideo) await downloadVideo();
+        if (lastVideo?.file && navigator.canShare?.({ files: [lastVideo.file] })) {
+          try { await navigator.share({ files: [lastVideo.file], text: inCaption.value }); return; } catch {}
+        }
+        setStatus(`Caption copiado. Sube ${lastVideo?.filename || 'el video'} en ${platform}.`);
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+          document.querySelectorAll('.pane').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          document.getElementById(b.dataset.pane).classList.add('active');
+        };
+      });
+
+      document.getElementById('btnOpenPC').onclick = () => {
+        const html = '<!doctype html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'wdl-salud-pc.html'; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        setStatus('Descargado wdl-salud-pc.html para abrir en PC.');
+      };
+
+      document.getElementById('btnShareApp').onclick = async () => {
+        const url = location.href.startsWith('http') ? location.href : 'https://drwilkindl-netizen.github.io/';
+        if (navigator.share) { try { await navigator.share({ title: 'WDL Salud Studio', url }); return; } catch {} }
+        try { await navigator.clipboard?.writeText(url); } catch {}
+        window.open('https://wa.me/?text=' + encodeURIComponent('WDL Salud Studio: ' + url), '_blank', 'noopener,noreferrer');
+      };
+
+      document.getElementById('docUpload').onchange = (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const img = new Image();
+        img.onload = () => { docImg = img; inAnim.value = 'sheet'; lastVideo = null; t = 0; playing = true; setStatus('Hoja de 6 doctores cargada.'); };
+        img.src = URL.createObjectURL(f);
+      };
+
+      document.getElementById('btnRandTpl').onclick = () => {
+        activeTpl = TEMPLATES[Math.floor(Math.random() * TEMPLATES.length)];
+        lastVideo = null;
+        renderTemplates();
+        setStatus(`Plantilla #${activeTpl.id}: ${activeTpl.name}`);
+      };
+
+      document.getElementById('btnRandTip').onclick = () => {
+        const idx = Math.floor(Math.random() * TOTAL_TIPS);
+        const item = getTip(idx);
+        inTitle.value = item.title; inBody.value = item.body; lastVideo = null; syncCaption(); t = 0; playing = true;
+        document.getElementById('jumpIdx').value = item.id;
+        setStatus(`Consejo #${item.id} aplicado.`);
+      };
+
+      document.getElementById('btnGoIdx').onclick = () => {
+        const n = Math.max(1, Math.min(TOTAL_TIPS, Number(document.getElementById('jumpIdx').value) || 1));
+        const item = getTip(n - 1);
+        tipPage = Math.floor((n - 1) / PAGE_SIZE);
+        renderTipPage();
+        inTitle.value = item.title; inBody.value = item.body; lastVideo = null; syncCaption(); t = 0; playing = true;
+        setStatus(`Consejo #${n} aplicado.`);
+      };
+
+      document.getElementById('btnPrevPage').onclick = () => { tipPage = Math.max(0, tipPage - 1); renderTipPage(); };
+      document.getElementById('btnNextPage').onclick = () => { tipPage = Math.min(Math.ceil(TOTAL_TIPS / PAGE_SIZE) - 1, tipPage + 1); renderTipPage(); };
+
+      document.getElementById('btnExport300k').onclick = async () => {
+        setStatus('Generando 300,000 consejos (.jsonl)...');
+        const parts = [], chunk = 10000;
+        for (let s = 0; s < TOTAL_TIPS; s += chunk) {
+          let block = '';
+          const e = Math.min(TOTAL_TIPS, s + chunk);
+          for (let i = s; i < e; i++) block += JSON.stringify({ ...getTip(i), disclaimer: inDisclaimer.value }) + '\n';
+          parts.push(block);
+          if (s % 50000 === 0) await new Promise(r => setTimeout(r, 0));
+        }
+        const blob = new Blob(parts, { type: 'application/jsonl;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'wdl-300000-consejos.jsonl'; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        setStatus('Archivo wdl-300000-consejos.jsonl descargado.');
+      };
+
+      document.getElementById('btnDownload').onclick = () => { lastVideo = null; downloadVideo(); };
+      document.getElementById('btnPNG').onclick = () => {
+        const a = document.createElement('a'); a.download = `wdl-plantilla-${activeTpl.id}.png`; a.href = cv.toDataURL('image/png'); a.click();
+        setStatus('Portada PNG descargada.');
+      };
+      document.getElementById('btnIG').onclick = () => openManual('Instagram', 'https://www.instagram.com/');
+      document.getElementById('btnTT').onclick = () => openManual('TikTok', 'https://www.tiktok.com/upload');
+      document.getElementById('btnCopyCap').onclick = async () => {
+        try { await navigator.clipboard?.writeText(inCaption.value); setStatus('Caption copiado ✅'); }
+        catch { setStatus('Selecciona y copia el caption manualmente.'); }
+      };
+      document.getElementById('btnWA').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(inCaption.value), '_blank', 'noopener,noreferrer');
+      inAudioMode.onchange = applyAudioMode;
+      inAudioVol.oninput = () => {
+        if (masterGain) masterGain.gain.value = Number(inAudioVol.value) || 0;
+        if (customAudioEl) customAudioEl.volume = Number(inAudioVol.value) || 0;
+      };
+      document.getElementById('audioUpload').onchange = (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        if (customAudioEl) customAudioEl.pause();
+        customAudioEl = new Audio(URL.createObjectURL(f));
+        customAudioEl.loop = true;
+        const ac = ensureAudio();
+        if (ac && audioStreamDest) {
+          try {
+            const srcNode = ac.createMediaElementSource(customAudioEl);
+            srcNode.connect(masterGain);
+          } catch {}
+        }
+        inAudioMode.value = 'mp3';
+        applyAudioMode();
+      };
+      document.getElementById('btnAudioTest').onclick = () => {
+        if (inAudioMode.value === 'off') inAudioMode.value = 'calm';
+        playing = true;
+        applyAudioMode();
+      };
+      document.getElementById('btnToggle').onclick = (e) => {
+        const dur = Number(inDur.value) || 30;
+        if (!playing && t >= dur) t = 0;
+        playing = !playing;
+        e.target.textContent = playing ? '⏸️ Pausar' : '▶️ Seguir';
+        if (!playing) stopSynth(); else applyAudioMode();
+      };
+      document.getElementById('btnReset').onclick = () => {
+        t = 0; playing = true;
+        document.getElementById('btnToggle').textContent = '⏸️ Pausar';
+        applyAudioMode();
+      };
+      function invalidateVideo() { lastVideo = null; }
+      inTitle.oninput = () => { syncCaption(); invalidateVideo(); };
+      inBody.oninput = () => { syncCaption(); invalidateVideo(); };
+      inDisclaimer.oninput = () => { syncCaption(); invalidateVideo(); };
+      inMsgStyle.onchange = () => { t = 0; playing = true; invalidateVideo(); };
+      inAnim.onchange = () => { t = 0; playing = true; invalidateVideo(); };
+      inDur.onchange = () => { t = 0; playing = true; invalidateVideo(); };
+      docPick.onchange = () => { invalidateVideo(); };
+      inCaption.oninput = () => {};
+
+      renderTemplates();
+      renderTipPage();
+      syncCaption();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
