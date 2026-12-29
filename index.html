@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#0b1220"><title>WDL Salud Studio · Drwilkin</title>
+<style>
+:root{--bg:#0b1220;--p:#131c2e;--p2:#1b2940;--line:#2a3b55;--txt:#f3f6fb;--muted:#9fb0c8;--a:#38bdf8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px Arial}header{padding:13px 17px;background:var(--p);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}.brand{font-size:17px;font-weight:bold}.badge{background:linear-gradient(120deg,#10b981,#38bdf8);color:#06211b;padding:5px 10px;border-radius:8px;margin-right:8px}.layout{max-width:1400px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(280px,390px) 1fr;gap:14px}.panel{background:var(--p);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}.box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}label{font-size:11px;color:var(--muted);font-weight:bold;text-transform:uppercase}input,textarea,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--p2);color:var(--txt);font:14px Arial}textarea{min-height:78px;resize:vertical;line-height:1.4}button,.file{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#203149;color:var(--txt);font-weight:bold;cursor:pointer}.primary{background:linear-gradient(120deg,#10b981,#38bdf8);color:#06211b;border:0}.active{border-color:#fbbf24!important;color:#fde68a!important}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs{display:flex;gap:6px}.tabs button{flex:1}.pane{display:none;flex-direction:column;gap:9px}.pane.show{display:flex}.templates{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:170px;overflow:auto}.tpl{padding:9px 4px;text-align:center;border-radius:8px;font-size:11px;cursor:pointer;border:2px solid transparent}.stage{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}canvas{width:min(100%,430px);height:auto;aspect-ratio:9/16;border-radius:36px;border:1px solid #52637b;box-shadow:0 24px 65px #000b}.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.status{color:#6ee7b7;text-align:center;font-size:12px;min-height:18px}.small{font-size:12px;color:var(--muted);line-height:1.4}.tiplist{display:grid;gap:6px;max-height:230px;overflow:auto}.tip{background:var(--p2);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;cursor:pointer}@media(max-width:850px){.layout{grid-template-columns:1fr;padding:9px}canvas{width:min(100%,370px)}}
+</style></head><body>
+<header><div class="brand"><span class="badge">WDL</span>Salud Studio · WhatsApp 3D</div><div class="controls"><button id="share">📤 Compartir App</button><button class="primary" id="download">⬇️ Descargar Video 30s</button></div></header>
+<main class="layout"><section class="panel">
+<div class="tabs"><button class="active" data-tab="studio">🎨 Estudio</button><button data-tab="library">♾️ 30,000 consejos</button></div>
+<div class="pane show" id="studio">
+<div class="box"><label>6 píldoras · una cada 5 segundos</label><select id="pillSelect"></select><div class="grid3" id="pillButtons"></div><div class="small">P1: 0–5 s · P2: 5–10 s · P3: 10–15 s · P4: 15–20 s · P5: 20–25 s · P6: 25–30 s. Píldoras 3D legibles.</div></div>
+<div class="box"><label>Conversación · Juan de los Palotes ↔ Dr. Wilkin</label><label>Pregunta del paciente</label><input id="question"><label>Respuesta del doctor</label><textarea id="answer"></textarea><label>Fundamento</label><input id="why"><label>Aviso</label><input id="disclaimer" value="Contenido educativo. No sustituye una evaluación médica profesional."></div>
+<div class="box grid2"><div><label>Animación</label><select id="visual"><option value="phone">iPhone 3D</option><option value="book">Libro animado</option></select></div><div><label>Rotación</label><select id="rotation"><option value="auto">Automática · 6 en 30 s</option><option value="fixed">Fija · una píldora</option></select></div></div>
+<div class="box grid2"><div><label>Audio</label><select id="audioMode"><option value="notify">Notificación por píldora</option><option value="pulse">Pulso + notificación</option><option value="off">Silencio</option><option value="mp3">MP3/WAV</option></select></div><div><label>Volumen</label><input id="volume" type="range" min="0" max="1" step=".05" value=".4"></div><label class="file">🎵 Cargar MP3/WAV<input id="audioFile" type="file" accept="audio/*" hidden></label></div>
+<div class="box"><label>30 plantillas profesionales</label><div class="templates" id="templates"></div></div>
+<div class="box"><label>Caption y publicar</label><textarea id="caption"></textarea><div class="grid2"><button id="copy">📋 Copiar</button><button id="wa">💬 WhatsApp</button></div><div class="grid2"><button id="ig">📸 Instagram</button><button id="tt">🎵 TikTok</button></div></div>
+</div>
+<div class="pane" id="library"><div class="box"><label>Generador de consejos de salud</label><div class="small">Motor de hasta 30,000 combinaciones educativas por categoría. Los consejos son informativos y deben revisarse antes de usarse como indicaciones clínicas.</div><select id="category"><option>Hidratación</option><option>Higiene</option><option>Sueño</option><option>Actividad física</option><option>Nutrición</option><option>Prevención</option><option>Salud cardiovascular</option><option>Salud respiratoria</option><option>Bienestar emocional</option><option>Señales de alerta</option></select><div class="grid2"><button id="random">🎲 Aleatorio</button><button id="batch">⚡ Generar 12</button></div><div class="grid2"><input id="number" type="number" min="1" max="30000" value="1"><button id="load">Cargar número</button></div><div class="tiplist" id="tiplist"></div></div></div>
+<div class="status" id="status">Listo · WhatsApp normal legible (14 px) · Píldoras 3D.</div></section>
+<section class="stage"><canvas id="cv" width="1080" height="1920"></canvas><div class="controls"><button class="primary" id="play">▶️ Seguir</button><button id="pause">⏸️ Pausar</button><button id="reset">↺ Reiniciar</button><button id="fixed">📌 Fijo: OFF</button><button id="png">🖼️ PNG</button></div><div class="small">La rotación automática mantiene cada conversación durante cinco segundos exactos del ciclo de 30 segundos.</div></section></main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),D=30;
+const P=[
+{q:'Doctor, ¿qué debo recordar sobre la hidratación?',h:'1. HIDRATACIÓN',a:'Bebe agua regularmente durante el día. Presta más atención con calor o ejercicio.',m:'Hidratación y termorregulación',w:'Las necesidades de líquidos dependen del clima, actividad y condición de salud.'},
+{q:'¿Cómo puedo reducir el riesgo de infecciones?',h:'2. MANOS LIMPIAS',a:'Lávate las manos con agua y jabón 20 s, antes de comer y tras ir al baño.',m:'Higiene y prevención',w:'La higiene de manos ayuda a interrumpir la transmisión de microorganismos.'},
+{q:'¿Dormir poco afecta mi salud?',h:'3. SUEÑO REAL',a:'Mantén horarios regulares y procura dormir al menos 7 horas por noche.',m:'Descanso y recuperación',w:'El sueño adecuado favorece la atención, el ánimo y la recuperación.'},
+{q:'¿Tengo que ir al gimnasio para moverme?',h:'4. MOVIMIENTO',a:'Caminar, bailar o subir escaleras también cuenta. Empieza gradualmente.',m:'Actividad física',w:'La actividad física regular beneficia la salud cardiovascular y metabólica.'},
+{q:'¿Qué significa comer de forma equilibrada?',h:'5. COMIDA REAL',a:'Incluye frutas, verduras y legumbres. Modera sal, azúcar y ultraprocesados.',m:'Alimentación saludable',w:'Una alimentación variada ayuda a cubrir las necesidades nutricionales.'},
+{q:'¿Cuándo debo buscar atención urgente?',h:'6. SEÑALES DE ALERTA',a:'Acude a urgencias ante falta de aire intensa, dolor torácico o desmayo.',m:'Reconocimiento de urgencias',w:'No retrases la atención ante síntomas graves o repentinos.'}];
+const colors=[
+['Verde Médico','#064e3b','#022c22','#34d399','#fbbf24','#fff'],['Lienzo Blanco','#e2e8f0','#cbd5e1','#0f766e','#b45309','#0f172a'],['Azul Clínico','#0c4a6e','#082f49','#38bdf8','#fde047','#fff'],['Ámbar Solar','#fde68a','#f59e0b','#b45309','#991b1b','#1c1917'],['Coral Médico','#fecdd3','#fb7185','#be123c','#0f766e','#1f2937'],['Violeta Neuro','#312e81','#1e1b4b','#a5b4fc','#fde047','#fff'],['Menta Fresca','#99f6e4','#2dd4bf','#0f766e','#9a3412','#0f172a'],['Pizarra Pro','#18222d','#0b1220','#38bdf8','#fbbf24','#fff'],['Cian Hospital','#a5f3fc','#22d3ee','#0e7490','#9d174d','#0f172a'],['Arena Suave','#d6d3d1','#a8a29e','#3f6212','#92400e','#1c1917'],['Esmeralda','#065f46','#022c22','#6ee7b7','#fde047','#fff'],['Magenta Vital','#831843','#500724','#f472b6','#fde047','#fff'],['Navy Cirugía','#0f172a','#1e3a8a','#60a5fa','#fde047','#fff'],['Marfil Clínica','#fef08a','#facc15','#15803d','#b91c1c','#1c1917'],['Teal Urgencias','#134e4a','#042f2e','#2dd4bf','#fbbf24','#fff'],['Hielo Médico','#cbd5e1','#94a3b8','#0369a1','#b45309','#0f172a'],['Cobre Ocupacional','#431407','#1c1917','#fb923c','#fde047','#fff7ed'],['Lila Calma','#e9d5ff','#c084fc','#6d28d9','#be123c','#1e1b4b'],['Grafito UASD','#27272a','#09090b','#38bdf8','#facc15','#fafafa'],['Salvia Vida','#d9f99d','#a3e635','#4d7c0f','#0f766e','#1a2e05'],['Índigo Pulso','#1e1b4b','#0f172a','#818cf8','#fbbf24','#fff'],['Durazno Suave','#fed7aa','#fb923c','#c2410c','#0f766e','#431407'],['Bosque Profundo','#14532d','#052e16','#4ade80','#fde047','#fff'],['Acero Limpio','#cbd5e1','#64748b','#334155','#0f766e','#0f172a'],['Vino Clínico','#4c0519','#1f0912','#fb7185','#fde047','#fff1f2'],['Celeste Suave','#bae6fd','#38bdf8','#0284c7','#b45309','#0c4a6e'],['Carbón Pro','#111827','#030712','#34d399','#fbbf24','#f9fafb'],['Rosa Preventivo','#fbcfe8','#f472b6','#be185d','#0f766e','#500724'],['Oliva Salud','#365314','#1a2e05','#a3e635','#fde047','#f7fee7'],['Perla Médica','#dbeafe','#93c5fd','#1d4ed8','#b45309','#0f172a']
+].map(v=>({name:v[0],bg:v[1],bg2:v[2],a:v[3],hi:v[4],txt:v[5]}));
+let active=0,t=0,playing=false,fixed=false,theme=0,last=0,lastBeep=-1,audio=null,ac=null,rec=null;
+function say(s){$('status').textContent=s}
+function beep(){if($('audioMode').value==='off')return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(880,n);o.frequency.setValueAtTime(1175,n+.09);g.gain.setValueAtTime(.001,n);g.gain.linearRampToValueAtTime(+$('volume').value*.22,n+.02);g.gain.exponentialRampToValueAtTime(.001,n+.25);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+.26)}catch{}}
+function wrap(text,x,y,max,font,color,lh,count){c.font=font;c.fillStyle=color;c.textAlign='left';let words=(text||'').split(/\s+/),line='',i=0;for(let w of words){let q=line?line+' '+w:w;if(c.measureText(q).width>max&&line){c.fillText(line,x,y+i*lh);i++;line=w;if(i>=count-1)break}else line=q}if(line&&i<count)c.fillText(line,x,y+i*lh)}
+function rr(x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=4;c.stroke()}}
+function pill3D(x,y,w,h,r,fill,border,depth,activeCard){
+ c.save();
+ // Sombra 3D inferior
+ c.fillStyle='rgba(2,6,23,0.58)';
+ c.beginPath();c.roundRect(x+depth*0.6,y+depth,w,h,r);c.fill();
+ // Cara lateral extruida
+ c.fillStyle='rgba(15,23,42,0.72)';
+ c.beginPath();c.roundRect(x,y+depth*0.55,w,h,r);c.fill();
+ // Cuerpo principal con gradiente 3D
+ const grad=c.createLinearGradient(x,y,x,y+h);
+ grad.addColorStop(0,fill);
+ grad.addColorStop(1,'rgba(15,23,42,0.28)');
+ c.beginPath();c.roundRect(x,y,w,h,r);
+ c.fillStyle=grad;c.fill();
+ // Bisel superior iluminado
+ c.strokeStyle=activeCard?'#fbbf24':border;
+ c.lineWidth=activeCard?4:2.5;
+ c.stroke();
+ c.restore();
+}
+function updateCaption(){$('caption').value='6 Píldoras de Salud · Juan de los Palotes ↔ Dr. Wilkin\n\n'+P.map(p=>p.h+': '+p.a).join('\n\n')+'\n\n'+$('disclaimer').value+'\n#salud #prevención #DrWilkin'}
+function selectP(i,notify=true){active=(i+6)%6;$('pillSelect').value=active;$('question').value=P[active].q;$('answer').value=P[active].h+': '+P[active].a;$('why').value=P[active].w;$('pillButtons').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',j===active));updateCaption();draw();if(notify)beep()}
+function center(text,x,y,max,font,color,lh,n){c.font=font;c.fillStyle=color;c.textAlign='center';let words=(text||'').split(/\s+/),lines=[],line='';for(let w of words){let q=line?line+' '+w:w;if(c.measureText(q).width>max&&line){lines.push(line);line=w}else line=q}if(line)lines.push(line);lines.slice(0,n).forEach((v,i)=>c.fillText(v,x,y+i*lh))}
+function drawPhone(p,i,sec,th){
+ const bgGrad=c.createLinearGradient(0,0,1080,1920);
+ bgGrad.addColorStop(0,th.bg);bgGrad.addColorStop(1,th.bg2);
+ c.fillStyle=bgGrad;c.fillRect(0,0,1080,1920);
+
+ c.save();
+ const tilt=fixed?0:Math.sin(sec*0.7)*0.018;
+ c.translate(540,960);c.transform(1,tilt,-tilt*0.35,0.982,0,0);c.translate(-540,-960);
+ c.shadowColor='rgba(0,0,0,0.6)';c.shadowBlur=60;c.shadowOffsetX=22;c.shadowOffsetY=30;
+
+ const bezel=c.createLinearGradient(36,24,1044,1896);
+ bezel.addColorStop(0,'#cbd5e1');bezel.addColorStop(0.3,'#475569');bezel.addColorStop(0.7,'#0f172a');bezel.addColorStop(1,'#64748b');
+ rr(36,24,1008,1872,108,'#0f172a',bezel);
+ c.shadowColor='transparent';
+
+ c.fillStyle='#94a3b8';
+ rr(16,380,22,120,10,'#94a3b8');rr(16,540,22,190,10,'#94a3b8');rr(16,760,22,190,10,'#94a3b8');
+ rr(1042,560,22,250,10,'#94a3b8');
+
+ rr(58,48,964,1824,86,'#0b141b');
+ c.save();c.beginPath();c.roundRect(58,48,964,1824,86);c.clip();
+
+ // Cabecera WhatsApp normal
+ c.fillStyle='#075e54';c.fillRect(58,48,964,200);
+ rr(400,68,280,46,23,'#020617');
+ c.fillStyle='#fff';c.textAlign='left';c.font='bold 34px Arial';c.fillText('Dr. Wilkin · WhatsApp',116,154);
+ c.font='23px Arial';c.fillStyle='#d1fae5';c.fillText('Juan de los Palotes · chat normal (14 px)',116,204);
+ c.textAlign='right';c.fillStyle='#fde047';c.font='bold 24px Arial';c.fillText('💬 '+Math.min(30,Math.floor(sec))+'/30s',986,154);
+
+ // Píldoras 3D con tamaño normal legible (equivalente a 14px en vista móvil)
+ const current=fixed?active:Math.min(5,Math.floor(sec/5));
+ const startIdx=Math.max(0,current-3);
+ const visibleIds=[];
+ for(let k=startIdx;k<=current;k++) visibleIds.push(k);
+
+ const top=278,gap=24,availH=1460;
+ const cardH=Math.floor((availH-gap*(visibleIds.length-1))/Math.max(1,visibleIds.length));
+
+ visibleIds.forEach((k,slot)=>{
+  const item=P[k],y=top+slot*(cardH+gap),activeCard=k===current;
+  const depth=activeCard?12:5;
+  const qH=Math.min(96,Math.floor(cardH*0.40));
+  const aH=Math.max(122,cardH-qH-10);
+
+  // Píldora 3D pregunta (izquierda)
+  pill3D(88,y,800,qH,22,'#1e3a5f','#60a5fa',depth,activeCard);
+  c.textAlign='left';c.fillStyle='#bfdbfe';c.font='bold 21px Arial';c.fillText('👤 JUAN · '+(k+1)+'/6',112,y+30);
+  wrap(item.q,112,y+64,752,'25px Arial','#ffffff',30,2);
+
+  // Píldora 3D respuesta (derecha)
+  pill3D(168,y+qH+8,828,aH,24,activeCard?th.a:'#145447','#34d399',depth,activeCard);
+  c.textAlign='left';c.fillStyle=activeCard?th.txt:'#f0fdf4';c.font='bold 22px Arial';c.fillText('🩺 DR. WILKIN · '+item.h,194,y+qH+38);
+  wrap(item.a,194,y+qH+74,775,'28px Arial',activeCard?th.txt:'#f0fdf4',34,3);
+  c.textAlign='right';c.fillStyle='#dcfce7';c.font='20px Arial';c.fillText('Leído ✓✓  '+['💧','🧼','🌙','🏃','🥗','🚨'][k],974,y+qH+aH-12);
+ });
+
+ const sheen=c.createLinearGradient(58,48,1022,1872);
+ sheen.addColorStop(0,'rgba(255,255,255,0.10)');sheen.addColorStop(0.25,'rgba(255,255,255,0.01)');sheen.addColorStop(1,'rgba(255,255,255,0)');
+ c.fillStyle=sheen;c.fillRect(58,48,964,1824);
+
+ c.fillStyle='#111b21';c.fillRect(58,1776,964,90);
+ center($('disclaimer').value,540,1812,880,'22px Arial','#e2e8f0',28,2);
+ c.fillStyle='#25d366';c.fillRect(58,1864,964*(sec/30),10);
+ c.restore();c.restore();
+}
+function drawBook(p,i,sec,th){c.fillStyle='#0a1320';c.fillRect(0,0,1080,1920);c.textAlign='center';c.fillStyle='#fff';c.font='bold 54px Arial';c.fillText('WDL · BIBLIOTECA DE SALUD',540,190);c.save();c.translate(540,730);c.shadowColor='#000';c.shadowBlur=35;c.fillStyle='#e5e7eb';c.strokeStyle='#fff';c.lineWidth=8;c.beginPath();c.moveTo(-420,-210);c.quadraticCurveTo(-130,-290,0,-190);c.quadraticCurveTo(130,-290,420,-210);c.lineTo(420,230);c.quadraticCurveTo(120,145,0,240);c.quadraticCurveTo(-120,145,-420,230);c.closePath();c.fill();c.stroke();c.shadowBlur=0;c.strokeStyle='#94a3b8';c.beginPath();c.moveTo(0,-190);c.lineTo(0,240);c.stroke();c.fillStyle=th.a;for(let y=-120;y<140;y+=58){c.fillRect(-360,y,270,9);c.fillRect(90,y,270,9)}c.restore();rr(70,1100,940,550,35,th.bg,'#fbbf24');c.textAlign='left';c.fillStyle=th.hi;c.font='bold 38px Arial';c.fillText(p.h,120,1180);wrap(p.a,120,1260,830,'bold 40px Arial',th.txt,56,6);c.textAlign='center';c.fillStyle='#fff';c.font='bold 28px Arial';c.fillText('PÍLDORA '+(i+1)+' DE 6 · '+Math.ceil(30-sec)+'s',540,1780)}
+function draw(){let sec=Math.min(30,t),i=fixed?active:Math.min(5,Math.floor(sec/5)),p=P[i],th=colors[theme];if(!fixed&&i!==lastBeep){lastBeep=i;if(i!==active){active=i;$('pillSelect').value=i;$('question').value=p.q;$('answer').value=p.h+': '+p.a;$('why').value=p.w;$('pillButtons').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',j===i));updateCaption();if(playing)beep()}}$('visual').value==='book'?drawBook(p,i,sec,th):drawPhone(p,i,sec,th);c.save();c.globalAlpha=.43;c.translate(985,970+Math.sin(sec*1.8)*24);c.rotate(-Math.PI/2);c.textAlign='center';c.font='bold 37px Arial';c.shadowColor=th.a;c.shadowBlur=20;c.fillStyle='#fff';c.fillText('Drwilkin',0,0);c.restore();c.textAlign='center';c.fillStyle=th.a;c.font='bold 22px Arial';c.fillText('WDL SALUD STUDIO',540,1905)}
+function loop(now){let dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(playing){t+=dt;if(t>=30){t=30;playing=false;$('play').textContent='▶️ Seguir';if(rec&&rec.state==='recording')rec.stop()}}draw();requestAnimationFrame(loop)}
+function start(){if(t>=30){t=0;lastBeep=-1}playing=true;last=performance.now();$('play').textContent='⏸️ En reproducción';if(audio&&$('audioMode').value==='mp3')audio.play().catch(()=>{});if(ac&&ac.state==='suspended')ac.resume()}
+function stop(){playing=false;$('play').textContent='▶️ Seguir';if(audio)audio.pause()}
+$('pillSelect').innerHTML=P.map((p,i)=>`<option value="${i}">P${i+1} · ${p.h}</option>`).join('');$('pillButtons').innerHTML=P.map((p,i)=>`<button data-i="${i}">P${i+1}</button>`).join('');$('pillSelect').onchange=()=>selectP(+$('pillSelect').value);$('pillButtons').querySelectorAll('button').forEach(b=>b.onclick=()=>selectP(+b.dataset.i));
+$('templates').innerHTML=colors.map((p,i)=>`<div class="tpl" data-i="${i}" style="background:linear-gradient(135deg,${p.bg},${p.bg2});color:${p.txt}">${i+1}. ${p.name}</div>`).join('');$('templates').querySelectorAll('.tpl').forEach(el=>el.onclick=()=>{theme=+el.dataset.i;$('templates').querySelectorAll('.tpl').forEach((x,j)=>x.classList.toggle('active',j===theme));draw()});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('show',x.id===b.dataset.tab))});
+$('play').onclick=start;$('pause').onclick=stop;$('reset').onclick=()=>{stop();t=0;lastBeep=-1;start()};$('fixed').onclick=()=>{fixed=!fixed;$('fixed').textContent=fixed?'📌 Fijo: ON':'📌 Fijo: OFF';$('rotation').value=fixed?'fixed':'auto';lastBeep=-1;draw();say(fixed?'Píldora fija.':'Rotación: una píldora cada cinco segundos.')};$('rotation').onchange=()=>{$('fixed').click()};
+$('visual').onchange=draw;['question','answer','why','disclaimer'].forEach(id=>$(id).oninput=()=>{if(id==='disclaimer')updateCaption();draw()});
+$('png').onclick=()=>cv.toBlob(b=>{let u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='WDL-Drwilkin-Pildora-'+(active+1)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)});
+$('download').onclick=()=>{if(!cv.captureStream||!window.MediaRecorder){say('Este navegador no permite grabar video.');return}stop();t=0;lastBeep=-1;let stream=cv.captureStream(30),chunks=[],mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000});rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{let u=URL.createObjectURL(new Blob(chunks,{type:mime})),a=document.createElement('a');a.href=u;a.download='WDL-6-Pildoras-30s.webm';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);say('Video de 30 segundos descargado.')};rec.start();start();say('Grabando seis píldoras: cinco segundos cada una.');setTimeout(()=>{if(rec&&rec.state==='recording')rec.stop();stop()},30000)};
+$('audioFile').onchange=e=>{let f=e.target.files[0];if(f){if(audio)audio.pause();audio=new Audio(URL.createObjectURL(f));audio.loop=true;$('audioMode').value='mp3';say('Audio cargado. Pulsa Seguir para reproducirlo.')}};$('volume').oninput=()=>{if(audio)audio.volume=+$('volume').value};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('caption').value);say('Caption copiado.')}catch{say('No se pudo copiar.')}};$('wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent($('caption').value),'_blank');$('ig').onclick=()=>window.open('https://www.instagram.com/','_blank');$('tt').onclick=()=>window.open('https://www.tiktok.com/upload','_blank');$('share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:document.title,text:'WDL Salud Studio · 6 píldoras de salud'});return}catch{}}say('Comparte el archivo HTML desde tu dispositivo o súbelo a un alojamiento web.')};
+
+const base={
+'Hidratación':['Bebe agua regularmente durante el día.','Ten agua disponible al realizar actividad física.','Presta atención a la hidratación cuando hace calor.','Consulta si tienes una restricción médica de líquidos.','No uses bebidas azucaradas como sustituto habitual del agua.'],
+'Higiene':['Lávate las manos con agua y jabón durante 20 segundos.','Lávate las manos antes de comer y después de ir al baño.','Evita tocarte ojos, nariz y boca con las manos sucias.','Cubre la tos y los estornudos con el codo.','Limpia las superficies de uso frecuente.'],
+'Sueño':['Mantén horarios regulares para dormir.','Reduce las pantallas antes de acostarte.','Procura un dormitorio oscuro y tranquilo.','Evita la cafeína cerca de la hora de dormir.','Consulta si los problemas de sueño persisten.'],
+'Actividad física':['Camina y aumenta el tiempo gradualmente.','Interrumpe los periodos prolongados sentado.','Elige una actividad que disfrutes.','Adapta el ejercicio a tu condición física.','Detente y busca ayuda ante síntomas intensos.'],
+'Nutrición':['Incluye frutas y verduras variadas.','Modera la sal y los azúcares libres.','Prefiere alimentos frescos y poco procesados.','Incluye fuentes variadas de proteínas y fibra.','Mantén una alimentación variada y equilibrada.'],
+'Prevención':['Mantén al día las vacunas recomendadas.','Asiste a controles preventivos.','No uses antibióticos sin indicación profesional.','Utiliza protección solar.','Comparte tus antecedentes relevantes en consulta.'],
+'Salud cardiovascular':['Conoce tus cifras de presión arterial.','Evita el tabaco y el humo ajeno.','Realiza actividad física adaptada.','Sigue el tratamiento indicado.','Busca atención urgente ante dolor torácico.'],
+'Salud respiratoria':['Evita fumar y exponerte al humo.','Ventila los espacios cuando sea posible.','Mantén las vacunas recomendadas.','Cubre la tos y lávate las manos.','Busca atención ante dificultad respiratoria intensa.'],
+'Bienestar emocional':['Mantén contacto con personas de confianza.','Reserva tiempo para descansar.','Pide apoyo si el malestar persiste.','Divide las tareas grandes en pasos pequeños.','Busca ayuda urgente si existe peligro inmediato.'],
+'Señales de alerta':['La dificultad respiratoria intensa requiere atención urgente.','El dolor u opresión torácica requiere evaluación urgente.','La debilidad repentina de un lado del cuerpo es una emergencia.','Un desmayo requiere valoración médica.','No retrases la atención ante síntomas graves o repentinos.']};
+const starts=['Recuerda que','Como hábito saludable,','Para cuidar tu bienestar,','Una medida práctica es','En tu rutina diaria,','Es importante que','Como parte de la prevención,','Ten presente que','Para reducir riesgos,','Una recomendación general es'];
+const ends=['y adapta la recomendación a tus necesidades.','sin sustituir la orientación profesional.','de acuerdo con tu edad y condición de salud.','y consulta si tienes dudas o síntomas.','como parte de un estilo de vida saludable.','evitando cambios bruscos o extremos.'];
+function getAdvice(n){let cats=Object.keys(base),ci=Math.floor((n-1)/3000),cat=cats[ci],local=(n-1)%3000,bi=local%5,variant=Math.floor(local/5),raw=base[cat][bi],st=starts[variant%starts.length],en=ends[Math.floor(variant/starts.length)%ends.length];return {cat,text:st+' '+raw.charAt(0).toLowerCase()+raw.slice(1)+' '+en}}
+function loadAdvice(n){n=Math.max(1,Math.min(30000,n));let v=getAdvice(n);$('question').value='Doctor, ¿qué consejo práctico me da sobre '+v.cat.toLowerCase()+'?';$('answer').value='CONSEJO '+n+': '+v.text;$('why').value='Información educativa general. Individualiza las recomendaciones según antecedentes y contexto clínico.';updateCaption();document.querySelector('[data-tab="studio"]').click();draw();say('Consejo '+n+' cargado en la conversación.')}
+function listTips(seed){let out='';for(let i=0;i<12;i++){let n=((seed-1+i)%30000)+1,v=getAdvice(n);out+=`<div class="tip" data-n="${n}"><b>Consejo ${n} · ${v.cat}</b><br>${v.text}</div>`}$('tiplist').innerHTML=out;$('tiplist').querySelectorAll('.tip').forEach(el=>el.onclick=()=>loadAdvice(+el.dataset.n))}
+$('random').onclick=()=>loadAdvice(1+Math.floor(Math.random()*30000));$('batch').onclick=()=>listTips(1+Math.floor(Math.random()*29989));$('load').onclick=()=>loadAdvice(+$('number').value||1);$('category').onchange=()=>listTips((Object.keys(base).indexOf($('category').value))*3000+1);
+selectP(0,false);listTips(1);$('templates').firstElementChild.classList.add('active');draw();requestAnimationFrame(loop);
+})();
+</script></body></html>
