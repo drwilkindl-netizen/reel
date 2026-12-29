@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WDL Salud Studio — Solo Texto Educativo</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #1a2333;
+      --border: #273349;
+      --text: #f3f6fb;
+      --muted: #9fb0c8;
+      --accent: #10b981;
+      --ig: #e1306c;
+      --tt: #fe2c55;
+      --wa: #25d366;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 0.98rem; }
+    .badge {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #041610;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 14px;
+      padding: 14px;
+      flex: 1;
+      align-items: start;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .tab-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(16,185,129,0.18); border-color: var(--accent); color: var(--accent); }
+    .pane { display: none; flex-direction: column; gap: 10px; }
+    .pane.active { display: flex; }
+    label { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 4px; }
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 112px; resize: vertical; line-height: 1.38; }
+    button, .btn-file {
+      border: 1px solid var(--border);
+      background: #1d273a;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:hover, .btn-file:hover { filter: brightness(1.12); }
+    .primary { background: linear-gradient(135deg, #10b981, #06b6d4); color: #041610; border: none; }
+    .ig { background: linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); color: #fff; border: none; }
+    .tt { background: #111; border-color: var(--tt); color: #fff; }
+    .wa { background: var(--wa); color: #05200e; border: none; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tpl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 260px; overflow-y: auto; padding-right: 2px; }
+    .tpl-card {
+      border-radius: 12px;
+      padding: 9px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      min-height: 66px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .tpl-card.active { border-color: #38bdf8; box-shadow: 0 0 0 2px var(--accent); }
+    .tpl-card small { font-size: 0.64rem; font-weight: 800; opacity: 0.92; }
+    .tpl-card strong { font-size: 0.8rem; line-height: 1.15; }
+    .tip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .tip-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      line-height: 1.32;
+    }
+    .tip-item:hover { border-color: var(--accent); }
+    .tip-item strong { display: block; color: var(--accent); font-size: 0.75rem; margin-bottom: 2px; }
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    canvas {
+      width: min(100%, 400px);
+      aspect-ratio: 9 / 16;
+      border-radius: 22px;
+      background: #09111e;
+      border: 1px solid var(--border);
+      box-shadow: 0 22px 55px rgba(0,0,0,0.65);
+    }
+    .status { font-size: 0.76rem; color: #34d399; min-height: 18px; text-align: center; }
+    .counter-pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="badge">WDL</span>
+      <span>Salud Studio · Solo Texto Educativo</span>
+    </div>
+    <div class="row">
+      <button id="btnOpenPC" type="button">💻 Abrir en PC</button>
+      <button id="btnShareApp" type="button">📤 Compartir App</button>
+      <button class="primary" id="btnDownload" type="button">⬇️ Descargar Video 30s</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-pane="pane-content" type="button">🎨 Lienzos + Texto</button>
+        <button class="tab-btn" data-pane="pane-unlimited" type="button">♾️ Ilimitados</button>
+      </div>
+
+      <div class="pane active" id="pane-content">
+        <div>
+          <label>Mensaje principal (portada)</label>
+          <input id="inTitle" value="Guía rápida para cuidar tu salud hoy" />
+        </div>
+        <div>
+          <label>Información en pantalla (hasta 8 puntos)</label>
+          <textarea id="inBody">Agua limpia: toma 2 litros al día.
+Manos limpias: 20 s con jabón.
+Sueño real: 7 a 8 horas cada noche.
+Movimiento: camina 20 min diarios.
+Comida real: más frutas y menos sal.
+Vista sana: pausa pantallas cada 20 min.
+Señales de alerta: fiebre alta o falta de aire.
+Prevención: consulta a tu médico a tiempo.</textarea>
+        </div>
+        <div>
+          <label>Enfoque educativo (por qué importa)</label>
+          <input id="inWhy" value="Sostiene perfusión, inmunidad y función cognitiva sin sobrecarga." />
+        </div>
+        <div>
+          <label>Aviso inferior</label>
+          <input id="inDisclaimer" value="Si sientes que estás enfermo o los síntomas no mejoran, consulta a un profesional de la salud." />
+        </div>
+        <div class="grid2">
+          <div>
+            <label>Duración fija</label>
+            <input value="30 segundos" disabled />
+          </div>
+          <div>
+            <label>Audio</label>
+            <select id="inAudioMode">
+              <option value="off" selected>Sin audio</option>
+              <option value="calm">Ambiente suave</option>
+              <option value="pulse">Pulso rítmico</option>
+              <option value="merengue">Merengue synth</option>
+              <option value="mp3">MP3 / WAV local</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label>Volumen</label>
+          <input id="inAudioVol" type="range" min="0" max="1" step="0.05" value="0.25" />
+        </div>
+        <div class="grid2">
+          <label class="btn-file">
+            🎵 Subir MP3 / WAV
+            <input id="audioUpload" type="file" accept="audio/*" hidden />
+          </label>
+          <button id="btnAudioTest" type="button">🔊 Probar audio</button>
+        </div>
+
+        <div>
+          <label>12 Lienzos</label>
+          <div class="tpl-grid" id="tplGrid"></div>
+        </div>
+
+        <div>
+          <label>Caption</label>
+          <textarea id="inCaption" style="min-height:80px;"></textarea>
+        </div>
+        <button id="btnCopyCap" type="button">📋 Copiar Caption</button>
+        <div class="grid2">
+          <button class="ig" id="btnIG" type="button">📸 Instagram</button>
+          <button class="tt" id="btnTT" type="button">🎵 TikTok</button>
+        </div>
+        <button class="wa" id="btnWA" type="button">💬 WhatsApp</button>
+      </div>
+
+      <div class="pane" id="pane-unlimited">
+        <div class="row" style="justify-content:space-between;">
+          <span class="counter-pill">Motor: ♾️ Ilimitado</span>
+          <button id="btnRandTip" type="button" style="padding:5px 9px;font-size:0.74rem;">🎲 Nuevo consejo</button>
+        </div>
+        <div class="grid2">
+          <div>
+            <label>Semilla / # consejo</label>
+            <input id="jumpIdx" type="number" min="1" value="1" />
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button id="btnGoIdx" type="button" style="width:100%;">Cargar</button>
+          </div>
+        </div>
+        <button id="btnBatch12" type="button">⚡ Generar lote de 12 consejos</button>
+        <div class="tip-list" id="tipList"></div>
+      </div>
+
+      <div class="status" id="status">Solo texto educativo activo.</div>
+    </section>
+
+    <section class="stage">
+      <canvas id="cv" width="1080" height="1920"></canvas>
+      <div class="row">
+        <button id="btnFixedMode" type="button">📌 Fijo: ON</button>
+        <button id="btnToggle" type="button">⏸️ Pausar</button>
+        <button id="btnReset" type="button">⏮️ Reiniciar</button>
+        <button id="btnPNG" type="button">🖼️ Portada PNG</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const cv = document.getElementById('cv');
+      const ctx = cv ? cv.getContext('2d') : null;
+      if (!cv || !ctx) return;
+
+      const DURATION = 30;
+      const FONT = "Arial, Helvetica, sans-serif";
+
+      if (typeof ctx.roundRect !== 'function') {
+        ctx.roundRect = function(x, y, w, h, r) {
+          const rad = typeof r === 'number' ? r : (Array.isArray(r) ? r[0] : 0);
+          const rr = Math.max(0, Math.min(rad, w / 2, h / 2));
+          this.beginPath();
+          this.moveTo(x + rr, y);
+          this.arcTo(x + w, y, x + w, y + h, rr);
+          this.arcTo(x + w, y + h, x, y + h, rr);
+          this.arcTo(x, y + h, x, y, rr);
+          this.arcTo(x, y, x + w, y, rr);
+          this.closePath();
+          return this;
+        };
+      }
+
+      const inTitle = document.getElementById('inTitle');
+      const inBody = document.getElementById('inBody');
+      const inWhy = document.getElementById('inWhy');
+      const inDisclaimer = document.getElementById('inDisclaimer');
+      const inCaption = document.getElementById('inCaption');
+      const statusEl = document.getElementById('status');
+      const tplGrid = document.getElementById('tplGrid');
+      const tipList = document.getElementById('tipList');
+
+      const TEMPLATES = [
+        { id: 'medical', name: 'Verde Médico', tag: 'Clínico', bg1: '#064e3b', bg2: '#022c22', accent: '#34d399', highlight: '#fbbf24', text: '#ffffff', light: false },
+        { id: 'white', name: 'Lienzo Blanco', tag: 'Limpio', bg1: '#ffffff', bg2: '#e2e8f0', accent: '#0f766e', highlight: '#d97706', text: '#0f172a', light: true },
+        { id: 'blue', name: 'Azul Clínico', tag: 'Nuevo 1', bg1: '#0c4a6e', bg2: '#082f49', accent: '#38bdf8', highlight: '#fde047', text: '#ffffff', light: false },
+        { id: 'amber', name: 'Ámbar Solar', tag: 'Nuevo 2', bg1: '#fffbeb', bg2: '#fde68a', accent: '#b45309', highlight: '#dc2626', text: '#1c1917', light: true },
+        { id: 'coral', name: 'Coral Médico', tag: 'Nuevo 3', bg1: '#fff1f2', bg2: '#fecdd3', accent: '#be123c', highlight: '#0f766e', text: '#1f2937', light: true },
+        { id: 'violet', name: 'Violeta Neuro', tag: 'Nuevo 4', bg1: '#312e81', bg2: '#1e1b4b', accent: '#a5b4fc', highlight: '#fde047', text: '#ffffff', light: false },
+        { id: 'mint', name: 'Menta Fresca', tag: 'Nuevo 5', bg1: '#f0fdfa', bg2: '#99f6e4', accent: '#0f766e', highlight: '#c2410c', text: '#0f172a', light: true },
+        { id: 'slate', name: 'Pizarra Pro', tag: 'Nuevo 6', bg1: '#1e293b', bg2: '#0f172a', accent: '#22d3ee', highlight: '#fbbf24', text: '#f8fafc', light: false },
+        { id: 'cyan', name: 'Cian Hospital', tag: 'Nuevo 7', bg1: '#ecfeff', bg2: '#a5f3fc', accent: '#0e7490', highlight: '#be123c', text: '#0f172a', light: true },
+        { id: 'sand', name: 'Arena Suave', tag: 'Nuevo 8', bg1: '#fafaf9', bg2: '#d6d3d1', accent: '#3f6212', highlight: '#b45309', text: '#1c1917', light: true },
+        { id: 'forest', name: 'Esmeralda', tag: 'Nuevo 9', bg1: '#065f46', bg2: '#022c22', accent: '#6ee7b7', highlight: '#fde047', text: '#ffffff', light: false },
+        { id: 'magenta', name: 'Magenta Vital', tag: 'Nuevo 10', bg1: '#831843', bg2: '#500724', accent: '#f472b6', highlight: '#fde047', text: '#ffffff', light: false }
+      ];
+
+      let activeTpl = TEMPLATES[0];
+      let fixedCover = true;
+      let playing = true, t = 0, last = performance.now(), lastVideo = null, recording = false;
+
+      const DOMAINS = [
+        {
+          hooks: ['Guía rápida para cuidar tu salud hoy', '8 claves prácticas de prevención'],
+          why: 'Sostiene perfusión, inmunidad y función cognitiva sin sobrecarga.',
+          steps: [
+            'Agua limpia: toma 2 litros al día.',
+            'Manos limpias: 20 s con jabón.',
+            'Sueño real: 7 a 8 horas cada noche.',
+            'Movimiento: camina 20 min diarios.',
+            'Comida real: más frutas y menos sal.',
+            'Vista sana: pausa pantallas cada 20 min.',
+            'Señales de alerta: fiebre alta o falta de aire.',
+            'Prevención: consulta a tu médico a tiempo.'
+          ]
+        },
+        {
+          hooks: ['Corazón y presión bajo control', 'Checklist clínico en 30 segundos'],
+          why: 'Reduce carga hemodinámica y rigidez vascular a mediano plazo.',
+          steps: [
+            'Reduce la sal y ultraprocesados.',
+            'Camina 10 min después de comer.',
+            'Mide tu presión en reposo.',
+            'Duerme entre 7 y 8 horas diarias.',
+            'Evita tabaco y exceso de alcohol.',
+            'Mantén hidratación constante.',
+            'No suspendas tu tratamiento médico.',
+            'Ante dolor en pecho, busca ayuda.'
+          ]
+        },
+        {
+          hooks: ['Salud laboral y ergonomía diaria', 'Prevención en turno sin fatiga'],
+          why: 'Disminuye tensión musculoesquelética y fatiga visual sostenida.',
+          steps: [
+            'Ajusta silla y pantalla a nivel ocular.',
+            'Pausa activa de 3 min cada hora.',
+            'Regla 20-20-20 para descansar la vista.',
+            'Hidrátate antes de sentir sed intensa.',
+            'Usa EPP adecuado en cada tarea.',
+            'Evita giros bruscos al levantar carga.',
+            'Reporta incidentes o molestias iniciales.',
+            'Acude a salud ocupacional si persiste.'
+          ]
+        }
+      ];
+
+      function hashSeed(n) {
+        let x = (Math.floor(Math.abs(n)) + 1) * 2654435761;
+        x = ((x >>> 16) ^ x) * 0x45d9f3b;
+        x = ((x >>> 16) ^ x) * 0x45d9f3b;
+        return ((x >>> 16) ^ x) >>> 0;
+      }
+
+      function getUnlimitedTip(seed) {
+        const s = Math.max(1, Math.floor(seed));
+        const h = hashSeed(s);
+        const dom = DOMAINS[h % DOMAINS.length];
+        return { id: s, title: dom.hooks[(h >>> 13) % dom.hooks.length], why: dom.why, body: dom.steps.join('\n') };
+      }
+
+      function setStatus(msg) { if (statusEl) statusEl.textContent = msg; }
+      function syncCaption() {
+        inCaption.value = `${inTitle.value}\nPor qué importa: ${inWhy.value}\n\n${inBody.value}\n\n⚠️ ${inDisclaimer.value}\n\n#salud #prevencion #educacionmedica #drwilkin`;
+      }
+
+      function renderTemplates() {
+        tplGrid.innerHTML = TEMPLATES.map(tpl => `
+          <div class="tpl-card ${tpl.id === activeTpl.id ? 'active' : ''}" data-id="${tpl.id}"
+               style="background:linear-gradient(145deg,${tpl.bg1},${tpl.bg2});color:${tpl.text};">
+            <small style="color:${tpl.accent};">${tpl.tag}</small>
+            <strong>${tpl.name}</strong>
+          </div>
+        `).join('');
+        tplGrid.querySelectorAll('.tpl-card').forEach(el => {
+          el.onclick = () => {
+            activeTpl = TEMPLATES.find(x => x.id === el.dataset.id) || TEMPLATES[0];
+            lastVideo = null; renderTemplates();
+            drawFrame(t);
+            setStatus(`Lienzo: ${activeTpl.name}`);
+          };
+        });
+      }
+
+      function renderBatchTips(startSeed = 1) {
+        let html = '';
+        for (let i = 0; i < 12; i++) {
+          const item = getUnlimitedTip(startSeed + i);
+          html += `<div class="tip-item" data-seed="${item.id}"><strong>#${item.id} · ${item.title}</strong>${item.body.replace(/\n/g, ' · ')}</div>`;
+        }
+        tipList.innerHTML = html;
+        tipList.querySelectorAll('.tip-item').forEach(el => {
+          el.onclick = () => {
+            const item = getUnlimitedTip(Number(el.dataset.seed));
+            inTitle.value = item.title; inWhy.value = item.why; inBody.value = item.body;
+            lastVideo = null; syncCaption(); t = 0; playing = true;
+            drawFrame(0);
+            setStatus(`Cargado consejo #${item.id}`);
+          };
+        });
+      }
+
+      function wrapLines(text, maxW, font) {
+        ctx.save();
+        ctx.font = font;
+        const words = (text || '').split(/\s+/).filter(Boolean);
+        const lines = [];
+        let cur = '';
+        for (const w of words) {
+          const test = cur ? `${cur} ${w}` : w;
+          if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
+          else cur = test;
+        }
+        if (cur) lines.push(cur);
+        ctx.restore();
+        return lines.length ? lines : [''];
+      }
+
+      function splitSteps(text) {
+        const clean = (text || '').trim();
+        if (!clean) return ['Escribe tus puntos de salud aquí.'];
+        const raw = clean.split(/\n+|(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+        return raw.slice(0, 8);
+      }
+
+      function drawFineECGLine(x, y, w, time, tpl) {
+        ctx.save();
+        ctx.strokeStyle = tpl.light ? 'rgba(15,23,42,0.22)' : 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke();
+
+        const bpm = 70 + Math.round(Math.sin(time * 1.4) * 3);
+        ctx.fillStyle = tpl.accent;
+        ctx.font = `bold 22px ${FONT}`;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`♥ ${bpm} BPM`, x + w, y - 6);
+
+        const waveW = w - 140;
+        const speed = time * 240;
+        ctx.strokeStyle = tpl.accent;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        for (let px = 0; px < waveW; px += 3) {
+          const phase = ((px + speed) % 150) / 150;
+          let dy = 0;
+          if (phase > 0.14 && phase < 0.21) dy = -6;
+          else if (phase >= 0.21 && phase < 0.26) dy = 8;
+          else if (phase >= 0.26 && phase < 0.33) dy = -24;
+          else if (phase >= 0.33 && phase < 0.39) dy = 11;
+          else if (phase >= 0.56 && phase < 0.66) dy = -7;
+          const dx = x + px, dyPos = y + dy;
+          if (px === 0) ctx.moveTo(dx, dyPos); else ctx.lineTo(dx, dyPos);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawCuteDoctorWithCoat(x, y, time, tpl) {
+        ctx.save();
+        const bob = fixedCover ? 0 : Math.sin(time * 5.2) * 5;
+        const outline = '#1e293b', coatFill = '#ffffff', coatShade = '#e2e8f0', skin = '#f7cba8';
+        ctx.translate(x, y + bob);
+        ctx.scale(0.78, 0.78);
+
+        ctx.fillStyle = tpl.light ? 'rgba(15,118,110,0.14)' : 'rgba(52,211,153,0.18)';
+        ctx.beginPath(); ctx.arc(0, -10, 126, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = outline; ctx.lineWidth = 13; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-24, 112); ctx.lineTo(-26, 188); ctx.moveTo(24, 112); ctx.lineTo(26, 188); ctx.stroke();
+
+        ctx.fillStyle = tpl.accent; ctx.strokeStyle = outline; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.roundRect(-45, 176, 40, 20, 9); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(5, 176, 40, 20, 9); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = coatFill; ctx.strokeStyle = outline; ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(-58, -64); ctx.quadraticCurveTo(0, -78, 58, -64);
+        ctx.lineTo(70, 122); ctx.quadraticCurveTo(0, 134, -70, 122); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = coatShade;
+        ctx.beginPath(); ctx.roundRect(38, -50, 26, 160, 10); ctx.fill();
+
+        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = outline; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(-22, -65); ctx.lineTo(0, -10); ctx.lineTo(-42, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(22, -65); ctx.lineTo(0, -10); ctx.lineTo(42, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 6.5;
+        ctx.beginPath(); ctx.moveTo(-25, -50); ctx.quadraticCurveTo(-20, 15, 0, 24); ctx.quadraticCurveTo(20, 15, 25, -50); ctx.stroke();
+
+        ctx.fillStyle = coatFill; ctx.strokeStyle = outline; ctx.lineWidth = 5.5;
+        ctx.beginPath(); ctx.roundRect(-84, -50, 32, 98, 14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(-68, 54, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.save();
+        ctx.translate(58, -32); ctx.rotate(fixedCover ? -0.22 : (-0.22 + Math.sin(time * 7.5) * 0.12));
+        ctx.fillStyle = coatFill; ctx.strokeStyle = outline; ctx.lineWidth = 5.5;
+        ctx.beginPath(); ctx.roundRect(0, -16, 80, 32, 14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(86, 0, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(0, -130, 56, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = skin; ctx.strokeStyle = outline; ctx.lineWidth = 5.5;
+        ctx.beginPath(); ctx.arc(0, -124, 50, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = tpl.accent; ctx.strokeStyle = outline; ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.arc(0, -138, 50, Math.PI * 1.05, Math.PI * 1.95); ctx.quadraticCurveTo(0, -124, -48, -138); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = outline;
+        ctx.beginPath(); ctx.arc(-16, -120, 6, 0, Math.PI * 2); ctx.arc(16, -120, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = outline; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, -106, 13, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawFrame(time) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        const W = 1080, H = 1920, p = activeTpl;
+        const steps = splitSteps(inBody.value);
+        const totalSteps = steps.length || 1;
+        const stepDur = DURATION / totalSteps;
+        const activeIdx = fixedCover ? 0 : Math.min(totalSteps - 1, Math.floor(time / stepDur));
+
+        // Fondo del lienzo
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, p.bg1); bg.addColorStop(1, p.bg2);
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+        // Barra superior 30s
+        ctx.fillStyle = p.light ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.20)';
+        ctx.fillRect(64, 48, W - 128, 12);
+        ctx.fillStyle = p.accent;
+        ctx.fillRect(64, 48, (W - 128) * Math.min(1, time / DURATION), 12);
+
+        // Título solo texto
+        const titleStr = (inTitle.value || 'Guía rápida para cuidar tu salud hoy').trim();
+        const headFont = `bold 56px ${FONT}`;
+        const headLines = wrapLines(titleStr, W - 140, headFont).slice(0, 2);
+        ctx.fillStyle = p.text; ctx.font = headFont; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        headLines.forEach((ln, idx) => ctx.fillText(ln, 70, 92 + idx * 68));
+
+        // ECG fino
+        const ecgY = 92 + headLines.length * 68 + 42;
+        drawFineECGLine(64, ecgY, W - 128, fixedCover ? 0 : time, p);
+
+        // Carril izquierdo exclusivo para la figura
+        const heroY = ecgY + 195;
+        drawCuteDoctorWithCoat(148, heroY, time, p);
+
+        // Bloque destacado superior sin cruce (columna derecha limpia)
+        const focusX = 340;
+        const focusMaxW = W - focusX - 64;
+        const focusTop = ecgY + 34;
+
+        const secLeft = Math.max(0, Math.ceil((activeIdx + 1) * stepDur - time));
+        ctx.fillStyle = p.accent;
+        ctx.font = `bold 26px ${FONT}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`● TRAMO ${activeIdx + 1}/${totalSteps} · ${fixedCover ? '30s' : secLeft + 's'}`, focusX, focusTop);
+
+        const mainFont = `bold 52px ${FONT}`;
+        const mainLines = wrapLines(steps[activeIdx] || '', focusMaxW, mainFont).slice(0, 3);
+        ctx.fillStyle = p.highlight;
+        ctx.font = mainFont;
+        mainLines.forEach((ln, i) => ctx.fillText(ln, focusX, focusTop + 42 + i * 62));
+
+        // Enfoque educativo breve bajo el destacado
+        const whyStr = (inWhy.value || '').trim();
+        if (whyStr) {
+          const whyFont = `bold 28px ${FONT}`;
+          const whyLines = wrapLines(`Por qué importa: ${whyStr}`, focusMaxW, whyFont).slice(0, 2);
+          ctx.fillStyle = p.text;
+          ctx.font = whyFont;
+          const whyY = focusTop + 46 + mainLines.length * 62;
+          whyLines.forEach((ln, i) => ctx.fillText(ln, focusX, whyY + i * 36));
+        }
+
+        // Lista de 8 puntos: solo texto numerado sin cápsulas
+        const listTop = Math.max(ecgY + 375, focusTop + 265);
+        const rowFont = `bold 38px ${FONT}`;
+        const numFont = `bold 40px ${FONT}`;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        steps.forEach((st, i) => {
+          const y = listTop + i * 92;
+          const isCur = i === activeIdx;
+          const numTxt = isCur ? `▸ ${i + 1}.` : `${i + 1}.`;
+          ctx.fillStyle = p.accent;
+          ctx.font = numFont;
+          ctx.fillText(numTxt, 70, y);
+
+          const line = wrapLines(st, W - 210, rowFont)[0] || st;
+          ctx.fillStyle = isCur ? p.highlight : p.text;
+          ctx.font = isCur ? `bold 40px ${FONT}` : rowFont;
+          ctx.fillText(line, 155, y);
+        });
+
+        // Aviso inferior: solo texto
+        const disc = (inDisclaimer.value || 'Si sientes que estás enfermo, consulta a un profesional de la salud.').trim();
+        const dFont = `bold 31px ${FONT}`;
+        const dLines = wrapLines(disc, W - 140, dFont).slice(0, 2);
+        ctx.fillStyle = p.text; ctx.font = dFont; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        dLines.forEach((ln, idx) => ctx.fillText(ln, W / 2, 1735 + idx * 42));
+
+        // Marca de agua flotante "Drwilkin"
+        ctx.save();
+        ctx.translate(W / 2 + (fixedCover ? 0 : Math.cos(time * 0.9) * 180), H / 2 + (fixedCover ? -120 : Math.sin(time * 1.1) * 260));
+        ctx.rotate(-0.22); ctx.globalAlpha = 0.09; ctx.fillStyle = p.text;
+        ctx.font = `bold 84px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('Drwilkin', 0, 0);
+        ctx.restore();
+      }
+
+      function loop(now) {
+        try {
+          const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+          last = now;
+          if (playing && !fixedCover) {
+            t = Math.min(DURATION, t + dt);
+            if (t >= DURATION) {
+              playing = false;
+              const btnT = document.getElementById('btnToggle');
+              if (btnT) btnT.textContent = '▶️ Repetir';
+              stopSynth();
+              if (customAudioEl) customAudioEl.pause();
+            }
+          }
+          drawFrame(t);
+        } catch (err) {
+          setStatus('Error render: ' + (err && err.message ? err.message : 'revisa el texto'));
+        }
+        requestAnimationFrame(loop);
+      }
+
+      let audioCtx = null, masterGain = null, synthTimer = null, customAudioEl = null, customAudioConnected = false, audioStreamDest = null;
+      const inAudioMode = document.getElementById('inAudioMode');
+      const inAudioVol = document.getElementById('inAudioVol');
+
+      function ensureAudio() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) {
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = Number(inAudioVol.value) || 0.25;
+          audioStreamDest = audioCtx.createMediaStreamDestination();
+          masterGain.connect(audioCtx.destination);
+          masterGain.connect(audioStreamDest);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        masterGain.gain.value = Number(inAudioVol.value) || 0.25;
+        return audioCtx;
+      }
+
+      function stopSynth() { if (synthTimer) { clearInterval(synthTimer); synthTimer = null; } }
+
+      function applyAudioMode() {
+        const mode = inAudioMode.value;
+        stopSynth();
+        if (customAudioEl) customAudioEl.pause();
+        if (mode === 'off') { setStatus('Audio desactivado.'); return; }
+        const ac = ensureAudio();
+        if (!ac) return;
+        if (mode === 'mp3') {
+          if (customAudioEl) { customAudioEl.volume = Number(inAudioVol.value) || 0.25; customAudioEl.play().catch(() => {}); }
+          return;
+        }
+        let step = 0;
+        const intervalMs = mode === 'merengue' ? 200 : mode === 'pulse' ? 400 : 1100;
+        synthTimer = setInterval(() => {
+          if (!playing || inAudioMode.value !== mode) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator(); const g = ac.createGain();
+          if (mode === 'calm') {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(step % 2 === 0 ? 174 : 261.63, now);
+            g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.25, now + 0.12); g.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+            osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 1.05);
+          } else if (mode === 'pulse') {
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(step % 4 === 0 ? 130.8 : 196, now);
+            g.gain.setValueAtTime(0.2, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 0.3);
+          } else {
+            const isGuira = step % 2 === 1;
+            osc.type = isGuira ? 'square' : 'sine';
+            osc.frequency.setValueAtTime(isGuira ? 1480 : (step % 4 === 0 ? 220 : 330), now);
+            g.gain.setValueAtTime(isGuira ? 0.08 : 0.2, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 0.18);
+          }
+          step++;
+        }, intervalMs);
+      }
+
+      async function downloadVideo() {
+        if (recording) return lastVideo;
+        if (!cv.captureStream || typeof MediaRecorder === 'undefined') { setStatus('Sin grabación en este navegador.'); return null; }
+        recording = true; t = 0; playing = true;
+        const tracks = [...cv.captureStream(30).getVideoTracks()];
+        if (inAudioMode.value !== 'off') {
+          ensureAudio(); applyAudioMode();
+          if (audioStreamDest) audioStreamDest.stream.getAudioTracks().forEach(at => tracks.push(at));
+        }
+        const stream = new MediaStream(tracks);
+        const preferred = [
+          { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+          { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+          { mime: 'video/webm', ext: 'webm' }
+        ];
+        const chosen = preferred.find(m => MediaRecorder.isTypeSupported(m.mime)) || { mime: 'video/webm', ext: 'webm' };
+        const filename = `wdl-salud-${activeTpl.id}-30s.${chosen.ext}`;
+        const chunks = [];
+        const btnDl = document.getElementById('btnDownload');
+        btnDl.disabled = true; btnDl.textContent = '⏺️ Grabando 30s...';
+        let rec;
+        try { rec = new MediaRecorder(stream, { mimeType: chosen.mime, videoBitsPerSecond: 5000000 }); }
+        catch { rec = new MediaRecorder(stream); }
+        const startedAt = performance.now();
+        const progTimer = setInterval(() => {
+          const el = Math.min(DURATION, Math.floor((performance.now() - startedAt) / 1000));
+          setStatus(`Grabando ${el}s / ${DURATION}s...`);
+        }, 1000);
+        return new Promise((resolve) => {
+          rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+          rec.onstop = () => {
+            clearInterval(progTimer); recording = false; stopSynth();
+            btnDl.disabled = false; btnDl.textContent = '⬇️ Descargar Video 30s';
+            const blob = new Blob(chunks, { type: rec.mimeType || chosen.mime });
+            const file = new File([blob], filename, { type: blob.type });
+            lastVideo = { blob, file, ext: chosen.ext, filename };
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            setStatus(`Descargado ${filename}`); resolve(lastVideo);
+          };
+          rec.start();
+          setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, DURATION * 1000);
+        });
+      }
+
+      async function openManual(platform, url) {
+        try { await navigator.clipboard?.writeText(inCaption.value); } catch {}
+        if (!lastVideo) await downloadVideo();
+        if (lastVideo?.file && navigator.canShare?.({ files: [lastVideo.file] })) {
+          try { await navigator.share({ files: [lastVideo.file], text: inCaption.value }); return; } catch {}
+        }
+        setStatus(`Caption copiado. Sube ${lastVideo?.filename || 'el video'} en ${platform}.`);
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+          document.querySelectorAll('.pane').forEach(x => x.classList.remove('active'));
+          b.classList.add('active'); document.getElementById(b.dataset.pane).classList.add('active');
+        };
+      });
+
+      document.getElementById('btnOpenPC').onclick = () => {
+        const blob = new Blob(['<!doctype html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'wdl-salud-educativo.html'; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+      };
+      document.getElementById('btnShareApp').onclick = async () => {
+        const url = location.href.startsWith('http') ? location.href : 'https://drwilkindl-netizen.github.io/';
+        if (navigator.share) { try { await navigator.share({ title: 'WDL Salud Studio', url }); return; } catch {} }
+        window.open('https://wa.me/?text=' + encodeURIComponent(url), '_blank', 'noopener,noreferrer');
+      };
+      document.getElementById('btnRandTip').onclick = () => {
+        const seed = Math.floor(Math.random() * 99999999) + 1;
+        const item = getUnlimitedTip(seed);
+        inTitle.value = item.title; inWhy.value = item.why; inBody.value = item.body;
+        document.getElementById('jumpIdx').value = item.id;
+        syncCaption(); t = 0; playing = true; lastVideo = null;
+        drawFrame(0);
+        setStatus(`Consejo #${item.id}`);
+      };
+      document.getElementById('btnGoIdx').onclick = () => {
+        const seed = Math.max(1, Number(document.getElementById('jumpIdx').value) || 1);
+        const item = getUnlimitedTip(seed);
+        inTitle.value = item.title; inWhy.value = item.why; inBody.value = item.body;
+        syncCaption(); t = 0; playing = true; lastVideo = null; renderBatchTips(seed);
+        drawFrame(0);
+      };
+      document.getElementById('btnBatch12').onclick = () => {
+        const base = Math.floor(Math.random() * 100000) + 1;
+        renderBatchTips(base); setStatus(`Lote de 12 consejos desde #${base}`);
+      };
+      document.getElementById('btnDownload').onclick = () => { lastVideo = null; downloadVideo(); };
+      document.getElementById('btnFixedMode').onclick = (e) => {
+        fixedCover = !fixedCover;
+        e.target.textContent = fixedCover ? '📌 Fijo: ON' : '📌 Fijo: OFF';
+        drawFrame(t);
+        setStatus(fixedCover ? 'Portada fija activada.' : 'Animación 30s activada.');
+      };
+      document.getElementById('btnPNG').onclick = () => {
+        drawFrame(t);
+        const a = document.createElement('a'); a.download = `wdl-${activeTpl.id}.png`; a.href = cv.toDataURL('image/png'); a.click();
+      };
+      document.getElementById('btnIG').onclick = () => openManual('Instagram', 'https://www.instagram.com/');
+      document.getElementById('btnTT').onclick = () => openManual('TikTok', 'https://www.tiktok.com/upload');
+      document.getElementById('btnCopyCap').onclick = async () => {
+        try { await navigator.clipboard?.writeText(inCaption.value); setStatus('Caption copiado ✅'); } catch {}
+      };
+      document.getElementById('btnWA').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(inCaption.value), '_blank', 'noopener,noreferrer');
+      inAudioMode.onchange = applyAudioMode;
+      inAudioVol.oninput = () => {
+        if (masterGain) masterGain.gain.value = Number(inAudioVol.value) || 0;
+        if (customAudioEl) customAudioEl.volume = Number(inAudioVol.value) || 0;
+      };
+      document.getElementById('audioUpload').onchange = (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        if (customAudioEl) customAudioEl.pause();
+        customAudioEl = new Audio(URL.createObjectURL(f)); customAudioEl.loop = true; customAudioConnected = false;
+        const ac = ensureAudio();
+        if (ac && audioStreamDest && !customAudioConnected) {
+          try { ac.createMediaElementSource(customAudioEl).connect(masterGain); customAudioConnected = true; } catch {}
+        }
+        inAudioMode.value = 'mp3'; applyAudioMode();
+      };
+      document.getElementById('btnAudioTest').onclick = () => {
+        if (inAudioMode.value === 'off') inAudioMode.value = 'calm';
+        playing = true; applyAudioMode();
+      };
+      document.getElementById('btnToggle').onclick = (e) => {
+        if (!playing && t >= DURATION) t = 0;
+        playing = !playing; e.target.textContent = playing ? '⏸️ Pausar' : '▶️ Seguir';
+        if (!playing) stopSynth(); else applyAudioMode();
+      };
+      document.getElementById('btnReset').onclick = () => {
+        t = 0; playing = true; document.getElementById('btnToggle').textContent = '⏸️ Pausar'; drawFrame(0); applyAudioMode();
+      };
+      [inTitle, inBody, inWhy, inDisclaimer].forEach(el => el.addEventListener('input', () => { syncCaption(); lastVideo = null; drawFrame(t); }));
+
+      renderTemplates(); renderBatchTips(1); syncCaption(); drawFrame(0); requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
