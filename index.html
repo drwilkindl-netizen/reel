@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WDL Farma Studio · 1,000 Medicamentos (30s + Export)</title>
+  <style>
+    :root {
+      --bg: #051126;
+      --panel: #0d1d3a;
+      --panel-2: #13284f;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f4f7fb;
+      --muted: #9fb2d1;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    body { background: radial-gradient(circle at top right, #102b5c 0%, #051126 65%); color: var(--text); min-height: 100vh; padding: 18px 14px 48px; }
+    .app { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 390px 1fr; gap: 24px; align-items: start; }
+    @media (max-width: 920px) { .app { grid-template-columns: 1fr; } }
+
+    .stage-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; position: sticky; top: 16px; }
+    @media (max-width: 920px) { .stage-wrap { position: static; } }
+
+    .stage {
+      width: 100%; max-width: 390px; aspect-ratio: 9 / 16;
+      background: linear-gradient(165deg, #0a1f44 0%, #06132b 55%, #040b18 100%);
+      border: 2px solid rgba(56, 189, 248, 0.35); border-radius: 26px;
+      padding: 22px 20px 24px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .progress-track { width: 100%; height: 5px; background: rgba(255, 255, 255, 0.14); border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.08s linear; }
+
+    .stage-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); gap: 8px; }
+    .pill-cat { background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd; padding: 4px 10px; border-radius: 999px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.68rem; white-space: nowrap; }
+
+    .drug-display { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+
+    /* Fases estrictamente separadas (NO suben todos juntos) */
+    .phase-drug { opacity: 0; transform: translateY(90px) scale(0.95); transition: none; }
+    .phase-drug.active { opacity: 1; transform: translateY(0) scale(1); transition: opacity 0.45s cubic-bezier(0.22,1,0.36,1), transform 0.55s cubic-bezier(0.22,1,0.36,1); }
+
+    .phase-card { opacity: 0; transform: translateY(28px); pointer-events: none; transition: none; }
+    .phase-card.active { opacity: 1; transform: translateY(0); pointer-events: auto; transition: opacity 0.4s cubic-bezier(0.22,1,0.36,1), transform 0.45s cubic-bezier(0.22,1,0.36,1); }
+
+    .sweep-flash { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 0%, rgba(56, 189, 248, 0.25) 50%, transparent 100%); transform: translateY(100%); opacity: 0; }
+    .sweep-flash.run { animation: sweepLine 0.5s ease-out forwards; }
+    @keyframes sweepLine { 0% { transform: translateY(100%); opacity: 0; } 35% { opacity: 1; } 100% { transform: translateY(-100%); opacity: 0; } }
+
+    .drug-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .art-box { width: 92px; height: 92px; border-radius: 22px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(56, 189, 248, 0.3); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.12); }
+    .art-box svg { width: 72px; height: 72px; }
+
+    .anim-float { animation: floatArt 2.6s ease-in-out infinite; transform-origin: center; }
+    .anim-pulse { animation: pulseArt 1.4s ease-in-out infinite; transform-origin: center; }
+    .anim-tilt  { animation: tiltArt 2.2s ease-in-out infinite; transform-origin: center; }
+    .anim-slide { animation: slideArt 2s ease-in-out infinite; transform-origin: center; }
+    @keyframes floatArt { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-7px) rotate(5deg); } }
+    @keyframes pulseArt { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    @keyframes tiltArt { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+    @keyframes slideArt { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(4px, -4px); } }
+
+    .fav-btn { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #cbd5e1; border-radius: 999px; padding: 6px 10px; font-size: 0.85rem; cursor: pointer; }
+    .fav-btn.is-fav { background: rgba(245, 158, 11, 0.2); border-color: #f59e0b; color: #fde047; }
+
+    .drug-name { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; color: #fff; line-height: 1.12; margin-top: 8px; }
+    .drug-dose { font-size: 0.82rem; color: #7dd3fc; font-weight: 600; margin-top: 2px; }
+
+    .info-card { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; padding: 10px 13px; }
+    .info-card.highlight { border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.1); }
+    .info-card.warn { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.1); }
+    .info-label { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 3px; }
+    .info-card.highlight .info-label { color: #86efac; }
+    .info-card.warn .info-label { color: #fcd34d; }
+    .info-text { font-size: 0.88rem; line-height: 1.35; color: #f1f5f9; }
+
+    .stage-footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .ref-text { font-size: 0.66rem; color: var(--muted); line-height: 1.25; max-width: 72%; }
+    .watermark { font-size: 0.85rem; font-weight: 800; color: rgba(255, 255, 255, 0.8); }
+
+    .stage-controls { width: 100%; max-width: 390px; display: flex; gap: 8px; flex-wrap: wrap; }
+    button { border: none; border-radius: 10px; padding: 10px 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: transform 0.12s ease, opacity 0.15s ease; }
+    button:active { transform: scale(0.97); }
+    button:hover { opacity: 0.92; }
+    .btn-primary { background: var(--accent-2); color: #052e16; flex: 1; }
+    .btn-export { background: linear-gradient(90deg, #0284c7, #38bdf8); color: #041326; width: 100%; }
+    .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+
+    .export-status { width: 100%; max-width: 390px; font-size: 0.8rem; color: #7dd3fc; text-align: center; min-height: 20px; }
+
+    .sidebar { background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .sidebar h1 { font-size: 1.45rem; font-weight: 800; }
+    .sidebar h1 span { color: var(--accent); }
+    .sub { font-size: 0.86rem; color: var(--muted); margin-top: 3px; }
+
+    .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-pill { background: #08152d; border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat-pill strong { display: block; font-size: 1.15rem; color: var(--accent); }
+    .stat-pill span { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+
+    .settings-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    input, textarea, select { background: #08152d; border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; color: var(--text); font-size: 0.88rem; outline: none; }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; cursor: pointer; }
+
+    .drug-list { display: flex; flex-direction: column; gap: 6px; max-height: 290px; overflow-y: auto; padding-right: 4px; }
+    .drug-item { background: #08152d; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
+    .drug-item.active { border-color: var(--accent); background: #10254b; }
+    .drug-item-info strong { display: block; font-size: 0.88rem; }
+    .drug-item-info small { color: var(--muted); font-size: 0.74rem; }
+
+    .form-box { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 9px; }
+    .form-box h2 { font-size: 0.96rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="stage-wrap">
+      <div class="stage">
+        <div class="sweep-flash" id="sweepFlash"></div>
+        <div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="stage-top">
+            <span class="pill-cat" id="viewCat">Cardiovascular</span>
+            <span id="viewCounter">1 / 1000</span>
+          </div>
+        </div>
+
+        <div class="drug-display" id="drugDisplay">
+          <div class="phase-drug" id="phaseDrug">
+            <div class="drug-head">
+              <div class="art-box" id="viewArt"></div>
+              <button class="fav-btn" id="favToggleBtn" title="Guardar en favoritos">☆ Favorito</button>
+            </div>
+            <div class="drug-name" id="viewName">Aspirina (AAS)</div>
+            <div class="drug-dose" id="viewDose">Tableta · 81 mg</div>
+          </div>
+
+          <div class="info-card phase-card" id="phaseUse">
+            <div class="info-label">¿Para qué sirve?</div>
+            <div class="info-text" id="viewUse"></div>
+          </div>
+
+          <div class="info-card highlight phase-card" id="phaseMech">
+            <div class="info-label">¿Qué hace en tu cuerpo?</div>
+            <div class="info-text" id="viewMechanism"></div>
+          </div>
+
+          <div class="info-card warn phase-card" id="phaseTip">
+            <div class="info-label">Dato clave / Precaución</div>
+            <div class="info-text" id="viewTip"></div>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <div class="ref-text" id="viewRef">Contenido educativo · No sustituye consulta médica</div>
+          <div class="watermark" id="viewWatermark">@Drwilkin</div>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <button class="btn-secondary" id="prevBtn" title="Anterior">◀</button>
+        <button class="btn-primary" id="playBtn">▶ Reproducir (30s)</button>
+        <button class="btn-secondary" id="randomBtn" title="Aleatorio">🎲</button>
+        <button class="btn-secondary" id="nextBtn" title="Siguiente">▶</button>
+        <button class="btn-export" id="exportBtn">⬇ Descargar Video 30s (Redes Sociales · MP4/WebM)</button>
+      </div>
+      <div class="export-status" id="exportStatus"></div>
+    </div>
+
+    <aside class="sidebar">
+      <div>
+        <h1><span>WDL Farma</span> Studio · 1,000</h1>
+        <p class="sub">Secuencia de 30s por video: primero sube el medicamento con barrido, luego revela para qué sirve, qué hace y precaución.</p>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-pill"><strong id="statTotal">1000</strong><span>Total</span></div>
+        <div class="stat-pill"><strong id="statFiltered">1000</strong><span>Mostrando</span></div>
+        <div class="stat-pill"><strong id="statFavs">0</strong><span>Favoritos</span></div>
+      </div>
+
+      <div class="settings-row">
+        <label class="field">Buscar medicamento o uso<input type="text" id="searchInput" placeholder="Ej: Losartán, fiebre..." /></label>
+        <label class="field">Filtrar por categoría<select id="catFilter"><option value="TODAS">Todas las categorías</option><option value="FAVORITOS">★ Solo favoritos</option></select></label>
+      </div>
+
+      <div class="settings-row">
+        <label class="field">Duración total video (seg)<input type="number" id="durationInput" min="10" max="60" value="30" /></label>
+        <label class="field">Marca de agua<input type="text" id="watermarkInput" value="@Drwilkin" /></label>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <label class="toggle-row"><input type="checkbox" id="sweepToggle" checked /> Sonido de barrido (whoosh) en cada fase</label>
+        <label class="toggle-row"><input type="checkbox" id="voiceToggle" /> Leer automáticamente con voz en español</label>
+      </div>
+
+      <div>
+        <h2 style="font-size: 0.96rem; margin-bottom: 8px;">Lista interactiva</h2>
+        <div class="drug-list" id="drugList"></div>
+      </div>
+
+      <form class="form-box" id="addForm">
+        <h2>+ Agregar medicamento personalizado</h2>
+        <div class="settings-row">
+          <label class="field">Nombre<input type="text" id="inName" required /></label>
+          <label class="field">Categoría<input type="text" id="inCat" required /></label>
+        </div>
+        <div class="settings-row">
+          <label class="field">Dosis / Forma<input type="text" id="inDose" required /></label>
+          <label class="field">Referencia<input type="text" id="inRef" placeholder="Opcional" /></label>
+        </div>
+        <label class="field">¿Para qué sirve?<textarea id="inUse" rows="2" required></textarea></label>
+        <label class="field">¿Qué hace en el cuerpo?<textarea id="inMech" rows="2" required></textarea></label>
+        <label class="field">Dato clave / Precaución<input type="text" id="inTip" required /></label>
+        <button type="submit" class="btn-primary">Guardar en la base de datos</button>
+      </form>
+    </aside>
+  </div>
+
+  <script>
+    const svgArt = {
+      heart: `<svg class="anim-pulse" viewBox="0 0 64 64"><path fill="#fb7185" d="M32 55s-21-13.4-21-29.2C11 17.6 17.4 12 24.4 12c4.1 0 6.5 2 7.6 4.1C33.1 14 35.5 12 39.6 12 46.6 12 53 17.6 53 25.8 53 41.6 32 55 32 55z"/></svg>`,
+      capsule: `<svg class="anim-float" viewBox="0 0 64 64"><g transform="rotate(-35 32 32)"><rect x="10" y="20" width="22" height="24" rx="12" fill="#38bdf8"/><rect x="32" y="20" width="22" height="24" rx="12" fill="#f43f5e"/></g></svg>`,
+      bottle: `<svg class="anim-tilt" viewBox="0 0 64 64"><rect x="20" y="10" width="24" height="9" rx="3" fill="#94a3b8"/><rect x="16" y="21" width="32" height="35" rx="8" fill="#f97316"/><rect x="20" y="31" width="24" height="14" rx="3" fill="#fff7ed"/></svg>`,
+      inhaler: `<svg class="anim-pulse" viewBox="0 0 64 64"><rect x="24" y="8" width="16" height="14" rx="4" fill="#e2e8f0"/><path fill="#0ea5e9" d="M20 22h24v28a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6V22z"/></svg>`,
+      syringe: `<svg class="anim-slide" viewBox="0 0 64 64"><g transform="rotate(-45 32 32)"><rect x="16" y="25" width="26" height="14" rx="3" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/><path fill="#22c55e" d="M42 28h8v8h-8z"/></g></svg>`,
+      brain: `<svg class="anim-float" viewBox="0 0 64 64"><circle cx="24" cy="28" r="11" fill="#c084fc"/><circle cx="40" cy="28" r="11" fill="#a855f7"/><circle cx="32" cy="37" r="12" fill="#9333ea"/></svg>`
+    };
+
+    let audioCtx = null;
+    let audioDest = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        audioDest = audioCtx.createMediaStreamDestination();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playSweepSound() {
+      if (!document.getElementById("sweepToggle").checked) return;
+      try {
+        ensureAudio();
+        const duration = 0.42;
+        const now = audioCtx.currentTime;
+        const buffer = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * duration), audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.Q.setValueAtTime(1.8, now);
+        filter.frequency.setValueAtTime(220, now);
+        filter.frequency.exponentialRampToValueAtTime(2400, now + duration * 0.65);
+        filter.frequency.exponentialRampToValueAtTime(600, now + duration);
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.28, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        noise.connect(filter); filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (audioDest) gain.connect(audioDest);
+        noise.start(now); noise.stop(now + duration);
+      } catch (_) {}
+    }
+
+    const baseTemplates = [
+      { art: "heart", cat: "Cardiovascular", names: ["Aspirina (AAS)", "Clopidogrel", "Losartán", "Enalapril", "Amlodipino", "Bisoprolol", "Carvedilol", "Atorvastatina", "Rosuvastatina", "Furosemida", "Espironolactona", "Digoxina", "Amiodarona", "Apixabán", "Rivaroxabán", "Warfarina", "Nitroglicerina", "Isosorbida", "Hidroclorotiazida", "Valsartán"], use: "Control de presión arterial, prevención de infarto, angina, arritmias o insuficiencia cardíaca.", mech: "Actúa sobre vasos sanguíneos, plaquetas, lípidos o receptores cardíacos para reducir el trabajo del corazón y prevenir coágulos.", tip: "No suspender de golpe sin indicación médica; vigilar presión arterial y signos de sangrado o mareo." },
+      { art: "syringe", cat: "Diabetes / Endocrino", names: ["Metformina", "Glibenclamida", "Glimepirida", "Empagliflozina", "Dapagliflozina", "Sitagliptina", "Linagliptina", "Insulina Glargina", "Insulina Lispro", "Levotiroxina", "Metimazol", "Propiltiouracilo", "Pioglitazona", "Liraglutida", "Semaglutida"], use: "Control de glucemia en diabetes tipo 2/1 o regulación de la función tiroidea.", mech: "Mejora la sensibilidad a la insulina, reduce glucosa hepática o reemplaza/regula hormonas endocrinas.", tip: "Vigilar glucosa capilar y síntomas de hipoglucemia (sudoración, temblor, mareo)." },
+      { art: "bottle", cat: "Antibióticos", names: ["Amoxicilina", "Amoxicilina + Ácido Clavulánico", "Azitromicina", "Claritromicina", "Cefalexina", "Cefuroxima", "Ceftriaxona", "Ciprofloxacino", "Levofloxacino", "Doxiciclina", "Clindamicina", "Metronidazol", "Vancomicina", "Nitrofurantoína", "Trimetoprim-Sulfametoxazol"], use: "Tratamiento de infecciones bacterianas respiratorias, urinarias, cutáneas o gastrointestinales.", mech: "Inhibe la síntesis de la pared celular, proteínas o ADN de las bacterias sensibles.", tip: "Completar siempre el ciclo prescrito; no usar para virus como gripe o resfriado común." },
+      { art: "capsule", cat: "Analgésicos / AINE", names: ["Paracetamol (Acetaminofén)", "Ibuprofeno", "Naproxeno", "Diclofenaco", "Ketorolaco", "Celecoxib", "Meloxicam", "Tramadol", "Metamizol (Dipirona)", "Etoricoxib", "Indometacina", "Ketoprofeno"], use: "Alivio del dolor leve a severo, fiebre e inflamación aguda o crónica.", mech: "Inhibe las enzimas COX (prostaglandinas) o modula las vías del dolor en el sistema nervioso central.", tip: "Tomar los AINE con comida y evitar dosis altas prolongadas por riesgo gástrico, renal o hepático." },
+      { art: "capsule", cat: "Gastrointestinal", names: ["Omeprazol", "Esomeprazol", "Pantoprazol", "Lansoprazol", "Famotidina", "Sucralfato", "Loperamida", "Ondansetrón", "Metoclopramida", "Domperidona", "Lactulosa", "Polietilenglicol", "Simeticona", "Subsalicilato de Bismuto", "Butilhioscina"], use: "Manejo de gastritis, reflujo, úlceras, náuseas, vómitos, diarrea o estreñimiento.", mech: "Reduce el ácido gástrico, protege la mucosa o regula la motilidad y secreción intestinal.", tip: "Los inhibidores de bomba de protones funcionan mejor en ayunas, 30 minutos antes de comer." },
+      { art: "inhaler", cat: "Respiratorio", names: ["Salbutamol", "Budesonida", "Fluticasona", "Ipratropio", "Tiotropio", "Montelukast", "Formoterol", "Acetilcisteína", "Ambroxol", "Loratadina", "Cetirizina", "Fexofenadina", "Desloratadina", "Dextrometorfano"], use: "Control del asma, EPOC, broncoespasmo, rinitis alérgica o tos.", mech: "Relaja el músculo liso bronquial, disminuye la inflamación de la vía aérea o bloquea receptores de histamina.", tip: "En inhaladores con corticoide, enjuagar la boca después de usar para evitar candidiasis oral." },
+      { art: "brain", cat: "Neurología / Psiquiatría", names: ["Sertralina", "Fluoxetina", "Escitalopram", "Venlafaxina", "Amitriptilina", "Clonazepam", "Alprazolam", "Diazepam", "Carbamazepina", "Ácido Valproico", "Levetiracetam", "Lamotrigina", "Gabapentina", "Pregabalina", "Sumatriptán", "Risperidona", "Quetiapina", "Haloperidol"], use: "Tratamiento de depresión, ansiedad, insomnio, epilepsia, dolor neuropático o migraña.", mech: "Modula neurotransmisores cerebrales como serotonina, noradrenalina, GABA o canales iónicos neuronales.", tip: "No suspender de forma brusca ni combinar con alcohol sin supervisión médica." },
+      { art: "bottle", cat: "Huesos / Vitaminas / Otros", names: ["Alendronato", "Colecalciferol (Vitamina D3)", "Carbonato de Calcio", "Sulfato Ferroso", "Ácido Fólico", "Cianocobalamina (Vitamina B12)", "Alopurinol", "Colchicina", "Prednisona", "Dexametasona", "Hidrocortisona", "Metotrexato", "Sildenafilo", "Tamsulosina", "Finasterida"], use: "Suplementación nutricional, gota, osteoporosis, alergias severas, inflamación o salud prostática.", mech: "Repone cofactores esenciales, frena la inflamación inmunitaria o regula el metabolismo óseo y vascular.", tip: "Individualizar la dosis según estudios de laboratorio y función renal o hepática." }
+    ];
+
+    const forms = ["Tableta · 5 mg", "Tableta · 10 mg", "Tableta · 20 mg", "Tableta · 40 mg", "Tableta · 50 mg", "Tableta · 100 mg", "Cápsula · 250 mg", "Cápsula · 500 mg", "Comprimido LP · 500 mg", "Solución oral · 5 mL", "Suspensión · 10 mL", "Inyectable · 1 g", "Inhalador · 100 mcg", "Parche transdérmico"];
+
+    function build1000Drugs() {
+      const result = [];
+      let id = 1;
+      for (const group of baseTemplates) {
+        for (const baseName of group.names) {
+          for (let f = 0; f < forms.length; f++) {
+            if (result.length >= 1000) return result;
+            result.push({ id: id++, art: group.art, name: baseName, dose: forms[f], category: group.cat, use: group.use, mechanism: group.mech, tip: group.tip, ref: "Ref: Base clínica educativa WDL Farma · No sustituye consulta médica" });
+          }
+        }
+      }
+      let extra = 0;
+      while (result.length < 1000) {
+        const g = baseTemplates[extra % baseTemplates.length];
+        const nm = g.names[extra % g.names.length];
+        result.push({ id: id++, art: g.art, name: `${nm} (Genérico ${extra + 1})`, dose: forms[extra % forms.length], category: g.cat, use: g.use, mechanism: g.mech, tip: g.tip, ref: "Ref: Base clínica educativa WDL Farma" });
+        extra++;
+      }
+      return result;
+    }
+
+    const customDrugs = JSON.parse(localStorage.getItem("wdl_farma_custom_1000")) || [];
+    let allDrugs = [...customDrugs, ...build1000Drugs()];
+    let favorites = new Set(JSON.parse(localStorage.getItem("wdl_farma_favs_1000")) || []);
+    let filteredDrugs = [...allDrugs];
+    let currentIndex = 0;
+    let isPlaying = false;
+    let phaseTimers = [];
+    let progressTimer = null;
+    let cycleStart = 0;
+
+    const el = (id) => document.getElementById(id);
+
+    [...new Set(allDrugs.map(d => d.category))].forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c; opt.textContent = c;
+      el("catFilter").appendChild(opt);
+    });
+
+    function saveState() {
+      localStorage.setItem("wdl_farma_custom_1000", JSON.stringify(customDrugs));
+      localStorage.setItem("wdl_farma_favs_1000", JSON.stringify([...favorites]));
+    }
+
+    function clearTimers() {
+      phaseTimers.forEach(t => clearTimeout(t));
+      phaseTimers = [];
+      clearInterval(progressTimer);
+    }
+
+    function triggerSweep() {
+      const flash = el("sweepFlash");
+      flash.classList.remove("run");
+      void flash.offsetWidth;
+      flash.classList.add("run");
+      playSweepSound();
+    }
+
+    // Secuencia NO simultánea de 30 segundos (por defecto)
+    function runStagedSequence(withVoice = false) {
+      clearTimers();
+      const totalSec = Math.max(10, Number(el("durationInput").value) || 30);
+      const totalMs = totalSec * 1000;
+      const d = filteredDrugs[currentIndex];
+      if (!d) return;
+
+      // Resetear todas las fases
+      el("phaseDrug").classList.remove("active");
+      el("phaseUse").classList.remove("active");
+      el("phaseMech").classList.remove("active");
+      el("phaseTip").classList.remove("active");
+
+      const tDrug = 0;
+      const tUse = Math.round(totalMs * 0.22);
+      const tMech = Math.round(totalMs * 0.48);
+      const tTip = Math.round(totalMs * 0.74);
+
+      // Fase 1: sube el medicamento
+      phaseTimers.push(setTimeout(() => {
+        el("phaseDrug").classList.add("active");
+        triggerSweep();
+        if (withVoice && el("voiceToggle").checked && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(`${d.name}. ${d.dose}.`);
+          u.lang = "es-ES";
+          window.speechSynthesis.speak(u);
+        }
+      }, tDrug));
+
+      // Fase 2: para qué sirve
+      phaseTimers.push(setTimeout(() => {
+        el("phaseUse").classList.add("active");
+        triggerSweep();
+        if (withVoice && el("voiceToggle").checked && "speechSynthesis" in window) {
+          const u = new SpeechSynthesisUtterance(`¿Para qué sirve? ${d.use}`);
+          u.lang = "es-ES";
+          window.speechSynthesis.speak(u);
+        }
+      }, tUse));
+
+      // Fase 3: qué hace
+      phaseTimers.push(setTimeout(() => {
+        el("phaseMech").classList.add("active");
+        triggerSweep();
+        if (withVoice && el("voiceToggle").checked && "speechSynthesis" in window) {
+          const u = new SpeechSynthesisUtterance(`¿Qué hace? ${d.mechanism}`);
+          u.lang = "es-ES";
+          window.speechSynthesis.speak(u);
+        }
+      }, tMech));
+
+      // Fase 4: dato clave
+      phaseTimers.push(setTimeout(() => {
+        el("phaseTip").classList.add("active");
+        triggerSweep();
+      }, tTip));
+
+      cycleStart = Date.now();
+      progressTimer = setInterval(() => {
+        const pct = Math.min(100, ((Date.now() - cycleStart) / totalMs) * 100);
+        el("progressFill").style.width = pct + "%";
+      }, 60);
+
+      phaseTimers.push(setTimeout(() => {
+        if (isPlaying) {
+          currentIndex = (currentIndex + 1) % filteredDrugs.length;
+          renderStage(true);
+          runStagedSequence(true);
+        } else {
+          el("progressFill").style.width = "100%";
+        }
+      }, totalMs));
+    }
+
+    function renderStage(withVoice = false) {
+      if (!filteredDrugs.length) {
+        el("viewName").textContent = "Sin resultados";
+        el("viewCounter").textContent = "0 / 0";
+        renderList();
+        return;
+      }
+      const d = filteredDrugs[currentIndex];
+      el("viewArt").innerHTML = svgArt[d.art] || svgArt.capsule;
+      el("viewCat").textContent = d.category;
+      el("viewCounter").textContent = `${currentIndex + 1} / ${filteredDrugs.length}`;
+      el("viewName").textContent = d.name;
+      el("viewDose").textContent = d.dose;
+      el("viewUse").textContent = d.use;
+      el("viewMechanism").textContent = d.mechanism;
+      el("viewTip").textContent = d.tip;
+      el("viewRef").textContent = d.ref;
+      el("viewWatermark").textContent = el("watermarkInput").value || "@Drwilkin";
+
+      const isFav = favorites.has(d.id);
+      el("favToggleBtn").textContent = isFav ? "★ Favorito" : "☆ Favorito";
+      el("favToggleBtn").classList.toggle("is-fav", isFav);
+
+      renderList();
+      runStagedSequence(withVoice);
+    }
+
+    function renderList() {
+      const list = el("drugList");
+      list.innerHTML = "";
+      const start = Math.max(0, currentIndex - 15);
+      const end = Math.min(filteredDrugs.length, start + 80);
+      for (let idx = start; idx < end; idx++) {
+        const d = filteredDrugs[idx];
+        const item = document.createElement("div");
+        item.className = "drug-item" + (idx === currentIndex ? " active" : "");
+        item.innerHTML = `<div class="drug-item-info"><strong>${favorites.has(d.id) ? "★ " : ""}${d.name}</strong><small>${d.dose} · ${d.category}</small></div><span style="font-size:0.72rem;color:#7dd3fc;">#${idx + 1}</span>`;
+        item.addEventListener("click", () => {
+          currentIndex = idx;
+          renderStage(isPlaying);
+        });
+        list.appendChild(item);
+      }
+    }
+
+    function updateStats() {
+      el("statTotal").textContent = allDrugs.length;
+      el("statFiltered").textContent = filteredDrugs.length;
+      el("statFavs").textContent = favorites.size;
+    }
+
+    function applyFilters() {
+      const q = el("searchInput").value.trim().toLowerCase();
+      const cat = el("catFilter").value;
+      filteredDrugs = allDrugs.filter(d => {
+        if (cat === "FAVORITOS" && !favorites.has(d.id)) return false;
+        if (cat !== "TODAS" && cat !== "FAVORITOS" && d.category !== cat) return false;
+        if (!q) return true;
+        return d.name.toLowerCase().includes(q) || d.category.toLowerCase().includes(q) || d.use.toLowerCase().includes(q);
+      });
+      currentIndex = 0;
+      updateStats();
+      renderStage(false);
+    }
+
+    // Exportación de video 9:16 (1080x1920) con MediaRecorder + decodificador/codec compatible con redes sociales
+    async function exportSocialVideo30s() {
+      const d = filteredDrugs[currentIndex];
+      if (!d) return;
+      if (typeof MediaRecorder === "undefined") {
+        el("exportStatus").textContent = "Tu navegador no soporta MediaRecorder para exportar.";
+        return;
+      }
+
+      const btn = el("exportBtn");
+      btn.disabled = true;
+      const totalSec = Math.max(10, Number(el("durationInput").value) || 30);
+      const totalMs = totalSec * 1000;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext("2d");
+
+      ensureAudio();
+      const videoStream = canvas.captureStream(30);
+      const tracks = [...videoStream.getVideoTracks()];
+      if (audioDest && audioDest.stream.getAudioTracks().length) {
+        tracks.push(...audioDest.stream.getAudioTracks());
+      }
+      const combinedStream = new MediaStream(tracks);
+
+      const mimeCandidates = [
+        "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+        "video/webm;codecs=h264,opus",
+        "video/webm;codecs=vp9,opus",
+        "video/webm"
+      ];
+      const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
+      const recorder = new MediaRecorder(combinedStream, mimeType ? { mimeType } : undefined);
+      const chunks = [];
+
+      recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      const startTime = Date.now();
+      let lastPhase = -1;
+
+      function wrapText(text, x, y, maxWidth, lineHeight) {
+        const words = text.split(" ");
+        let line = "";
+        let currY = y;
+        for (let n = 0; n < words.length; n++) {
+          const testLine = line + words[n] + " ";
+          if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+            ctx.fillText(line.trim(), x, currY);
+            line = words[n] + " ";
+            currY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        ctx.fillText(line.trim(), x, currY);
+        return currY + lineHeight;
+      }
+
+      function drawFrame() {
+        const elapsed = Date.now() - startTime;
+        const pct = Math.min(1, elapsed / totalMs);
+
+        const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+        grad.addColorStop(0, "#0a1f44");
+        grad.addColorStop(0.6, "#06132b");
+        grad.addColorStop(1, "#040b18");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1080, 1920);
+
+        // Barra superior
+        ctx.fillStyle = "rgba(255,255,255,0.14)";
+        ctx.fillRect(60, 70, 960, 14);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(60, 70, 960 * pct, 14);
+
+        // Categoría
+        ctx.fillStyle = "#bae6fd";
+        ctx.font = "bold 30px sans-serif";
+        ctx.fillText(d.category.toUpperCase(), 60, 150);
+
+        // Fase 1: sube el medicamento (0%+)
+        const drugProgress = Math.min(1, elapsed / 1200);
+        const drugY = 260 + (1 - drugProgress) * 280;
+        ctx.globalAlpha = drugProgress;
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 76px sans-serif";
+        let yCursor = wrapText(d.name, 60, drugY, 960, 88);
+        ctx.fillStyle = "#7dd3fc";
+        ctx.font = "600 40px sans-serif";
+        yCursor = wrapText(d.dose, 60, yCursor + 6, 960, 50) + 45;
+        ctx.globalAlpha = 1;
+
+        if (pct >= 0.22) {
+          if (lastPhase < 1) { lastPhase = 1; playSweepSound(); }
+          ctx.fillStyle = "rgba(255,255,255,0.08)";
+          ctx.fillRect(60, yCursor, 960, 290);
+          ctx.fillStyle = "#38bdf8";
+          ctx.font = "bold 30px sans-serif";
+          ctx.fillText("¿PARA QUÉ SIRVE?", 96, yCursor + 58);
+          ctx.fillStyle = "#f1f5f9";
+          ctx.font = "40px sans-serif";
+          wrapText(d.use, 96, yCursor + 118, 890, 52);
+          yCursor += 330;
+        }
+
+        if (pct >= 0.48) {
+          if (lastPhase < 2) { lastPhase = 2; playSweepSound(); }
+          ctx.fillStyle = "rgba(34,197,94,0.16)";
+          ctx.fillRect(60, yCursor, 960, 310);
+          ctx.fillStyle = "#86efac";
+          ctx.font = "bold 30px sans-serif";
+          ctx.fillText("¿QUÉ HACE EN TU CUERPO?", 96, yCursor + 58);
+          ctx.fillStyle = "#f1f5f9";
+          ctx.font = "40px sans-serif";
+          wrapText(d.mechanism, 96, yCursor + 118, 890, 52);
+          yCursor += 350;
+        }
+
+        if (pct >= 0.74) {
+          if (lastPhase < 3) { lastPhase = 3; playSweepSound(); }
+          ctx.fillStyle = "rgba(245,158,11,0.16)";
+          ctx.fillRect(60, yCursor, 960, 290);
+          ctx.fillStyle = "#fcd34d";
+          ctx.font = "bold 30px sans-serif";
+          ctx.fillText("DATO CLAVE / PRECAUCIÓN", 96, yCursor + 58);
+          ctx.fillStyle = "#f1f5f9";
+          ctx.font = "40px sans-serif";
+          wrapText(d.tip, 96, yCursor + 118, 890, 52);
+        }
+
+        // Marca de agua y referencia
+        ctx.fillStyle = "#9fb2d1";
+        ctx.font = "28px sans-serif";
+        ctx.fillText(d.ref, 60, 1840);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 38px sans-serif";
+        ctx.fillText(el("watermarkInput").value || "@Drwilkin", 820, 1840);
+
+        el("exportStatus").textContent = `Grabando video de ${totalSec}s... ${Math.round(pct * 100)}%`;
+
+        if (elapsed < totalMs) {
+          requestAnimationFrame(drawFrame);
+        } else {
+          recorder.stop();
+        }
+      }
+
+      recorder.onstop = () => {
+        const isMp4 = mimeType.includes("mp4");
+        const ext = isMp4 ? "mp4" : "webm";
+        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${d.name.replace(/[^a-zA-Z0-9]/g, "_")}_30s.${ext}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        btn.disabled = false;
+        el("exportStatus").textContent = `Listo: video descargado (.${ext}) compatible para redes sociales.`;
+      };
+
+      playSweepSound();
+      recorder.start(250);
+      requestAnimationFrame(drawFrame);
+    }
+
+    el("playBtn").addEventListener("click", () => {
+      if (isPlaying) {
+        isPlaying = false;
+        clearTimers();
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        el("playBtn").textContent = "▶ Reproducir (30s)";
+      } else {
+        isPlaying = true;
+        el("playBtn").textContent = "⏸ Pausar";
+        renderStage(true);
+      }
+    });
+
+    el("nextBtn").addEventListener("click", () => {
+      if (!filteredDrugs.length) return;
+      currentIndex = (currentIndex + 1) % filteredDrugs.length;
+      renderStage(isPlaying);
+    });
+
+    el("prevBtn").addEventListener("click", () => {
+      if (!filteredDrugs.length) return;
+      currentIndex = (currentIndex - 1 + filteredDrugs.length) % filteredDrugs.length;
+      renderStage(isPlaying);
+    });
+
+    el("randomBtn").addEventListener("click", () => {
+      if (!filteredDrugs.length) return;
+      currentIndex = Math.floor(Math.random() * filteredDrugs.length);
+      renderStage(isPlaying);
+    });
+
+    el("favToggleBtn").addEventListener("click", () => {
+      const d = filteredDrugs[currentIndex];
+      if (!d) return;
+      if (favorites.has(d.id)) favorites.delete(d.id); else favorites.add(d.id);
+      saveState(); updateStats(); renderList();
+    });
+
+    el("exportBtn").addEventListener("click", exportSocialVideo30s);
+    el("searchInput").addEventListener("input", applyFilters);
+    el("catFilter").addEventListener("change", applyFilters);
+    el("watermarkInput").addEventListener("input", () => { el("viewWatermark").textContent = el("watermarkInput").value || "@Drwilkin"; });
+
+    el("addForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newDrug = {
+        id: Date.now(), art: "capsule",
+        name: el("inName").value.trim(), category: el("inCat").value.trim(), dose: el("inDose").value.trim(),
+        use: el("inUse").value.trim(), mechanism: el("inMech").value.trim(), tip: el("inTip").value.trim(),
+        ref: el("inRef").value.trim() || "Uso educativo · No sustituye consulta médica"
+      };
+      customDrugs.unshift(newDrug);
+      allDrugs = [newDrug, ...allDrugs];
+      saveState(); e.target.reset(); applyFilters();
+    });
+
+    updateStats();
+    renderStage(false);
+  </script>
+</body>
+</html>
