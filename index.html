@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#05080f"><title>WDL Salud Studio · Galaxy S27 AMOLED</title>
+<style>
+:root{--bg:#05080f;--p:#0f172a;--p2:#172236;--line:#26354d;--txt:#f8fafc;--muted:#94a3b8;--a:#38bdf8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px Arial}header{padding:13px 17px;background:var(--p);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}.brand{font-size:17px;font-weight:bold}.badge{background:linear-gradient(120deg,#0ea5e9,#10b981);color:#041e18;padding:5px 10px;border-radius:8px;margin-right:8px}.layout{max-width:1400px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(280px,390px) 1fr;gap:14px}.panel{background:var(--p);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}.box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}label{font-size:11px;color:var(--muted);font-weight:bold;text-transform:uppercase}input,textarea,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--p2);color:var(--txt);font:14px Arial}textarea{min-height:84px;resize:vertical;line-height:1.4}#aText{min-height:175px}button,.file{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#1e293b;color:var(--txt);font-weight:bold;cursor:pointer;text-align:center}.primary{background:linear-gradient(120deg,#0ea5e9,#10b981);color:#041e18;border:0}.fast{background:linear-gradient(120deg,#fbbf24,#f59e0b);color:#1c1917;border:0}.follow{background:#134e4a;border-color:#2dd4bf;color:#ccfbf1}.active{border-color:#fbbf24!important;color:#fde68a!important}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tabs{display:flex;gap:6px}.tabs button{flex:1}.pane{display:none;flex-direction:column;gap:9px}.pane.show{display:flex}.templates{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:160px;overflow:auto}.tpl{padding:9px 4px;text-align:center;border-radius:8px;font-size:11px;cursor:pointer;border:2px solid transparent}.stage{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}canvas{width:min(100%,410px);height:auto;aspect-ratio:9/16;border-radius:26px;border:1px solid #38bdf8;box-shadow:0 0 45px #0ea5e940,0 24px 70px #000d}.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.status{color:#34d399;text-align:center;font-size:12px;min-height:18px}.small{font-size:12px;color:var(--muted);line-height:1.4}.tiplist{display:grid;gap:6px;max-height:210px;overflow:auto}.tip{background:var(--p2);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;cursor:pointer;line-height:1.35}.tip:hover{border-color:#38bdf8}details.dropdown{background:var(--p2);border:1px solid #38bdf866;border-radius:10px;padding:8px}details.dropdown summary{cursor:pointer;font-weight:bold;color:#fde047;list-style:none;display:flex;justify-content:space-between;align-items:center}details.dropdown summary::-webkit-details-marker{display:none}.dd-sub{font-size:11px;color:#38bdf8;font-weight:bold;margin:8px 0 4px;text-transform:uppercase}@media(max-width:850px){.layout{grid-template-columns:1fr;padding:9px}canvas{width:min(100%,360px)}}
+</style></head><body>
+<header><div class="brand"><span class="badge">WDL</span>Salud Studio · Galaxy S27 AMOLED</div><div class="controls"><button id="share">📤 Compartir App</button><button class="fast" id="fastDownload">⚡ Descarga Rápida (Completo)</button><button class="primary" id="download">⬇️ Descargar Video 22s</button></div></header>
+<main class="layout"><section class="panel">
+<div class="tabs"><button class="active" data-tab="studio">🎨 Estudio</button><button data-tab="library">♾️ 30k+ P&amp;R</button></div>
+<div class="pane show" id="studio">
+<div class="box">
+<details class="dropdown" id="qaDropdown">
+<summary><span>📚 Preguntas y Respuestas (<span id="qaCount">0</span>)</span><span>▾</span></summary>
+<div class="dd-sub">Preguntas (P1)</div>
+<div class="tiplist" id="ddQList"></div>
+<div class="dd-sub">Respuestas diagnósticas (P2)</div>
+<div class="tiplist" id="ddAList"></div>
+</details>
+</div>
+<div class="box"><label>Tema y roles fijos (Paciente pregunta · Doctor responde)</label>
+<label>Tema de la consulta</label><input id="topicInput" value="Hidratación bajo el sol">
+<label>Nombre del paciente</label><input id="patientName" value="Juan de los Palotes">
+<div class="grid2"><div><label>Tipografía burbujas</label><select id="bubbleFont"><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="'Trebuchet MS'">Trebuchet MS</option><option value="Verdana">Verdana</option><option value="'Courier New'">Courier New</option><option value="Impact">Impact</option></select></div><div><label>Estilo de rostros</label><select id="faceStyle"><option value="warm">Tono cálido</option><option value="tan">Tono bronceado</option><option value="deep">Tono profundo</option></select></div></div>
+<div><label>Tamaño letra burbujas: <span id="bubbleSizeVal">155%</span></label><input id="bubbleSize" type="range" min="1" max="2.1" step=".05" value="1.55"></div>
+<div class="grid2"><label class="file">📷 Foto paciente<input id="patientPhoto" type="file" accept="image/*" hidden></label><label class="file">🩺 Foto doctor<input id="doctorPhoto" type="file" accept="image/*" hidden></label></div></div>
+<div class="box"><label>Letreros 3D · 5s + 6s</label><div class="grid2" id="pillButtons"></div><div class="small">P1 siempre es pregunta del paciente · P2 siempre es respuesta del Dr. Wilkin.</div></div>
+<div class="box"><label>Pregunta del paciente (P1)</label><textarea id="qText"></textarea><label>Respuesta completa del Dr. Wilkin (P2 · Diagnóstico + Plan)</label><textarea id="aText"></textarea><label>Aviso</label><input id="disclaimer" value="Contenido educativo. No sustituye una evaluación médica profesional."></div>
+<div class="box grid2"><div><label>Animación</label><select id="visual"><option value="s27">Galaxy S27 AMOLED</option><option value="book">Libro animado</option></select></div><div><label>Rotación</label><select id="rotation"><option value="auto">Secuencia · 22 s</option><option value="fixed">Fija · 1 letrero</option></select></div></div>
+<div class="box grid2"><div><label>Audio</label><select id="audioMode"><option value="notify">Notificación</option><option value="pulse">Pulso + notif.</option><option value="off">Silencio</option><option value="mp3">MP3/WAV</option></select></div><div><label>Volumen</label><input id="volume" type="range" min="0" max="1" step=".05" value=".4"></div><label class="file">🎵 Cargar MP3/WAV<input id="audioFile" type="file" accept="audio/*" hidden></label></div>
+<div class="box"><label>30 plantillas profesionales</label><div class="templates" id="templates"></div></div>
+<div class="box"><label>Caption y publicar</label><textarea id="caption"></textarea><div class="grid2"><button id="copy">📋 Copiar</button><button id="wa">💬 WhatsApp</button></div><div class="grid2"><button id="ig">📸 Instagram</button><button id="tt">🎵 TikTok</button></div></div>
+</div>
+<div class="pane" id="library">
+<div class="box"><label>Motor aleatorio sin repetición (35,000+ P&amp;R)</label>
+<div class="small">Estructuras variadas + memoria anti-duplicado persistente en el navegador.</div>
+<select id="category"><option>Hidratación</option><option>Higiene</option><option>Sueño</option><option>Actividad física</option><option>Nutrición</option><option>Prevención</option><option>Salud cardiovascular</option><option>Salud respiratoria</option><option>Bienestar emocional</option><option>Señales de alerta</option></select>
+<div class="grid2"><button id="randQ">❓ Pregunta aleatoria</button><button id="randA">🩺 Respuesta aleatoria</button></div>
+<div class="grid2"><button id="randPair">⚡ Par aleatorio (P+R)</button><button id="clearHist">🧹 Limpiar historial</button></div>
+<div class="grid2"><button id="batch">📋 Listar 12</button><button id="loadBank">Cargar N°</button></div>
+<div class="grid2"><input id="bankNum" type="number" min="1" max="35000" value="1"><select id="bankTarget"><option value="q">Destino: Pregunta (P1)</option><option value="a">Destino: Respuesta (P2)</option></select></div>
+<div class="tiplist" id="tiplist"></div></div></div>
+<div class="status" id="status">Listo · Desplegable de preguntas y respuestas activo.</div></section>
+<section class="stage"><canvas id="cv" width="1080" height="1920"></canvas><div class="controls"><button class="primary" id="play">▶️ Seguir</button><button class="follow" id="followQ">➡️ Siguiendo pregunta</button><button id="pause">⏸️ Pausar</button><button id="reset">↺ Reiniciar</button><button id="fixed">📌 Fijo: OFF</button><button id="png">🖼️ PNG</button></div><div class="small">0–5 s Paciente escribiendo · 5–10 s Pregunta · 10–16 s Doctor escribiendo · 16–22 s Respuesta.</div></section></main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),D=22,W=1080,H=1920,BANK_MAX=35000;
+const skins={warm:'#f1c27d',tan:'#d2996c',deep:'#8d5524'};
+let patientImg=null,doctorImg=null;
+const colors=[
+['Verde Médico','#064e3b','#022c22','#10b981','#fbbf24','#fff'],['Lienzo Blanco','#e2e8f0','#cbd5e1','#0f766e','#b45309','#0f172a'],['Azul Clínico','#0c4a6e','#082f49','#38bdf8','#fde047','#fff'],['Ámbar Solar','#fde68a','#f59e0b','#b45309','#991b1b','#1c1917'],['Coral Médico','#fecdd3','#fb7185','#be123c','#0f766e','#1f2937'],['Violeta Neuro','#312e81','#1e1b4b','#a5b4fc','#fde047','#fff'],['Menta Fresca','#99f6e4','#2dd4bf','#0f766e','#9a3412','#0f172a'],['Pizarra Pro','#18222d','#0b1220','#38bdf8','#fbbf24','#fff'],['Cian Hospital','#a5f3fc','#22d3ee','#0e7490','#9d174d','#0f172a'],['Arena Suave','#d6d3d1','#a8a29e','#3f6212','#92400e','#1c1917'],['Esmeralda','#065f46','#022c22','#34d399','#fde047','#fff'],['Magenta Vital','#831843','#500724','#f472b6','#fde047','#fff'],['Navy Cirugía','#0f172a','#1e3a8a','#60a5fa','#fde047','#fff'],['Marfil Clínica','#fef08a','#facc15','#15803d','#b91c1c','#1c1917'],['Teal Urgencias','#134e4a','#042f2e','#2dd4bf','#fbbf24','#fff'],['Hielo Médico','#cbd5e1','#94a3b8','#0369a1','#b45309','#0f172a'],['Cobre Ocupacional','#431407','#1c1917','#fb923c','#fde047','#fff7ed'],['Lila Calma','#e9d5ff','#c084fc','#6d28d9','#be123c','#1e1b4b'],['Grafito UASD','#27272a','#09090b','#38bdf8','#facc15','#fafafa'],['Salvia Vida','#d9f99d','#a3e635','#4d7c0f','#0f766e','#1a2e05'],['Índigo Pulso','#1e1b4b','#0f172a','#818cf8','#fbbf24','#fff'],['Durazno Suave','#fed7aa','#fb923c','#c2410c','#0f766e','#431407'],['Bosque Profundo','#14532d','#052e16','#4ade80','#fde047','#fff'],['Acero Limpio','#cbd5e1','#64748b','#334155','#0f766e','#0f172a'],['Vino Clínico','#4c0519','#1f0912','#fb7185','#fde047','#fff1f2'],['Celeste Suave','#bae6fd','#38bdf8','#0284c7','#b45309','#0c4a6e'],['Carbón Pro','#111827','#030712','#34d399','#fbbf24','#f9fafb'],['Rosa Preventivo','#fbcfe8','#f472b6','#be185d','#0f766e','#500724'],['Oliva Salud','#365314','#1a2e05','#a3e635','#fde047','#f7fee7'],['Perla Médica','#dbeafe','#93c5fd','#1d4ed8','#b45309','#0f172a']
+].map(v=>({name:v[0],bg:v[1],bg2:v[2],a:v[3],hi:v[4],txt:v[5]}));
+let active=0,t=0,playing=false,fixed=false,theme=0,last=0,lastStage=-1,audio=null,audioSrc=null,ac=null,rec=null,recDest=null,recTimer=null,recBackup=null,recording=false,listMode='q',counter=1;
+const HIST_KEY='wdl_pr_hist_v1';
+let hist=JSON.parse(localStorage.getItem(HIST_KEY)||'{"q":[],"a":[]}');
+function saveHist(){try{localStorage.setItem(HIST_KEY,JSON.stringify(hist))}catch{}renderDropdown()}
+function renderDropdown(){
+ const qArr=[...hist.q].reverse(),aArr=[...hist.a].reverse();
+ $('qaCount').textContent=qArr.length+aArr.length;
+ const mk=(arr,kind)=>arr.length?arr.map((txt,i)=>`<div class="tip" data-k="${kind}" data-txt="${encodeURIComponent(txt)}"><b>${kind==='q'?'P1':'P2'} #${arr.length-i}</b><br>${txt.replace(/\n/g,' · ')}</div>`).join(''):`<div class="small">Sin elementos aún.</div>`;
+ $('ddQList').innerHTML=mk(qArr,'q');
+ $('ddAList').innerHTML=mk(aArr,'a');
+ [$('ddQList'),$('ddAList')].forEach(box=>box.querySelectorAll('.tip').forEach(el=>el.onclick=()=>{
+  setRoleText(el.dataset.k,decodeURIComponent(el.dataset.txt));
+  $('qaDropdown').open=false;
+  say((el.dataset.k==='q'?'Pregunta P1':'Respuesta P2')+' cargada desde el desplegable.');
+ }));
+}
+
+function say(s){$('status').textContent=s}
+function bScale(){return +$('bubbleSize').value||1.55}
+function fontStr(size,weight='bold',scaleWithBubble=false){const s=scaleWithBubble?Math.round(size*bScale()):size;return `${weight} ${s}px ${$('bubbleFont').value}`}
+function pName(){return ($('patientName').value||'Juan de los Palotes').trim()}
+function topic(){return ($('topicInput').value||'Hidratación bajo el sol').trim()}
+
+function ensureAudio(){
+ if(!ac){
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return null;
+  ac=new Ctx();
+  recDest=ac.createMediaStreamDestination();
+ }
+ if(ac.state==='suspended')ac.resume().catch(()=>{});
+ if(audio&&!audioSrc&&ac){
+  try{
+   audioSrc=ac.createMediaElementSource(audio);
+   audioSrc.connect(ac.destination);
+   if(recDest)audioSrc.connect(recDest);
+  }catch{}
+ }
+ return ac;
+}
+function beep(kind='notify'){
+ const mode=$('audioMode').value;
+ if(mode==='off'||mode==='mp3')return;
+ const ctx=ensureAudio();
+ if(!ctx)return;
+ try{
+  const o=ctx.createOscillator(),g=ctx.createGain(),n=ctx.currentTime;
+  o.type=kind==='pulse'?'triangle':'sine';
+  o.frequency.setValueAtTime(kind==='pulse'?620:880,n);
+  o.frequency.setValueAtTime(kind==='pulse'?740:1175,n+.09);
+  const vol=Math.max(0.01,+$('volume').value*(kind==='pulse'?0.18:0.25));
+  g.gain.setValueAtTime(.001,n);g.gain.linearRampToValueAtTime(vol,n+.02);g.gain.exponentialRampToValueAtTime(.001,n+.26);
+  o.connect(g);g.connect(ctx.destination);
+  if(recording&&recDest)g.connect(recDest);
+  o.start(n);o.stop(n+.28);
+ }catch{}
+}
+
+function randInt(max){
+ counter=(counter*1103515245+12345)>>>0;
+ if(window.crypto&&crypto.getRandomValues){
+  const u=new Uint32Array(2);crypto.getRandomValues(u);
+  return ((u[0]*4294967296+u[1]+counter+performance.now()*1000)%max);
+ }
+ return Math.floor(Math.random()*max);
+}
+function pick(arr){return arr[randInt(arr.length)]}
+
+function layoutLines(text,maxW,size){
+ c.font=`bold ${size}px ${$('bubbleFont').value}`;
+ const paras=(text||'').split(/\n+/);
+ const lines=[];
+ for(const para of paras){
+  const words=para.trim().split(/\s+/).filter(Boolean);
+  let line='';
+  for(const w of words){
+   const q=line?line+' '+w:w;
+   if(c.measureText(q).width>maxW&&line){lines.push(line);line=w}else line=q;
+  }
+  if(line)lines.push(line);
+ }
+ return lines;
+}
+function fitBubbleText(text,x,y,maxW,boxH,preferredSize,minSize,color,fillBox=false){
+ let size=Math.min(110,Math.max(minSize,preferredSize));
+ let lines=layoutLines(text,maxW,size);
+ while(size>minSize && lines.length*size*1.22 > boxH){
+  size-=2;
+  lines=layoutLines(text,maxW,size);
+ }
+ const count=lines.length||1;
+ const idealStep=boxH/count;
+ const step=fillBox && count>1 ? Math.min(size*1.52, Math.max(size*1.08, idealStep)) : size*1.22;
+ const totalH=(count-1)*step+size;
+ const startY=fillBox ? y + Math.max(0, (boxH-totalH)*0.18) + size*0.85 : y + size*0.85;
+ c.font=`bold ${size}px ${$('bubbleFont').value}`;
+ c.textAlign='left';
+ lines.forEach((line,i)=>{
+  if(/^(diagn[óo]stico|orientaci[óo]n)/i.test(line))c.fillStyle='#fde047';
+  else if(/^(plan|conducta)/i.test(line))c.fillStyle='#34d399';
+  else if(/^(alarma|signos de alerta)/i.test(line))c.fillStyle='#fda4af';
+  else c.fillStyle=color;
+  const ly=startY+i*step;
+  if(ly<=y+boxH+size*0.25)c.fillText(line,x,ly);
+ });
+}
+
+function rr(x,y,w,h,r,fill,stroke,lw=4){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
+function signCard3D(x,y,w,h,r,stripe,border,depth,activeCard){
+ c.save();c.fillStyle='rgba(0,0,0,0.78)';c.beginPath();c.roundRect(x+depth*0.7,y+depth*1.2,w,h,r);c.fill();
+ c.fillStyle='#020617';c.beginPath();c.roundRect(x+depth*0.3,y+depth*0.65,w,h,r);c.fill();
+ const bodyGrad=c.createLinearGradient(x,y,x,y+h);bodyGrad.addColorStop(0,'#111c2e');bodyGrad.addColorStop(1,'#070d18');
+ c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=bodyGrad;c.fill();
+ c.save();c.beginPath();c.roundRect(x,y,w,h,r);c.clip();
+ c.fillStyle=stripe;c.fillRect(x,y,18,h);
+ const gloss=c.createLinearGradient(x,y,x,y+h*0.26);gloss.addColorStop(0,'rgba(255,255,255,0.14)');gloss.addColorStop(1,'rgba(255,255,255,0)');
+ c.fillStyle=gloss;c.fillRect(x,y,w,h*0.26);c.restore();
+ c.beginPath();c.roundRect(x,y,w,h,r);c.strokeStyle=activeCard?'#fbbf24':border;c.lineWidth=activeCard?5:3;c.stroke();c.restore();
+}
+function drawAvatar(cx,cy,isDoctor,age,activeCard){
+ const pop=Math.min(1,age/0.4),bounce=activeCard?1+Math.sin(age*6)*0.05*Math.max(0,1-age/3):1,r=52*(0.5+0.5*pop)*bounce;
+ const img=isDoctor?doctorImg:patientImg;
+ c.save();c.shadowColor='rgba(0,0,0,0.7)';c.shadowBlur=20;c.shadowOffsetY=8;c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.fillStyle=isDoctor?'#065f46':'#0c4a6e';c.fill();c.save();c.clip();
+ if(img){const sc=Math.max((r*2)/img.width,(r*2)/img.height);c.drawImage(img,cx-img.width*sc/2,cy-img.height*sc/2,img.width*sc,img.height*sc)}
+ else{const skin=skins[$('faceStyle').value]||skins.warm;c.fillStyle=isDoctor?'#f8fafc':'#1d4ed8';c.beginPath();c.arc(cx,cy+r*0.92,r*0.85,Math.PI,0);c.fill();c.fillStyle=isDoctor?'#1e293b':'#0f172a';c.beginPath();c.arc(cx,cy-r*0.18,r*0.52,0,Math.PI*2);c.fill();c.fillStyle=skin;c.beginPath();c.arc(cx,cy-r*0.06,r*0.44,0,Math.PI*2);c.fill();c.fillStyle='#0f172a';c.beginPath();c.arc(cx-r*0.16,cy-r*0.12,r*0.065,0,Math.PI*2);c.arc(cx+r*0.16,cy-r*0.12,r*0.065,0,Math.PI*2);c.fill();c.strokeStyle='#0f172a';c.lineWidth=3;c.beginPath();c.arc(cx,cy+r*0.04,r*0.18,0.15*Math.PI,0.85*Math.PI);c.stroke();if(isDoctor){c.strokeStyle='#0ea5e9';c.lineWidth=4;c.beginPath();c.arc(cx,cy+r*0.45,r*0.36,0.15*Math.PI,0.85*Math.PI);c.stroke()}}
+ c.restore();c.shadowColor='transparent';c.strokeStyle=activeCard?'#fbbf24':'#ffffff';c.lineWidth=4.5;c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();c.restore();
+}
+function drawTypingSign(x,y,w,h,label,isDoctor,sec){
+ signCard3D(x,y,w,h,22,isDoctor?'#10b981':'#38bdf8',isDoctor?'#34d399':'#38bdf8',12,true);
+ rr(x+32,y+24,265,40,10,isDoctor?'#065f46':'#0c4a6e');
+ c.fillStyle='#f8fafc';c.textAlign='left';c.font=fontStr(20);c.fillText(isDoctor?'LETRERO · RESPUESTA':'LETRERO · PREGUNTA',x+46,y+51);
+ c.fillStyle='#f8fafc';c.font=fontStr(34,'bold',true);c.fillText(label,x+32,y+112);
+ for(let d=0;d<3;d++){const pulse=Math.sin(sec*8-d*1.1),r=12+Math.max(0,pulse)*5;c.fillStyle=pulse>0?'#fbbf24':'#34d399';c.beginPath();c.arc(x+54+d*42,y+h-44,r,0,Math.PI*2);c.fill()}
+ drawAvatar(isDoctor?x-54:x+w+54,y+h*0.5,isDoctor,sec,true);
+}
+function updateCaption(){$('caption').value='Tema: '+topic()+' · '+pName()+' pregunta ↔ Dr. Wilkin responde\n\n'+pName()+': '+$('qText').value+'\n\nDr. Wilkin: '+$('aText').value+'\n\n'+$('disclaimer').value+'\n#salud #prevención #DrWilkin'}
+function center(text,x,y,max,font,color,lh,n){c.font=font;c.fillStyle=color;c.textAlign='center';let words=(text||'').split(/\s+/),lines=[],line='';for(let w of words){let q=line?line+' '+w:w;if(c.measureText(q).width>max&&line){lines.push(line);line=w}else line=q}if(line)lines.push(line);lines.slice(0,n).forEach((v,i)=>c.fillText(v,x,y+i*lh))}
+function getStage(sec){if(fixed)return active===0?1:3;if(sec<5)return 0;if(sec<10)return 1;if(sec<16)return 2;return 3}
+
+function drawGalaxyS27(stage,sec,th){
+ c.fillStyle='#020617';c.fillRect(0,0,W,H);
+ const halo=c.createRadialGradient(W/2,H*0.25,60,W/2,H*0.5,950);halo.addColorStop(0,th.a+'38');halo.addColorStop(0.55,th.bg+'2a');halo.addColorStop(1,'rgba(2,6,23,0)');c.fillStyle=halo;c.fillRect(0,0,W,H);
+ const frameGrad=c.createLinearGradient(28,18,W-28,H-18);frameGrad.addColorStop(0,'#38bdf8');frameGrad.addColorStop(0.28,'#94a3b8');frameGrad.addColorStop(0.55,'#1e293b');frameGrad.addColorStop(0.8,'#64748b');frameGrad.addColorStop(1,'#10b981');
+ rr(28,22,W-56,H-44,44,'#070b12',frameGrad,8);rr(W-24,420,10,165,5,'#64748b');rr(W-24,630,10,100,5,'#64748b');
+ const sx=46,sy=40,sw=W-92,sh=H-80;rr(sx,sy,sw,sh,32,'#030712');c.save();c.beginPath();c.roundRect(sx,sy,sw,sh,32);c.clip();
+ const scrGrad=c.createLinearGradient(sx,sy,sx,sy+sh);scrGrad.addColorStop(0,th.bg);scrGrad.addColorStop(0.5,'#060f1c');scrGrad.addColorStop(1,th.bg2);c.fillStyle=scrGrad;c.fillRect(sx,sy,sw,sh);
+ const hdrGrad=c.createLinearGradient(sx,sy,sx+sw,sy+180);hdrGrad.addColorStop(0,'#065f46');hdrGrad.addColorStop(0.55,'#075e54');hdrGrad.addColorStop(1,'#0284c7');c.fillStyle=hdrGrad;c.fillRect(sx,sy,sw,194);
+ c.fillStyle='#000';c.beginPath();c.arc(W/2,sy+32,15,0,Math.PI*2);c.fill();c.strokeStyle='#38bdf8';c.lineWidth=2.5;c.stroke();
+ const dots='.'.repeat(1+(Math.floor(sec*3)%3));
+ const statusLine=stage===0?(pName()+' escribiendo pregunta'+dots):(stage===2?('Dr. Wilkin escribiendo diagnóstico'+dots):('Tema: '+topic()));
+ c.fillStyle='#fff';c.textAlign='left';c.font=fontStr(34);c.fillText('Dr. Wilkin · '+pName(),sx+34,sy+108);
+ c.font=fontStr(23);c.fillStyle=(stage===0||stage===2)?'#fde047':'#bae6fd';c.fillText(statusLine,sx+34,sy+154);
+ c.textAlign='right';c.fillStyle='#fde047';c.font=fontStr(26);c.fillText('💬 '+Math.min(D,Math.floor(sec))+'/'+D+'s',sx+sw-34,sy+116);
+
+ const top=sy+214,gap=24,qH=315,aH=995,s=bScale();
+ if(stage===0){drawTypingSign(sx+28,top,sw-158,185,'👤 '+pName()+' está escribiendo...',false,sec)}
+ else{
+  const activeCard=stage===1,age=fixed?1.5:Math.max(0,sec-5),x=sx+28,w=sw-158;
+  signCard3D(x,top,w,qH,22,'#38bdf8','#38bdf8',activeCard?15:8,activeCard);rr(x+34,top+22,340,34,8,'#0c4a6e');
+  c.fillStyle='#e0f2fe';c.textAlign='left';c.font=fontStr(19);c.fillText('👤 '+pName().toUpperCase(),x+48,top+46);
+  c.fillStyle='#fbbf24';c.font=fontStr(21);c.fillText('PREGUNTA',x+392,top+47);
+  fitBubbleText($('qText').value,x+34,top+82,w-68,qH-144,Math.round(38*s),28,'#ffffff',true);
+  c.textAlign='right';c.fillStyle='#34d399';c.font=fontStr(20);c.fillText(topic().slice(0,22).toUpperCase(),x+w-30,top+qH-20);
+  drawAvatar(x+w+54,top+qH*0.5,false,age,activeCard);
+ }
+ if(stage===2){drawTypingSign(sx+130,top+qH+gap,sw-158,195,'🩺 Dr. Wilkin redactando diagnóstico...',true,sec)}
+ else if(stage===3){
+  const age=fixed?1.5:Math.max(0,sec-16),x=sx+130,w=sw-158,y=top+qH+gap;
+  signCard3D(x,y,w,aH,22,th.a,'#34d399',15,true);rr(x+34,y+22,315,34,8,'#065f46');
+  c.fillStyle='#ecfdf5';c.textAlign='left';c.font=fontStr(19);c.fillText('🩺 DR. WILKIN',x+48,y+46);
+  c.fillStyle='#fde047';c.font=fontStr(21);c.fillText('DIAGNÓSTICO + PLAN',x+366,y+47);
+  fitBubbleText($('aText').value,x+34,y+82,w-68,aH-146,Math.round(48*s),34,'#f8fafc',true);
+  c.textAlign='right';c.fillStyle='#34d399';c.font=fontStr(20);c.fillText('CÁPSULA CLÍNICA COMPLETA ✓✓',x+w-30,y+aH-22);
+  drawAvatar(x-54,y+aH*0.5,true,age,true);
+ }
+ const glass=c.createLinearGradient(sx,sy,sx+sw*0.7,sy+sh*0.6);glass.addColorStop(0,'rgba(255,255,255,0.08)');glass.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=glass;c.fillRect(sx,sy,sw,sh);
+ const footY=sy+sh-92;c.fillStyle='#020617e6';c.fillRect(sx,footY,sw,92);center($('disclaimer').value,W/2,footY+40,sw-80,fontStr(24),'#e2e8f0',30,2);
+ c.fillStyle='#38bdf8';c.fillRect(sx,sy+sh-12,sw*(sec/D),12);c.restore();
+}
+function drawBook(stage,sec,th){const isQ=stage<2;c.fillStyle='#030712';c.fillRect(0,0,W,H);c.textAlign='center';c.fillStyle='#fff';c.font=fontStr(46);c.fillText(topic().toUpperCase(),W/2,170);signCard3D(70,290,W-140,1240,28,th.a,'#fbbf24',15,true);c.textAlign='left';c.fillStyle=th.hi;c.font=fontStr(38);c.fillText(isQ?('👤 '+pName()+' · PREGUNTA'):'🩺 DR. WILKIN · DIAGNÓSTICO Y PLAN',120,390);fitBubbleText(isQ?$('qText').value:$('aText').value,120,460,W-240,1000,Math.round(50*bScale()),34,'#f8fafc',true);c.textAlign='center';c.fillStyle='#fff';c.font=fontStr(28);c.fillText('ETAPA '+(stage+1)+' DE 4 · '+Math.ceil(D-sec)+'s',W/2,1740)}
+function draw(){let sec=Math.min(D,t),stage=getStage(sec),th=colors[theme];if(!fixed&&stage!==lastStage){lastStage=stage;active=stage>=2?1:0;$('pillButtons').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',j===active));if(playing&&(stage===1||stage===3))beep('notify');else if(playing&&$('audioMode').value==='pulse'&&(stage===0||stage===2))beep('pulse')}if(recording)say('Grabando video completo · '+Math.min(D,Math.ceil(sec))+'/'+D+'s');$('visual').value==='book'?drawBook(stage,sec,th):drawGalaxyS27(stage,sec,th);c.save();c.globalAlpha=.45;c.translate(W-62,H/2+Math.sin(sec*1.8)*24);c.rotate(-Math.PI/2);c.textAlign='center';c.font='bold 34px Arial';c.shadowColor=th.a;c.shadowBlur=18;c.fillStyle='#fff';c.fillText('Drwilkin',0,0);c.restore();c.textAlign='center';c.fillStyle=th.a;c.font='bold 22px Arial';c.fillText('WDL SALUD STUDIO · GALAXY S27 AMOLED',W/2,H-18)}
+function loop(now){let dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(playing){t+=dt;if(t>=D){t=D;playing=false;$('play').textContent='▶️ Seguir';if(audio)audio.pause();if(rec&&rec.state==='recording')rec.stop()}}draw();requestAnimationFrame(loop)}
+function start(){if(t>=D){t=0;lastStage=-1}ensureAudio();playing=true;last=performance.now();$('play').textContent='⏸️ En reproducción';if(audio&&$('audioMode').value==='mp3'){if(audio.paused)audio.play().catch(()=>{})}}
+function stop(){playing=false;$('play').textContent='▶️ Seguir';if(audio)audio.pause()}
+function loadPhoto(input,cb){const f=input.files[0];if(!f)return;const img=new Image();img.onload=()=>{cb(img);draw();say('Foto cargada.')};img.src=URL.createObjectURL(f)}
+
+const qOpen=['Oye doctor','Doctor, un momento','¿Me aclara algo?','En consulta rápida','Tengo una duda concreta','¿Cómo se maneja esto?','Antes de cambiar hábitos','En mi caso cotidiano'];
+const qFocus=['señales tempranas','riesgos evitables','dosis o límites','errores de rutina','interacción con el calor','cambios de energía','prevención en casa','cuándo ir a urgencias'];
+const qScene=['en turnos largos','después de comer','al hacer ejercicio','en días muy húmedos','con poco descanso','en adultos mayores','al viajar','en oficinas con aire'];
+const qTemplates=[
+ (t,o,f,s)=>`${o}, sobre ${t}: ¿qué ${f} importan más ${s}?`,
+ (t,o,f,s)=>`Si trabajo en ${t} ${s}, ¿cuál es el mayor error con ${f}?`,
+ (t,o,f,s)=>`¿Cómo distingo algo leve de una alarma en ${t} (${f}) ${s}?`,
+ (t,o,f,s)=>`${o}, ¿qué debería vigilar sobre ${f} al tratar ${t} ${s}?`,
+ (t,o,f,s)=>`¿Conviene ajustar ${f} antes de consultar por ${t} ${s}?`
+];
+const aDx=['sobrecarga térmica o deshidratación leve','cuadro inflamatorio/funcional a precisar','desajuste de hábitos con respuesta clínica variable','alteración multifactorial que requiere correlación clínica'];
+const aPlan=['reposición fraccionada de líquidos, pausas a la sombra y control de constantes','ajustes progresivos de rutina, registro de síntomas y revisión médica','evitar automedicación, mantener hidratación y confirmar con evaluación'];
+const aAlarm=['mareo persistente, dolor torácico, disnea o fiebre alta','confusión, síncope, déficit neurológico o deterioro rápido'];
+function buildContextualAnswer(qStr,cat,tStr,dx,pl,al){
+ const qLower=(qStr||'').toLowerCase();
+ const foco=qLower.includes('urgencia')||qLower.includes('alarma')?'prioriza triaje inmediato':'prioriza control escalonado';
+ return `Diagnóstico orientativo: ${dx} en ${tStr} (${cat}).\nPlan: ${pl}; ${foco}.\nAlarma: urgencia si hay ${al}.\nSeguimiento: confirmar en consulta presencial.`;
+}
+function generateUnique(kind,forcedNum=null){
+ const cat=$('category').value,tStr=topic();
+ for(let i=0;i<40;i++){
+  const text=kind==='q'
+   ? pick(qTemplates)(tStr,pick(qOpen),pick(qFocus),pick(qScene))
+   : buildContextualAnswer($('qText').value,cat,tStr,pick(aDx),pick(aPlan),pick(aAlarm));
+  if(forcedNum!==null||!hist[kind].includes(text)){hist[kind].push(text);if(hist[kind].length>200)hist[kind].shift();saveHist();return text}
+ }
+ return (kind==='q'?'Pregunta sobre ':'Diagnóstico orientativo sobre ')+tStr+' #'+randInt(BANK_MAX);
+}
+function setRoleText(kind,txt){if(kind==='q'){$('qText').value=txt;active=0}else{$('aText').value=txt;active=1}$('pillButtons').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',j===active));updateCaption();draw()}
+function renderList(kind){
+ listMode=kind;let html='';
+ for(let i=0;i<12;i++){const n=1+randInt(BANK_MAX),txt=generateUnique(kind,n);html+=`<div class="tip" data-k="${kind}" data-txt="${encodeURIComponent(txt)}"><b>${kind==='q'?'Pregunta':'Respuesta'} #${n}</b><br>${txt}</div>`}
+ $('tiplist').innerHTML=html;$('tiplist').querySelectorAll('.tip').forEach(el=>el.onclick=()=>{setRoleText(el.dataset.k,decodeURIComponent(el.dataset.txt));document.querySelector('[data-tab="studio"]').click();say('Cargada desde la lista.')});
+}
+
+function followQuestion(){
+ const ans=buildContextualAnswer($('qText').value,$('category').value,topic(),pick(aDx),pick(aPlan),pick(aAlarm));
+ if(!hist.a.includes(ans)){hist.a.push(ans);if(hist.a.length>200)hist.a.shift();saveHist()}
+ $('aText').value=ans;
+ active=1;fixed=false;$('rotation').value='auto';$('fixed').textContent='📌 Fijo: OFF';
+ t=16;lastStage=-1;
+ $('pillButtons').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',j===1));
+ updateCaption();ensureAudio();beep('notify');
+ playing=true;last=performance.now();$('play').textContent='⏸️ En reproducción';
+ if(audio&&$('audioMode').value==='mp3'){if(audio.paused)audio.play().catch(()=>{})}
+ draw();say('Siguiendo pregunta → Respuesta diagnóstica P2 activa.');
+}
+
+function startVideoExport(fast=false){
+ if(recording){if(rec&&rec.state==='recording')rec.stop();return}
+ if(!cv.captureStream||!window.MediaRecorder){say('Este navegador no soporta grabación directa de canvas.');return}
+ stop();clearTimeout(recTimer);clearTimeout(recBackup);t=0;lastStage=-1;
+ if(fast){fixed=false;$('rotation').value='auto';$('fixed').textContent='📌 Fijo: OFF'}
+ draw();ensureAudio();
+ const vStream=cv.captureStream(30);
+ const tracks=[...vStream.getVideoTracks()];
+ if(recDest&&$('audioMode').value!=='off')tracks.push(...recDest.stream.getAudioTracks());
+ const stream=new MediaStream(tracks);
+ const candidates=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
+ const mime=candidates.find(m=>MediaRecorder.isTypeSupported(m))||'';
+ const chunks=[];
+ let finalized=false;
+ const finish=()=>{
+  if(finalized)return;finalized=true;
+  recording=false;clearTimeout(recTimer);clearTimeout(recBackup);stop();
+  $('download').textContent='⬇️ Descargar Video 22s';
+  $('fastDownload').textContent='⚡ Descarga Rápida (Completo)';
+  if(!chunks.length){say('No se capturaron datos de video.');return}
+  const type=(rec&&rec.mimeType)||mime||'video/webm';
+  const ext=type.includes('mp4')?'mp4':'webm';
+  const blob=new Blob(chunks,{type});
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=`WDL-Galaxy-S27-Completo-22s.${ext}`;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),6000);
+  say(`Video completo descargado (${ext.toUpperCase()}, ${(blob.size/1048576).toFixed(1)} MB).`);
+ };
+ try{rec=mime?new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:fast?8000000:6000000}):new MediaRecorder(stream)}
+ catch{say('No se pudo iniciar MediaRecorder.');return}
+ recording=true;
+ $('download').textContent='⏹️ Detener';
+ $('fastDownload').textContent='⏳ Exportando...';
+ rec.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data)};
+ rec.onstop=finish;
+ rec.start(250);
+ start();
+ recTimer=setTimeout(()=>{if(rec&&rec.state==='recording')rec.stop();else finish()},D*1000+250);
+ recBackup=setTimeout(finish,D*1000+2200);
+}
+
+$('patientPhoto').onchange=()=>loadPhoto($('patientPhoto'),img=>patientImg=img);
+$('doctorPhoto').onchange=()=>loadPhoto($('doctorPhoto'),img=>doctorImg=img);
+['topicInput','patientName','qText','aText','disclaimer'].forEach(id=>$(id).oninput=()=>{updateCaption();draw()});
+$('bubbleFont').onchange=draw;$('faceStyle').onchange=draw;
+$('bubbleSize').oninput=()=>{$('bubbleSizeVal').textContent=Math.round(bScale()*100)+'%';draw()};
+$('pillButtons').innerHTML='<button data-i="0">P1 · Pregunta</button><button data-i="1">P2 · Respuesta</button>';
+$('pillButtons').querySelectorAll('button').forEach(b=>b.onclick=()=>{active=+b.dataset.i;$('pillButtons').querySelectorAll('button').forEach((x,j)=>x.classList.toggle('active',j===active));draw();beep('notify')});
+$('templates').innerHTML=colors.map((p,i)=>`<div class="tpl" data-i="${i}" style="background:linear-gradient(135deg,${p.bg},${p.bg2});color:${p.txt}">${i+1}. ${p.name}</div>`).join('');
+$('templates').querySelectorAll('.tpl').forEach(el=>el.onclick=()=>{theme=+el.dataset.i;$('templates').querySelectorAll('.tpl').forEach((x,j)=>x.classList.toggle('active',j===theme));draw()});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('show',x.id===b.dataset.tab))});
+$('play').onclick=start;$('followQ').onclick=followQuestion;$('pause').onclick=stop;$('reset').onclick=()=>{stop();t=0;lastStage=-1;start()};
+$('fixed').onclick=()=>{fixed=!fixed;$('fixed').textContent=fixed?'📌 Fijo: ON':'📌 Fijo: OFF';$('rotation').value=fixed?'fixed':'auto';lastStage=-1;draw();say(fixed?'Letrero fijo.':'Secuencia automática de 22 s.')};
+$('rotation').onchange=()=>$('fixed').click();$('visual').onchange=draw;
+
+$('randQ').onclick=()=>{setRoleText('q',generateUnique('q'));document.querySelector('[data-tab="studio"]').click();say('Nueva pregunta aleatoria.')};
+$('randA').onclick=()=>{setRoleText('a',generateUnique('a'));document.querySelector('[data-tab="studio"]').click();say('Nueva respuesta diagnóstica completa.')};
+$('randPair').onclick=()=>{setRoleText('q',generateUnique('q'));setRoleText('a',generateUnique('a'));document.querySelector('[data-tab="studio"]').click();say('Nuevo par pregunta + diagnóstico.')};
+$('clearHist').onclick=()=>{hist={q:[],a:[]};saveHist();say('Historial anti-repetición limpio.')};
+$('batch').onclick=()=>renderList(listMode);
+$('loadBank').onclick=()=>{const k=$('bankTarget').value,n=Math.max(1,Math.min(BANK_MAX,+$('bankNum').value||1));setRoleText(k,generateUnique(k,n));document.querySelector('[data-tab="studio"]').click();say('Cargado #'+n)};
+$('category').onchange=()=>renderList(listMode);
+
+$('png').onclick=()=>cv.toBlob(b=>{if(!b)return;let u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='WDL-Galaxy-S27-'+(active+1)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);say('PNG descargado.')});
+$('fastDownload').onclick=()=>startVideoExport(true);
+$('download').onclick=()=>startVideoExport(false);
+
+$('audioFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(audio)audio.pause();audio=new Audio(URL.createObjectURL(f));audio.loop=true;audioSrc=null;if(ac&&recDest){try{audioSrc=ac.createMediaElementSource(audio);audioSrc.connect(ac.destination);audioSrc.connect(recDest)}catch{}}$('audioMode').value='mp3';ensureAudio();say('Audio MP3/WAV listo.')};
+$('volume').oninput=()=>{if(audio)audio.volume=+$('volume').value};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('caption').value);say('Caption copiado.')}catch{say('No se pudo copiar.')}};
+$('wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent($('caption').value),'_blank');
+$('ig').onclick=()=>window.open('https://www.instagram.com/','_blank');
+$('tt').onclick=()=>window.open('https://www.tiktok.com/upload','_blank');
+$('share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:document.title,text:'WDL Salud Studio · Galaxy S27 AMOLED'});return}catch{}}say('Comparte el archivo HTML desde tu dispositivo.')};
+
+setRoleText('q',generateUnique('q'));
+setRoleText('a',generateUnique('a'));
+renderDropdown();renderList('q');$('pillButtons').firstElementChild.classList.add('active');$('templates').firstElementChild.classList.add('active');draw();requestAnimationFrame(loop);
+})();
+</script></body></html>
