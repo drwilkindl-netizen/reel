@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WDL Editor Local 9:16 — Audio Real + Sync</title>
+  <style>
+    :root { --bg:#0b0f17; --panel:#131a26; --panel2:#1b2434; --line:#2a3750; --txt:#f1f5f9; --mut:#94a3b8; --acc:#10b981; --acc2:#06b6d4; }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;display:grid;grid-template-columns:1fr 340px;grid-template-rows:56px 1fr}
+    header{grid-column:1/-1;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:10px}
+    .tag{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#041311;font-weight:900;padding:4px 9px;border-radius:7px;font-size:.78rem}
+    .stage{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:12px;overflow:auto}
+    .frame{height:min(68vh,640px);aspect-ratio:9/16;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+    canvas{width:100%;height:100%;display:block}
+    .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);padding:8px 12px;border-radius:14px}
+    aside{background:var(--panel);border-left:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+    .box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px}
+    label{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-weight:700}
+    input,select,button{font:inherit}
+    input[type="text"],input[type="number"],select{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:.84rem}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    button,.btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:.82rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .primary{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#041311;border:none;font-weight:900}
+    .status{font-size:.76rem;color:#34d399;min-height:18px}
+    @media(max-width:960px){body{grid-template-columns:1fr;grid-template-rows:56px auto auto}aside{border-left:none;border-top:1px solid var(--line)}.frame{height:58vh}}
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex;align-items:center;gap:10px;font-weight:800">
+      <span class="tag">WDL</span>
+      <span>Editor Local 9:16 <small style="color:var(--mut);font-weight:500">audio real + sync · sin APIs</small></span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <label class="btn" style="margin:0">📁 Video <input id="vidInput" type="file" accept="video/*" hidden></label>
+      <label class="btn" style="margin:0">🎵 MP3 <input id="mp3Input" type="file" accept="audio/*" hidden></label>
+      <button id="btnExport" class="primary" type="button">🎬 Exportar .WEBM</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="frame"><canvas id="c" width="1080" height="1920"></canvas></div>
+    <div class="bar">
+      <button id="btnPlay" type="button">▶️ Reproducir</button>
+      <button id="btnAudio" type="button">🔊 Audio Alto: ON</button>
+      <button id="btnVidAudio" type="button">🎞️ Audio Video: ON</button>
+      <span id="clock" style="font-size:.82rem;color:var(--mut);min-width:115px;text-align:center">0.0s / 10.0s</span>
+    </div>
+  </main>
+
+  <aside>
+    <div class="box">
+      <label>Recorte de línea de tiempo (segundos)</label>
+      <div class="row2">
+        <div><label>Inicio</label><input id="trimStart" type="number" step="0.5" min="0" value="0"></div>
+        <div><label>Fin</label><input id="trimEnd" type="number" step="0.5" min="1" value="10"></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <label>Textos en pantalla</label>
+      <input id="txtHook" type="text" value="¡ALERTA DE SALUD!" placeholder="Gancho superior">
+      <input id="txtSub" type="text" value="Hidratación + pausa activa cada hora" placeholder="Subtítulo">
+      <input id="txtCta" type="text" value="Guarda y comparte · @drwilkindl" placeholder="CTA inferior">
+    </div>
+
+    <div class="box">
+      <label>Estilo visual y figurita</label>
+      <div class="row2">
+        <select id="filterSel">
+          <option value="none">Normal</option>
+          <option value="saturate(1.45) contrast(1.12)">Vívido</option>
+          <option value="contrast(1.28)">Contraste</option>
+          <option value="sepia(0.28) saturate(1.25)">Cálido</option>
+        </select>
+        <select id="figSel">
+          <option value="duo">Dúo apoyo</option>
+          <option value="pulse">Pulso médico</option>
+          <option value="none">Sin figurita</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="status" id="status">Listo. Carga un video o edita sobre fondo pro.</div>
+  </aside>
+
+  <script>
+  (() => {
+    const c = document.getElementById('c');
+    const ctx = c.getContext('2d');
+    const vid = document.createElement('video');
+    vid.playsInline = true; vid.muted = false; vid.loop = false;
+
+    let hasVideo = false, playing = false, audioOn = true, vidAudioOn = true;
+    let exporting = false, exportStopTimer = null;
+    let clipTime = 0, lastTs = 0, cycleId = 0;
+    const firedCues = new Set();
+
+    const audio = {
+      ctx: null, comp: null, master: null, vidGain: null, musicGain: null,
+      dest: null, vidSource: null, mp3El: null, mp3Source: null
+    };
+
+    function ensureAudio() {
+      if (audio.ctx) return audio.ctx;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const actx = new AC();
+      const comp = actx.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.ratio.value = 8;
+
+      const master = actx.createGain(); master.gain.value = 1.45;
+      const vidGain = actx.createGain(); vidGain.gain.value = vidAudioOn ? 1.0 : 0.0;
+      const musicGain = actx.createGain(); musicGain.gain.value = 0.55;
+      const dest = actx.createMediaStreamDestination();
+
+      vidGain.connect(comp);
+      musicGain.connect(comp);
+      comp.connect(master);
+      master.connect(actx.destination);
+      master.connect(dest);
+
+      audio.ctx = actx; audio.comp = comp; audio.master = master;
+      audio.vidGain = vidGain; audio.musicGain = musicGain; audio.dest = dest;
+      return actx;
+    }
+
+    function connectVideoAudio() {
+      if (!hasVideo || audio.vidSource) return;
+      const actx = ensureAudio();
+      try {
+        audio.vidSource = actx.createMediaElementSource(vid);
+        audio.vidSource.connect(audio.vidGain);
+      } catch (_) {}
+    }
+
+    function cue(type) {
+      if (!audioOn) return;
+      const actx = ensureAudio();
+      if (actx.state === 'suspended') actx.resume().catch(() => {});
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      if (type === 'sweep') {
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(200, now); o.frequency.exponentialRampToValueAtTime(1280, now + 0.22);
+        g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.45, now + 0.03); g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        o.connect(g); g.connect(audio.comp); o.start(now); o.stop(now + 0.27);
+      } else if (type === 'hit') {
+        o.type = 'sine'; o.frequency.setValueAtTime(150, now); o.frequency.exponentialRampToValueAtTime(45, now + 0.2);
+        g.gain.setValueAtTime(0.75, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+        o.connect(g); g.connect(audio.comp); o.start(now); o.stop(now + 0.24);
+      } else if (type === 'tick') {
+        o.type = 'triangle'; o.frequency.setValueAtTime(1420, now);
+        g.gain.setValueAtTime(0.28, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        o.connect(g); g.connect(audio.comp); o.start(now); o.stop(now + 0.06);
+      } else {
+        [587.3, 880, 1174.6].forEach((f, i) => {
+          const oi = actx.createOscillator(), gi = actx.createGain(), t0 = now + i * 0.05;
+          oi.type = 'sawtooth'; oi.frequency.setValueAtTime(f, t0);
+          gi.gain.setValueAtTime(0.001, t0); gi.gain.exponentialRampToValueAtTime(0.32, t0 + 0.02); gi.gain.exponentialRampToValueAtTime(0.001, t0 + 0.3);
+          oi.connect(gi); gi.connect(audio.comp); oi.start(t0); oi.stop(t0 + 0.32);
+        });
+      }
+    }
+
+    function resetCycleCues() {
+      cycleId += 1;
+      firedCues.clear();
+    }
+
+    function triggerOnce(name, type) {
+      const key = `${cycleId}:${name}`;
+      if (firedCues.has(key)) return;
+      firedCues.add(key);
+      cue(type);
+    }
+
+    function drawFigure(t, mode) {
+      if (mode === 'none') return;
+      ctx.save(); ctx.translate(540, 1270 + Math.sin(t * 3) * 10); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+      if (mode === 'pulse') {
+        const r = 70 + Math.sin(t * 6) * 14;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        const w = Math.sin(t * 4) * 18;
+        [-110, 110].forEach((x, idx) => {
+          const s = idx === 0 ? 1 : -1;
+          ctx.beginPath(); ctx.arc(x, -70, 24, 0, Math.PI * 2); ctx.moveTo(x, -46); ctx.lineTo(x, 45);
+          ctx.moveTo(x, 45); ctx.lineTo(x - 30 * s + w * 0.4, 115); ctx.moveTo(x, 45); ctx.lineTo(x + 30 * s - w * 0.4, 115);
+          ctx.moveTo(x, -15); ctx.lineTo(x + 55 * s, -25); ctx.stroke();
+        });
+      }
+      ctx.restore();
+    }
+
+    function render(t, dur) {
+      const p = Math.min(1, t / dur);
+      ctx.save();
+      ctx.filter = document.getElementById('filterSel').value;
+      if (hasVideo && vid.readyState >= 2) {
+        const vw = vid.videoWidth, vh = vid.videoHeight, targetRatio = 1080 / 1920;
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (vw / vh > targetRatio) { sw = vh * targetRatio; sx = (vw - sw) / 2; }
+        else { sh = vw / targetRatio; sy = (vh - sh) / 2; }
+        ctx.drawImage(vid, sx, sy, sw, sh, 0, 0, 1080, 1920);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 1080, 1920);
+        g.addColorStop(0, '#065f46'); g.addColorStop(1, '#090d16');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
+      }
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, 1080, 1920);
+      ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(60, 80, 960, 14);
+      ctx.fillStyle = '#10b981'; ctx.fillRect(60, 80, 960 * p, 14);
+
+      const hook = document.getElementById('txtHook').value;
+      const sub = document.getElementById('txtSub').value;
+      const cta = document.getElementById('txtCta').value;
+
+      ctx.fillStyle = 'rgba(11,15,23,.78)'; ctx.beginPath(); ctx.roundRect(60, 190, 960, 320, 32); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = '900 68px system-ui,sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(hook.slice(0, 28), 540, 300);
+      ctx.fillStyle = '#34d399'; ctx.font = '700 44px system-ui,sans-serif';
+      ctx.fillText(sub.slice(0, 42), 540, 415);
+
+      drawFigure(t, document.getElementById('figSel').value);
+
+      ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.roundRect(90, 1650, 900, 120, 60); ctx.fill();
+      ctx.fillStyle = '#041311'; ctx.font = '900 42px system-ui,sans-serif';
+      ctx.fillText(cta.slice(0, 34), 540, 1724);
+
+      document.getElementById('clock').textContent = `${t.toFixed(1)}s / ${dur.toFixed(1)}s`;
+    }
+
+    function tickLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
+      const start = Math.max(0, Number(document.getElementById('trimStart').value) || 0);
+      const end = Math.max(start + 1, Number(document.getElementById('trimEnd').value) || 10);
+      const dur = end - start;
+
+      if (playing) {
+        clipTime += dt;
+        if (clipTime >= dur) {
+          if (exporting) {
+            clipTime = dur;
+            playing = false;
+          } else {
+            clipTime = 0;
+            resetCycleCues();
+            if (hasVideo) vid.currentTime = start;
+          }
+        }
+
+        if (clipTime >= 0.05) triggerOnce('sweep', 'sweep');
+        if (clipTime >= 0.6) triggerOnce('hit', 'hit');
+        if (clipTime >= dur * 0.65) triggerOnce('fan', 'fan');
+
+        const sec = Math.floor(clipTime);
+        if (sec >= 1 && clipTime < dur * 0.65) triggerOnce(`tick-${sec}`, 'tick');
+      }
+
+      render(clipTime, dur);
+      requestAnimationFrame(tickLoop);
+    }
+
+    document.getElementById('vidInput').onchange = e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      vid.src = URL.createObjectURL(f); hasVideo = true;
+      vid.onloadedmetadata = () => {
+        const d = Math.max(1, vid.duration || 10);
+        document.getElementById('trimStart').value = '0';
+        document.getElementById('trimEnd').value = Math.min(20, d).toFixed(1);
+        document.getElementById('status').textContent = `Video cargado (${d.toFixed(1)}s) con audio listo.`;
+      };
+    };
+
+    document.getElementById('mp3Input').onchange = e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const actx = ensureAudio();
+      if (audio.mp3El) audio.mp3El.pause();
+      const el = new Audio(URL.createObjectURL(f)); el.loop = true;
+      audio.mp3Source = actx.createMediaElementSource(el);
+      audio.mp3Source.connect(audio.musicGain);
+      audio.mp3El = el;
+      if (playing && audioOn) el.play().catch(() => {});
+      document.getElementById('status').textContent = 'MP3 conectado a mezcla.';
+    };
+
+    document.getElementById('btnPlay').onclick = async () => {
+      playing = !playing;
+      document.getElementById('btnPlay').textContent = playing ? '⏸️ Pausar' : '▶️ Reproducir';
+      const start = Math.max(0, Number(document.getElementById('trimStart').value) || 0);
+      if (playing) {
+        const actx = ensureAudio();
+        await actx.resume().catch(() => {});
+        connectVideoAudio();
+        if (hasVideo) {
+          vid.currentTime = start + clipTime;
+          vid.play().catch(() => {});
+        }
+        if (audio.mp3El && audioOn) audio.mp3El.play().catch(() => {});
+        if (clipTime < 0.1) resetCycleCues();
+      } else {
+        if (hasVideo) vid.pause();
+        if (audio.mp3El) audio.mp3El.pause();
+      }
+    };
+
+    document.getElementById('btnAudio').onclick = async () => {
+      audioOn = !audioOn;
+      document.getElementById('btnAudio').textContent = audioOn ? '🔊 Audio Alto: ON' : '🔇 Audio: OFF';
+      if (audioOn) {
+        await ensureAudio().resume().catch(() => {});
+        cue('fan');
+        if (playing && audio.mp3El) audio.mp3El.play().catch(() => {});
+      } else if (audio.mp3El) {
+        audio.mp3El.pause();
+      }
+    };
+
+    document.getElementById('btnVidAudio').onclick = () => {
+      vidAudioOn = !vidAudioOn;
+      document.getElementById('btnVidAudio').textContent = vidAudioOn ? '🎞️ Audio Video: ON' : '🎞️ Audio Video: OFF';
+      if (audio.vidGain) audio.vidGain.gain.value = vidAudioOn ? 1.0 : 0.0;
+    };
+
+    document.getElementById('btnExport').onclick = async () => {
+      if (!c.captureStream || typeof MediaRecorder === 'undefined') {
+        alert('Tu navegador no soporta MediaRecorder.');
+        return;
+      }
+      if (exportStopTimer) clearTimeout(exportStopTimer);
+      exporting = true;
+      audioOn = true;
+      document.getElementById('btnAudio').textContent = '🔊 Audio Alto: ON';
+      const actx = ensureAudio();
+      await actx.resume().catch(() => {});
+      connectVideoAudio();
+      if (audio.vidGain) audio.vidGain.gain.value = vidAudioOn ? 1.0 : 0.0;
+
+      const start = Math.max(0, Number(document.getElementById('trimStart').value) || 0);
+      const end = Math.max(start + 1, Number(document.getElementById('trimEnd').value) || 10);
+      const dur = end - start;
+
+      const stream = new MediaStream([
+        ...c.captureStream(30).getVideoTracks(),
+        ...audio.dest.stream.getAudioTracks()
+      ]);
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+        ? 'video/webm;codecs=vp9,opus'
+        : 'video/webm';
+
+      const rec = new MediaRecorder(stream, { mimeType: mime });
+      const chunks = [];
+      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        exporting = false;
+        playing = false;
+        document.getElementById('btnPlay').textContent = '▶️ Reproducir';
+        if (hasVideo) vid.pause();
+        if (audio.mp3El) audio.mp3El.pause();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
+        a.download = 'wdl-video-editado.webm';
+        a.click();
+        document.getElementById('status').textContent = 'Exportado wdl-video-editado.webm con audio real + cues.';
+      };
+
+      clipTime = 0;
+      resetCycleCues();
+      playing = true;
+      document.getElementById('btnPlay').textContent = '⏸️ Pausar';
+      if (hasVideo) { vid.currentTime = start; vid.play().catch(() => {}); }
+      if (audio.mp3El) { audio.mp3El.currentTime = 0; audio.mp3El.play().catch(() => {}); }
+
+      rec.start();
+      document.getElementById('status').textContent = `Grabando ${dur.toFixed(1)}s en tiempo real...`;
+      exportStopTimer = setTimeout(() => {
+        if (rec.state !== 'inactive') rec.stop();
+      }, dur * 1000 + 180);
+    };
+
+    render(0, 10);
+    requestAnimationFrame(tickLoop);
+  })();
+  </script>
+</body>
+</html>
