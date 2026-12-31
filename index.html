@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WDL Pharma Studio | Medicamentos + Quiz Interactivo</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b33;
+      --card: #1a2444;
+      --accent: #00e5ff;
+      --accent2: #7c4dff;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #182347, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(11, 16, 32, 0.85);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { font-weight: 800; font-size: 1.1rem; letter-spacing: 0.5px; }
+    .brand span { color: var(--accent); }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--card);
+      transition: transform 0.15s, background 0.2s;
+    }
+    button:hover { transform: translateY(-1px); background: #24325e; }
+    button.active, button.primary {
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: #06101f;
+    }
+    main { max-width: 1050px; margin: 0 auto; padding: 20px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .pill-icon {
+      width: 46px; height: 22px; border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent) 50%, #fff 50%);
+      margin-bottom: 10px;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+      animation: float 2.8s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-5px) rotate(6deg); } }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: rgba(0, 229, 255, 0.14);
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    input, textarea, select {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    input[type="search"] { flex: 1; min-width: 220px; }
+
+    /* Quiz */
+    .quiz-box {
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 22px;
+      border: 1px solid rgba(255,255,255,0.1);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .options { display: grid; gap: 10px; margin: 16px 0; }
+    .opt { text-align: left; padding: 12px 14px; border: 1px solid rgba(255,255,255,0.12); }
+    .opt.correct { background: rgba(34,197,94,0.22); border-color: var(--ok); }
+    .opt.wrong { background: rgba(239,68,68,0.22); border-color: var(--bad); }
+    .stats { display: flex; gap: 16px; font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
+
+    /* Modo Reel 9:16 */
+    .reel-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .reel-stage {
+      width: 315px; height: 560px;
+      border-radius: 24px;
+      background: linear-gradient(160deg, #0f172a, #1e1b4b 55%, #0c4a6e);
+      border: 2px solid rgba(0,229,255,0.4);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .reel-bar { height: 5px; background: rgba(255,255,255,0.15); border-radius: 99px; overflow: hidden; }
+    .reel-bar > div { height: 100%; width: 0%; background: var(--accent); transition: width 0.2s linear; }
+    .reel-med { font-size: 1.7rem; font-weight: 800; color: #fff; margin: 10px 0; }
+    .reel-use { font-size: 1.05rem; color: var(--accent); min-height: 54px; transition: opacity 0.35s; }
+    .watermark { font-size: 0.78rem; color: rgba(255,255,255,0.55); letter-spacing: 1px; }
+    .modal {
+      margin-top: 16px;
+      background: var(--card);
+      padding: 14px;
+      border-radius: 12px;
+      display: none;
+    }
+    .modal.open { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">WDL <span>Pharma Studio</span></div>
+    <nav>
+      <button class="active" onclick="showTab('meds', this)">Medicamentos</button>
+      <button onclick="showTab('quiz', this)">Quiz (<span id="qCount">0</span>)</button>
+      <button onclick="showTab('reel', this)">Modo Reel 30s</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- VISTA 1: MEDICAMENTOS -->
+    <section id="meds" class="view active">
+      <div class="controls">
+        <input type="search" id="searchMed" placeholder="Buscar medicamento, clase o uso..." oninput="renderMeds()" />
+        <select id="catFilter" onchange="renderMeds()">
+          <option value="Todas">Todas las categorías</option>
+        </select>
+      </div>
+      <div id="medGrid" class="grid"></div>
+    </section>
+
+    <!-- VISTA 2: QUIZ -->
+    <section id="quiz" class="view">
+      <div class="quiz-box">
+        <div class="stats">
+          <span>Pregunta: <b id="qIdx">1</b>/<b id="qTotal">1</b></span>
+          <span>Aciertos: <b id="score">0</b></span>
+          <span>Racha: <b id="streak">0</b></span>
+        </div>
+        <h3 id="qText">Cargando pregunta...</h3>
+        <div id="qOptions" class="options"></div>
+        <div id="qFeedback" style="min-height:24px; color:var(--accent); font-size:0.92rem;"></div>
+        <div class="controls" style="margin-top:14px;">
+          <button class="primary" onclick="nextQuestion()">Siguiente</button>
+          <button onclick="speakCurrentQuestion()">Leer en voz alta</button>
+          <button onclick="toggleImport()">Cargar mis 200 preguntas</button>
+        </div>
+        <div id="importBox" class="modal">
+          <p style="margin-top:0; font-size:0.88rem; color:var(--muted);">
+            Pega un arreglo JSON con formato: <code>[{"q":"¿...?","o":["A","B","C","D"],"a":0,"e":"Explicación"}]</code>
+          </p>
+          <textarea id="jsonInput" rows="5" style="width:100%;" placeholder='[{"q":"¿Cuál es el antídoto del paracetamol?","o":["N-acetilcisteína","Naloxona","Flumazenil","Atropina"],"a":0,"e":"Repone glutatión hepático."}]'></textarea>
+          <div style="margin-top:8px;">
+            <button class="primary" onclick="loadCustomQuestions()">Importar al quiz</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: MODO REEL 30s -->
+    <section id="reel" class="view">
+      <div class="reel-wrap">
+        <div class="reel-stage">
+          <div>
+            <div class="reel-bar"><div id="reelProgress"></div></div>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:8px;">SECUENCIA EDUCATIVA • 30s</div>
+          </div>
+          <div>
+            <div class="pill-icon" style="margin:0 auto 14px auto; width:74px; height:32px;"></div>
+            <div id="reelCat" class="badge">Categoría</div>
+            <div id="reelName" class="reel-med">Listo para iniciar</div>
+            <div id="reelUse" class="reel-use" style="opacity:0.4;">Presiona Iniciar secuencia para ver un medicamento a la vez con efecto de barrido.</div>
+          </div>
+          <div class="watermark">@Drwilkin • WDL</div>
+        </div>
+        <div class="controls">
+          <button class="primary" onclick="startReel()">Iniciar secuencia 30s</button>
+          <button onclick="stopReel()">Detener</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MEDS = [
+      { n: "Paracetamol", c: "Analgésico / Antipirético", u: "Alivia dolor leve-moderado y baja la fiebre.", m: "Inhibe síntesis de prostaglandinas en SNC." },
+      { n: "Ibuprofeno", c: "AINE", u: "Dolor, fiebre e inflamación.", m: "Inhibe COX-1 y COX-2 de forma reversible." },
+      { n: "Amoxicilina", c: "Antibiótico (Betalactámico)", u: "Infecciones bacterianas respiratorias, óticas y urinarias.", m: "Inhibe la síntesis de la pared celular bacteriana." },
+      { n: "Azitromicina", c: "Antibiótico (Macrólido)", u: "Infecciones respiratorias y atípicas.", m: "Se une a la subunidad 50S e inhibe síntesis proteica." },
+      { n: "Metformina", c: "Antidiabético (Biguanida)", u: "Primera línea en diabetes tipo 2.", m: "Disminuye gluconeogénesis hepática y mejora sensibilidad a insulina." },
+      { n: "Losartán", c: "Antihipertensivo (ARA-II)", u: "Hipertensión arterial y nefroprotección.", m: "Bloquea receptores AT1 de angiotensina II." },
+      { n: "Enalapril", c: "Antihipertensivo (IECA)", u: "Hipertensión e insuficiencia cardíaca.", m: "Inhibe enzima convertidora de angiotensina (ECA)." },
+      { n: "Omeprazol", c: "Gastroprotector (IBP)", u: "Reflujo gastroesofágico y úlcera péptica.", m: "Inhibe la bomba H+/K+ ATPasa en células parietales." },
+      { n: "Atorvastatina", c: "Hipolipemiante (Estatina)", u: "Reduce colesterol LDL y riesgo cardiovascular.", m: "Inhibe la HMG-CoA reductasa." },
+      { n: "Salbutamol", c: "Broncodilatador (Beta-2)", u: "Alivio agudo del broncoespasmo y asma.", m: "Agonista beta-2 adrenérgico de acción corta." },
+      { n: "Furosemida", c: "Diurético de asa", u: "Edema e insuficiencia cardíaca congestiva.", m: "Inhibe el cotransportador Na-K-2Cl en el asa de Henle." },
+      { n: "Warfarina", c: "Anticoagulante", u: "Prevención y tratamiento de trombosis.", m: "Antagoniza la vitamina K (factores II, VII, IX, X)." }
+    ];
+
+    let QUESTIONS = [
+      { q: "¿Cuál es el antídoto específico de la intoxicación por paracetamol?", o: ["N-acetilcisteína", "Naloxona", "Flumazenil", "Atropina"], a: 0, e: "Repone las reservas hepáticas de glutatión." },
+      { q: "¿Qué grupo farmacológico puede causar tos seca como efecto adverso típico?", o: ["IECA (ej. Enalapril)", "ARA-II", "Betabloqueantes", "Estatinas"], a: 0, e: "Por acumulación de bradicinina." },
+      { q: "¿Cuál es la diana del omeprazol?", o: ["Bomba H+/K+ ATPasa", "Receptor H2", "Receptor D2", "COX-2"], a: 0, e: "Inhibe la secreción ácida en células parietales." },
+      { q: "¿Dónde actúa la furosemida?", o: ["Rama ascendente gruesa del asa de Henle", "Túbulo contorneado proximal", "Túbulo colector", "Glomérulo"], a: 0, e: "Bloquea el cotransportador Na-K-2Cl." },
+      { q: "¿Qué enzima inhibe la atorvastatina?", o: ["HMG-CoA reductasa", "Lipasa pancreática", "ECA", "MAO"], a: 0, e: "Reduce la síntesis endógena de colesterol." },
+      { q: "¿Cuál es el mecanismo principal de la amoxicilina?", o: ["Inhibe pared celular bacteriana", "Inhibe subunidad 30S", "Inhibe ADN girasa", "Altera membrana fúngica"], a: 0, e: "Se une a las PBP (penicillin-binding proteins)." }
+    ];
+
+    let qIndex = 0, score = 0, streak = 0, answered = false, reelTimer = null;
+
+    function showTab(id, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (id !== 'reel') stopReel();
+    }
+
+    function initCategories() {
+      const sel = document.getElementById('catFilter');
+      [...new Set(MEDS.map(m => m.c))].forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c; opt.textContent = c;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderMeds() {
+      const q = document.getElementById('searchMed').value.toLowerCase();
+      const cat = document.getElementById('catFilter').value;
+      const grid = document.getElementById('medGrid');
+      const filtered = MEDS.filter(m =>
+        (cat === 'Todas' || m.c === cat) &&
+        (m.n.toLowerCase().includes(q) || m.c.toLowerCase().includes(q) || m.u.toLowerCase().includes(q))
+      );
+      grid.innerHTML = filtered.map(m => `
+        <article class="card">
+          <div class="pill-icon"></div>
+          <span class="badge">${m.c}</span>
+          <h3 style="margin:4px 0 8px;">${m.n}</h3>
+          <p style="margin:0 0 6px; font-size:0.9rem;"><b>Uso:</b> ${m.u}</p>
+          <p style="margin:0; font-size:0.84rem; color:var(--muted);"><b>Mecanismo:</b> ${m.m}</p>
+          <button style="margin-top:10px; width:100%;" onclick="speak('${m.n}. ${m.u}')">Escuchar</button>
+        </article>
+      `).join('');
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = QUESTIONS[qIndex];
+      document.getElementById('qCount').textContent = QUESTIONS.length;
+      document.getElementById('qTotal').textContent = QUESTIONS.length;
+      document.getElementById('qIdx').textContent = qIndex + 1;
+      document.getElementById('qText').textContent = item.q;
+      document.getElementById('qFeedback').textContent = '';
+      document.getElementById('qOptions').innerHTML = item.o.map((opt, idx) =>
+        `<button class="opt" onclick="answer(${idx}, this)">${opt}</button>`
+      ).join('');
+    }
+
+    function answer(idx, btn) {
+      if (answered) return;
+      answered = true;
+      const item = QUESTIONS[qIndex];
+      const buttons = document.querySelectorAll('.opt');
+      if (idx === item.a) {
+        btn.classList.add('correct');
+        score++; streak++;
+        document.getElementById('qFeedback').textContent = 'Correcto. ' + (item.e || '');
+      } else {
+        btn.classList.add('wrong');
+        buttons[item.a]?.classList.add('correct');
+        streak = 0;
+        document.getElementById('qFeedback').textContent = 'Incorrecto. ' + (item.e || '');
+      }
+      document.getElementById('score').textContent = score;
+      document.getElementById('streak').textContent = streak;
+    }
+
+    function nextQuestion() {
+      qIndex = (qIndex + 1) % QUESTIONS.length;
+      renderQuestion();
+    }
+
+    function toggleImport() {
+      document.getElementById('importBox').classList.toggle('open');
+    }
+
+    function loadCustomQuestions() {
+      try {
+        const parsed = JSON.parse(document.getElementById('jsonInput').value);
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error('Formato inválido');
+        QUESTIONS = parsed;
+        qIndex = 0; score = 0; streak = 0;
+        document.getElementById('score').textContent = 0;
+        document.getElementById('streak').textContent = 0;
+        document.getElementById('importBox').classList.remove('open');
+        renderQuestion();
+      } catch (e) {
+        alert('Revisa el formato JSON antes de importar.');
+      }
+    }
+
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'es-ES';
+      speechSynthesis.speak(u);
+    }
+
+    function speakCurrentQuestion() {
+      speak(QUESTIONS[qIndex].q);
+    }
+
+    // Efecto de barrido (whoosh) con Web Audio API
+    function playSweep() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(220, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.22);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.26);
+    }
+
+    function startReel() {
+      stopReel();
+      let step = 0;
+      const totalSteps = 6; // 6 medicamentos x 5s = 30s
+      const showStep = () => {
+        if (step >= totalSteps) {
+          document.getElementById('reelProgress').style.width = '100%';
+          return;
+        }
+        const m = MEDS[step % MEDS.length];
+        document.getElementById('reelCat').textContent = m.c;
+        document.getElementById('reelName').textContent = m.n;
+        document.getElementById('reelUse').style.opacity = '0';
+        document.getElementById('reelProgress').style.width = (((step + 1) / totalSteps) * 100) + '%';
+        playSweep();
+        setTimeout(() => {
+          document.getElementById('reelUse').textContent = m.u;
+          document.getElementById('reelUse').style.opacity = '1';
+          speak(`${m.n}. ${m.u}`);
+        }, 450);
+        step++;
+      };
+      showStep();
+      reelTimer = setInterval(showStep, 5000);
+    }
+
+    function stopReel() {
+      if (reelTimer) { clearInterval(reelTimer); reelTimer = null; }
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+    }
+
+    initCategories();
+    renderMeds();
+    renderQuestion();
+  </script>
+</body>
+</html>
