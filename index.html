@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#05080f"><title>WDL Salud · Cronómetro Gigante 60s</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#05080f;--p:#0f172a;--line:#26354d;--txt:#f8fafc;--muted:#94a3b8}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px Arial}
+header{padding:10px 14px;background:var(--p);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.brand{font-size:17px;font-weight:900}.badge{background:linear-gradient(120deg,#0ea5e9,#10b981);color:#041e18;padding:4px 9px;border-radius:8px;margin-right:8px}
+.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,select,input{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#1e293b;color:var(--txt);font-weight:bold;font-size:13px}
+button{cursor:pointer}button:hover{border-color:#38bdf8}.primary{background:linear-gradient(120deg,#0ea5e9,#10b981);color:#041e18;border:0;font-weight:900}
+.btn-excel{background:linear-gradient(120deg,#f59e0b,#eab308);color:#1e1b4b;border:0;font-weight:900}
+main{display:flex;flex-direction:column;align-items:center;padding:12px;gap:10px}
+.canvas-wrap{width:min(100%,460px);border-radius:20px;overflow:hidden;border:2px solid #38bdf888;box-shadow:0 24px 70px #000e;background:#020617}
+canvas{width:100%;height:auto;display:block;aspect-ratio:9/16}
+.bar{width:min(100%,460px);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--p);border:1px solid var(--line);font-size:12px;font-weight:bold}
+.rec-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:#1e293b;color:#cbd5e1}
+.rec-pill.live{background:#450a0a;color:#fecaca}.rec-dot{width:8px;height:8px;border-radius:50%;background:#64748b}.rec-pill.live .rec-dot{background:#ef4444;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.quick{width:min(100%,460px);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.small{font-size:12px;color:var(--muted);text-align:center}
+#wmText{width:120px;font-weight:normal}
+</style></head><body>
+<header>
+  <div class="brand"><span class="badge">WDL</span>60s Gigante + Voz</div>
+  <div class="controls">
+    <input type="file" id="xlsxFile" accept=".xlsx,.xls" style="display:none">
+    <button class="btn-excel" id="loadXlsxBtn">📂 Cargar Excel ATC</button>
+    <button id="prevBtn">⏮️</button>
+    <button id="nextBtn">⏭️</button>
+    <button id="voiceBtn">🗣️ Voz ON</button>
+    <button id="audioBtn">🔊 Tic ON</button>
+    <input id="wmText" value="Drwilkin" title="Marca de agua flotante">
+    <button class="primary" id="download">⬇️ Descargar 60s</button>
+  </div>
+</header>
+
+<main>
+  <div class="canvas-wrap"><canvas id="cv" width="1080" height="1920"></canvas></div>
+  <div class="bar">
+    <span id="recPill" class="rec-pill"><span class="rec-dot"></span><span id="recLabel">STANDBY</span></span>
+    <span id="itemHud">#1 / 20</span>
+    <span id="timerHud">00 / 60s</span>
+  </div>
+  <div class="quick">
+    <button id="restartBtn">🔄 Reiniciar 60s</button>
+    <button id="pauseBtn">⏸️ Pausar</button>
+  </div>
+  <div class="small" id="status">0–40 s Pregunta + Cronómetro gigante + Voz · 40–60 s Respuesta + Voz.</div>
+</main>
+
+<script>
+(()=>{
+let GUIDE=[
+  {id:1,cat:"Aparato digestivo y metabolismo",q:"¿Dónde actúa acarbose?",a:"Aparato digestivo y metabolismo: Antidiabéticos"},
+  {id:2,cat:"Aparato digestivo y metabolismo",q:"¿Dónde actúa acetylsalicylic acid?",a:"Aparato digestivo y metabolismo: Preparados estomatológicos; Sangre y órganos hematopoyéticos: Antitrombóticos; Sistema nervioso: Analgésicos"},
+  {id:3,cat:"Aparato digestivo y metabolismo",q:"¿Dónde actúa alfacalcidol?",a:"Aparato digestivo y metabolismo: Vitaminas"},
+  {id:4,cat:"Aparato digestivo y metabolismo",q:"¿Dónde actúa acotiamide?",a:"Aparato digestivo y metabolismo: Trastornos funcionales gastrointestinales"},
+  {id:5,cat:"Aparato digestivo y metabolismo",q:"¿Dónde actúa algeldrate?",a:"Aparato digestivo y metabolismo: Trastornos relacionados con la acidez"},
+  {id:6,cat:"Aparato digestivo y metabolismo",q:"¿Dónde actúa albumin tannate?",a:"Aparato digestivo y metabolismo: Antidiarreicos y antiinflamatorios/antiinfecciosos intestinales"},
+  {id:7,cat:"Aparato genitourinario y hormonas sexuales",q:"¿Dónde actúa alfuzosin?",a:"Aparato genitourinario y hormonas sexuales: Urológicos"},
+  {id:8,cat:"Aparato genitourinario y hormonas sexuales",q:"¿Dónde actúa acetohydroxamic acid?",a:"Aparato genitourinario y hormonas sexuales: Urológicos"},
+  {id:9,cat:"Aparato genitourinario y hormonas sexuales",q:"¿Dónde actúa acetic acid?",a:"Aparato genitourinario y hormonas sexuales: Antiinfecciosos y antisépticos ginecológicos; Órganos de los sentidos: Otológicos"},
+  {id:10,cat:"Infecciones (antiinfecciosos sistémicos)",q:"¿Dónde actúa 4-aminosalicylic acid?",a:"Infecciones (antiinfecciosos sistémicos): Antimicobacterianos"},
+  {id:11,cat:"Piel (dermatológicos)",q:"¿Dónde actúa 2-(4-chlorphenoxy)-ethanol?",a:"Piel (dermatológicos): Antifúngicos dermatológicos"},
+  {id:12,cat:"Varios",q:"¿Dónde actúa 13C-urea?",a:"Varios: Agentes de diagnóstico"},
+  {id:13,cat:"Varios",q:"¿Dónde actúa 4-dimethylaminophenol?",a:"Varios: Otros productos terapéuticos"},
+  {id:14,cat:"Aparato digestivo y metabolismo",q:"¿Dónde actúa ademetionine?",a:"Aparato digestivo y metabolismo: Otros del aparato digestivo y metabolismo"},
+  {id:15,cat:"Aparato digestivo y metabolismo",q:"¿Dónde actúa agalsidase alfa?",a:"Aparato digestivo y metabolismo: Otros del aparato digestivo y metabolismo"},
+  {id:16,cat:"Aparato digestivo y metabolismo",q:"¿Dónde actúa albiglutide?",a:"Aparato digestivo y metabolismo: Antidiabéticos"},
+  {id:17,cat:"Aparato digestivo y metabolismo",q:"¿Dónde actúa adrenalone?",a:"Aparato digestivo y metabolismo: Preparados estomatológicos; Sangre y órganos hematopoyéticos: Antihemorrágicos"},
+  {id:18,cat:"Aparato digestivo y metabolismo",q:"¿Dónde actúa acetarsol?",a:"Aparato digestivo y metabolismo: Antidiarreicos; Aparato genitourinario: Antiinfecciosos ginecológicos; Parásitos: Antiprotozoarios"},
+  {id:19,cat:"Aparato digestivo y metabolismo",q:"¿Dónde actúa acetohexamide?",a:"Aparato digestivo y metabolismo: Antidiabéticos"},
+  {id:20,cat:"Aparato digestivo y metabolismo",q:"¿Dónde actúa acetoxolone?",a:"Aparato digestivo y metabolismo: Trastornos relacionados con la acidez"}
+];
+
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d',{alpha:false});
+const W=1080,H=1920,D=60,A_START=40;
+let idx=0,t=0,playing=true,audioOn=true,voiceOn=true,last=0,lastSecTick=-1,lastStage=-1;
+let ac=null,recDest=null,recording=false,rec=null,recStartMs=0;
+
+function say(s){$('status').textContent=s;}
+function current(){return GUIDE[idx]||GUIDE[0];}
+
+async function ensureAudio(){
+  if(!ac){
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return null;
+    ac=new Ctx();recDest=ac.createMediaStreamDestination();
+    const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440;g.gain.value=0.0001;o.connect(g);g.connect(recDest);o.start();
+  }
+  if(ac.state==='suspended'){try{await ac.resume();}catch{}}
+  return ac;
+}
+function routeAudio(node){node.connect(ac.destination);if(recording&&recDest)node.connect(recDest);}
+function tone(freq,dur,type='triangle',peak=0.28,delay=0){
+  if(!audioOn||!ac)return;
+  try{
+    const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+delay;
+    o.type=type;o.frequency.setValueAtTime(freq,n);
+    g.gain.setValueAtTime(0.001,n);g.gain.linearRampToValueAtTime(peak,n+0.01);
+    g.gain.exponentialRampToValueAtTime(0.001,n+dur);
+    o.connect(g);routeAudio(g);o.start(n);o.stop(n+dur+0.02);
+  }catch{}
+}
+function tickSound(rem){
+  if(rem<=5&&rem>0){tone(1050,0.09,'square',0.35,0);tone(1420,0.08,'triangle',0.26,0.12);}
+  else if(rem>0){tone(rem%2===0?780:660,0.05,'triangle',0.18,0);}
+}
+function bellReveal(){tone(880,0.18,'triangle',0.42,0);tone(1320,0.32,'sine',0.42,0.10);tone(1760,0.45,'triangle',0.32,0.20);}
+
+function speak(text){
+  if(!voiceOn||!('speechSynthesis' in window))return;
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='es-DO';u.rate=0.98;u.pitch=1.0;u.volume=1.0;
+    const vs=window.speechSynthesis.getVoices();
+    const es=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('es'));
+    if(es)u.voice=es;
+    window.speechSynthesis.speak(u);
+  }catch{}
+}
+
+function rr(x,y,w,h,r,fill,stroke,lw=4){
+  c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);
+  c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}
+}
+function layoutLines(text,maxW,size){
+  c.font=`900 ${size}px Arial`;const lines=[];
+  for(const p of (text||'').split(/\n+/)){
+    const words=p.trim().split(/\s+/).filter(Boolean);let line='';
+    for(const w of words){const q=line?line+' '+w:w;if(c.measureText(q).width>maxW&&line){lines.push(line);line=w;}else line=q;}
+    if(line)lines.push(line);
+  }
+  return lines;
+}
+function fitText(text,x,y,maxW,boxH,pref,min,color){
+  let size=pref,lines=layoutLines(text,maxW,size);
+  while(size>min&&lines.length*size*1.26>boxH){size-=3;lines=layoutLines(text,maxW,size);}
+  const step=size*1.26,sy=y+Math.max(0,(boxH-lines.length*step)/2)+size*0.82;
+  c.font=`900 ${size}px Arial`;c.fillStyle=color;c.textAlign='center';
+  lines.forEach((l,i)=>{if(sy+i*step<=y+boxH+14)c.fillText(l,x+maxW/2,sy+i*step);});
+}
+
+function drawGiantTimer(cx,cy,r,sec,total){
+  const rem=Math.max(0,Math.ceil(total-sec));
+  const frac=Math.max(0,Math.min(1,sec/total));
+  const urgent=rem<=5&&sec<A_START;
+  const col=sec>=A_START?'#10b981':(urgent?'#ef4444':(rem<=15?'#f59e0b':'#38bdf8'));
+
+  c.save();
+  // Aro exterior brillante
+  c.beginPath();c.arc(cx,cy,r+20,0,Math.PI*2);c.fillStyle='rgba(2,6,23,.88)';c.fill();
+  c.lineWidth=32;c.strokeStyle='#1e293b';c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();
+  c.lineWidth=32;c.lineCap='round';c.strokeStyle=col;
+  c.shadowColor=col;c.shadowBlur=urgent?36:18;
+  c.beginPath();c.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*frac);c.stroke();
+  c.shadowBlur=0;
+
+  // Número gigante
+  const pulse=urgent?(1+0.12*Math.sin(sec*18)):1;
+  c.translate(cx,cy);c.scale(pulse,pulse);
+  c.fillStyle='#ffffff';c.font='900 132px Arial';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(String(rem).padStart(2,'0'),0,-12);
+  c.fillStyle=col;c.font='900 32px Arial';
+  c.fillText(sec>=A_START?'RESPUESTA':'SEGUNDOS',0,72);
+  c.restore();
+}
+
+function drawCanvas(){
+  const sec=Math.min(D,t),stage=sec<A_START?0:1,item=current();
+  const sInt=Math.floor(sec);
+
+  if(sInt!==lastSecTick){
+    lastSecTick=sInt;
+    if(playing&&stage===0)tickSound(Math.max(0,A_START-sInt));
+  }
+  if(stage!==lastStage){
+    lastStage=stage;
+    if(playing){
+      if(stage===0)speak(item.q);
+      if(stage===1){bellReveal();speak('Respuesta: '+item.a);}
+    }
+  }
+
+  // Fondo colorido degradado
+  const bg=c.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,'#1e1b4b');bg.addColorStop(0.5,'#0f172a');bg.addColorStop(1,'#064e3b');
+  c.fillStyle=bg;c.fillRect(0,0,W,H);
+
+  // Barra de progreso 60s
+  rr(36,34,W-72,26,13,'#020617','#38bdf8',3);
+  const barG=c.createLinearGradient(36,0,W-36,0);
+  barG.addColorStop(0,'#38bdf8');barG.addColorStop(0.5,'#f59e0b');barG.addColorStop(1,'#10b981');
+  rr(40,38,(W-80)*Math.min(1,sec/D),18,9,barG);
+
+  // Título superior del sistema
+  c.fillStyle='#fde047';c.font='900 34px Arial';c.textAlign='center';
+  c.fillText(item.cat.toUpperCase().slice(0,40),W/2,118);
+
+  if(stage===0){
+    // PREGUNTA GIGANTE
+    rr(36,158,W-72,720,34,'rgba(12,21,36,.94)','#38bdf8',7);
+    c.fillStyle='#38bdf8';c.font='900 34px Arial';
+    c.fillText('PREGUNTA (P1)',W/2,226);
+    fitText(item.q,76,258,W-152,580,92,46,'#ffffff');
+
+    // CRONÓMETRO GIGANTE
+    drawGiantTimer(W/2,1300,255,sec,A_START);
+  }else{
+    // PREGUNTA ARRIBA
+    rr(36,158,W-72,300,28,'rgba(12,21,36,.90)','#38bdf8',5);
+    fitText(item.q,72,186,W-144,244,54,32,'#cbd5e1');
+
+    // RESPUESTA GIGANTE
+    rr(36,492,W-72,820,34,'rgba(2,44,34,.95)','#10b981',8);
+    c.fillStyle='#34d399';c.font='900 38px Arial';
+    c.fillText('✅ RESPUESTA CORRECTA (R2)',W/2,572);
+    fitText(item.a,76,612,W-152,650,82,40,'#fef9c3');
+
+    // CRONÓMETRO FINAL (40-60s)
+    drawGiantTimer(W/2,1555,155,sec,D);
+  }
+
+  // Viñeta roja en los últimos 5 segundos
+  if(stage===0&&sec>=A_START-5){
+    const pulse=0.20+0.25*Math.abs(Math.sin(sec*12));
+    const rg=c.createRadialGradient(W/2,H/2,W*0.25,W/2,H/2,H*0.62);
+    rg.addColorStop(0,'rgba(239,68,68,0)');rg.addColorStop(1,`rgba(239,68,68,${pulse.toFixed(3)})`);
+    c.fillStyle=rg;c.fillRect(0,0,W,H);
+  }
+
+  // MARCA DE AGUA FLOTANTE
+  const wm=($('wmText').value||'Drwilkin').trim();
+  const wx=W*(0.5+0.26*Math.sin(sec*0.48));
+  const wy=H*(0.50+0.24*Math.cos(sec*0.35));
+  c.save();c.translate(wx,wy);c.rotate(-0.12);c.globalAlpha=0.30;
+  c.font='900 72px Arial';c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle='#f8fafc';c.fillText(wm,0,0);
+  c.lineWidth=3;c.strokeStyle='#38bdf8';c.strokeText(wm,0,0);
+  c.restore();
+
+  $('itemHud').textContent=`#${idx+1} / ${GUIDE.length}`;
+  $('timerHud').textContent=`${String(Math.min(D,Math.floor(sec))).padStart(2,'0')} / ${D}s`;
+}
+
+function loop(now){
+  const dt=last?Math.min(0.05,(now-last)/1000):0;last=now;
+  if(recording){
+    const el=(performance.now()-recStartMs)/1000;t=Math.min(D,el);
+    if(el>=D&&rec&&rec.state==='recording'){try{rec.requestData();}catch{}try{rec.stop();}catch{}}
+  }else if(playing){
+    t+=dt;if(t>=D){t=0;lastSecTick=-1;lastStage=-1;}
+  }
+  drawCanvas();requestAnimationFrame(loop);
+}
+
+function restart(){t=0;lastSecTick=-1;lastStage=-1;if(voiceOn)window.speechSynthesis.cancel();drawCanvas();}
+$('restartBtn').onclick=()=>{playing=true;$('pauseBtn').textContent='⏸️ Pausar';restart();};
+$('pauseBtn').onclick=()=>{playing=!playing;$('pauseBtn').textContent=playing?'⏸️ Pausar':'▶️ Seguir';if(!playing&&window.speechSynthesis)window.speechSynthesis.cancel();};
+$('prevBtn').onclick=()=>{idx=(idx-1+GUIDE.length)%GUIDE.length;restart();};
+$('nextBtn').onclick=()=>{idx=(idx+1)%GUIDE.length;restart();};
+$('voiceBtn').onclick=()=>{voiceOn=!voiceOn;$('voiceBtn').textContent=voiceOn?'🗣️ Voz ON':'🔇 Voz OFF';if(!voiceOn&&window.speechSynthesis)window.speechSynthesis.cancel();};
+$('audioBtn').onclick=async()=>{audioOn=!audioOn;$('audioBtn').textContent=audioOn?'🔊 Tic ON':'🔇 Tic OFF';if(audioOn){await ensureAudio();tickSound(10);}};
+
+$('loadXlsxBtn').onclick=()=>$('xlsxFile').click();
+$('xlsxFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    say('Cargando Excel ATC...');
+    const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+    const sName=wb.SheetNames.includes('P1-R2')?'P1-R2':wb.SheetNames[0];
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[sName],{defval:''});
+    const parsed=[];
+    rows.forEach((r,i)=>{
+      const q=String(r.P1||r.p1||Object.values(r)[0]||'').trim();
+      const a=String(r.R2||r.r2||Object.values(r)[1]||'').trim();
+      if(q&&a)parsed.push({id:i+1,cat:a.includes(':')?a.split(':')[0].trim():'ATC',q,a});
+    });
+    if(parsed.length){GUIDE=parsed;idx=0;restart();say(`✅ Cargadas ${parsed.length} preguntas.`);}
+  }catch{say('Error al leer el archivo Excel.');}
+};
+
+function saveBlob(blob,name){
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),12000);
+}
+$('download').onclick=async()=>{
+  if(recording&&rec&&rec.state==='recording'){try{rec.stop();}catch{}return;}
+  await ensureAudio();
+  const stream=cv.captureStream(30),tracks=[...stream.getVideoTracks()];
+  if(audioOn&&recDest&&recDest.stream.getAudioTracks().length)tracks.push(...recDest.stream.getAudioTracks());
+  const mimes=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'];
+  const mime=(MediaRecorder.isTypeSupported&&mimes.find(m=>MediaRecorder.isTypeSupported(m)))||'';
+  const chunks=[];
+  rec=mime?new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:6500000}):new MediaRecorder(new MediaStream(tracks));
+  recording=true;playing=true;restart();recStartMs=performance.now();last=recStartMs;
+  $('recPill').classList.add('live');$('recLabel').textContent='REC LIVE';$('download').textContent='⏹️ Detener';
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  rec.onstop=()=>{
+    recording=false;$('recPill').classList.remove('live');$('recLabel').textContent='STANDBY';$('download').textContent='⬇️ Descargar 60s';
+    const ext=mime.includes('mp4')?'mp4':'webm';
+    saveBlob(new Blob(chunks,{type:mime||'video/webm'}),`WDL-ATC-#${idx+1}-60s.${ext}`);
+    say(`Descargado video 60s (.${ext})`);
+  };
+  rec.start(250);say('Grabando 60s...');
+};
+
+requestAnimationFrame(loop);
+})();
+</script></body></html>
