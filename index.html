@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#05080f">
+<title>WDL Quiz Flash · Creador de Reels 30s</title>
+<style>
+:root{--bg:#05080f;--panel:#0f172a;--card:#172236;--line:#26354d;--txt:#f8fafc;--muted:#94a3b8}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#1e1b4b,#05080f 65%);color:var(--txt);font:14px Arial,sans-serif}
+header{padding:12px 16px;background:rgba(15,23,42,.95);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-size:17px;font-weight:900}
+.badge{background:linear-gradient(120deg,#ec4899,#f59e0b,#38bdf8);color:#05080f;padding:4px 10px;border-radius:8px;margin-right:8px}
+.layout{max-width:1280px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(290px,420px) 1fr;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.box{background:#020617;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+label{font-size:11px;color:#38bdf8;font-weight:bold;text-transform:uppercase}
+input,textarea,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--txt);font:13px Arial,sans-serif}
+textarea{min-height:58px;resize:vertical}
+button{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#1e293b;color:var(--txt);font-weight:bold;cursor:pointer}
+button:hover{border-color:#38bdf8}
+.primary{background:linear-gradient(120deg,#0ea5e9,#10b981,#f59e0b);color:#04101a;border:0;font-weight:900}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:10px}
+.canvas-wrap{width:min(100%,390px);border-radius:20px;overflow:hidden;border:2px solid #38bdf888;box-shadow:0 22px 60px #000d;background:#020617}
+canvas{width:100%;height:auto;display:block;aspect-ratio:9/16}
+.hud{width:min(100%,390px);display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:bold}
+.rec-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:#1e293b;color:#cbd5e1}
+.rec-pill.live{background:#450a0a;color:#fecaca}
+.dot{width:8px;height:8px;border-radius:50%;background:#64748b}
+.rec-pill.live .dot{background:#ef4444;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.small{font-size:12px;color:var(--muted);line-height:1.35}
+.status{color:#34d399;font-size:12px;font-weight:bold;text-align:center}
+@media(max-width:850px){.layout{grid-template-columns:1fr;padding:10px}.canvas-wrap,.hud{width:min(100%,350px)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="badge">WDL</span>Quiz Flash · Reels 30s</div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap">
+    <button id="voiceBtn">🗣️ Voz ON</button>
+    <button id="soundBtn">🔊 Tic ON</button>
+    <button id="restartBtn">🔄 Reiniciar</button>
+    <button class="primary" id="downloadBtn">⬇️ Descargar Reel 30s</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel">
+    <div class="box">
+      <label>Configuración del Reel</label>
+      <input id="hookTitle" value="¿Aprobarías este reto de 3 preguntas?">
+      <div class="grid2">
+        <select id="theme">
+          <option value="neon">Tema: Neón Cyberpunk</option>
+          <option value="med">Tema: Salud Esmeralda</option>
+          <option value="fire">Tema: Fuego Viral</option>
+        </select>
+        <input id="wmText" value="Drwilkin" placeholder="Marca de agua">
+      </div>
+    </div>
+
+    <div class="box">
+      <label>Ronda 1 (0–10 s)</label>
+      <input id="q1" value="¿Cuál es el antídoto específico del paracetamol?">
+      <input id="a1" value="N-acetilcisteína (más eficaz en las primeras 8 horas).">
+    </div>
+
+    <div class="box">
+      <label>Ronda 2 (10–20 s)</label>
+      <input id="q2" value="¿Qué vitamina previene los defectos del tubo neural?">
+      <input id="a2" value="Ácido fólico (0.4 mg diarios antes y en el embarazo).">
+    </div>
+
+    <div class="box">
+      <label>Ronda 3 (20–30 s)</label>
+      <input id="q3" value="¿Qué par craneal es el nervio vago?">
+      <input id="a3" value="El décimo par craneal (X).">
+    </div>
+
+    <div class="box">
+      <label>Copy listo para Instagram / TikTok</label>
+      <textarea id="copyBox" readonly>¿Cuántas acertaste de 3? 👇 Déjalo en los comentarios sin hacer trampa. Sígueme para más retos rápidos. #salud #medicina #quiz #aprenderentiktok #reelseducativos #drwilkin</textarea>
+      <button id="copyBtn">📋 Copiar descripción + hashtags</button>
+    </div>
+
+    <div class="status" id="status">Listo · 3 rondas de 10s (6s pensar + 4s respuesta).</div>
+  </section>
+
+  <section class="stage">
+    <div class="canvas-wrap"><canvas id="cv" width="1080" height="1920"></canvas></div>
+    <div class="hud">
+      <span id="recPill" class="rec-pill"><span class="dot"></span><span id="recLabel">STANDBY</span></span>
+      <span id="roundHud">Ronda 1 / 3</span>
+      <span id="timerHud">00 / 30s</span>
+    </div>
+    <div class="small">Formato vertical 1080×1920 · Exporta en MP4/WebM con sonido de cronómetro.</div>
+  </section>
+</main>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d',{alpha:false});
+const W=1080,H=1920,TOTAL=30,ROUND_DUR=10,THINK_DUR=6;
+const THEMES={
+  neon:{bg1:'#1e1b4b',bg2:'#0f172a',bg3:'#4c1d95',accent:'#38bdf8',ok:'#10b981',title:'#fde047'},
+  med:{bg1:'#064e3b',bg2:'#022c22',bg3:'#0f172a',accent:'#34d399',ok:'#fde047',title:'#a7f3d0'},
+  fire:{bg1:'#450a0a',bg2:'#1c1917',bg3:'#7c2d12',accent:'#f97316',ok:'#22c55e',title:'#fde047'}
+};
+
+let t=0,last=0,playing=true,soundOn=true,voiceOn=true,lastTick=-1,lastPhaseKey='';
+let ac=null,recDest=null,recording=false,rec=null,recStart=0;
+
+function say(msg){$('status').textContent=msg;}
+function getRounds(){
+  return[
+    {q:$('q1').value,a:$('a1').value},
+    {q:$('q2').value,a:$('a2').value},
+    {q:$('q3').value,a:$('a3').value}
+  ];
+}
+async function ensureAudio(){
+  if(!ac){
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    ac=new Ctx();recDest=ac.createMediaStreamDestination();
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.frequency.value=440;g.gain.value=0.0001;o.connect(g);g.connect(recDest);o.start();
+  }
+  if(ac.state==='suspended'){try{await ac.resume();}catch{}}
+}
+function tone(freq,dur,type='triangle',peak=0.25,delay=0){
+  if(!soundOn||!ac)return;
+  try{
+    const o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime+delay;
+    o.type=type;o.frequency.setValueAtTime(freq,now);
+    g.gain.setValueAtTime(0.001,now);g.gain.linearRampToValueAtTime(peak,now+0.01);
+    g.gain.exponentialRampToValueAtTime(0.001,now+dur);
+    o.connect(g);g.connect(ac.destination);if(recording&&recDest)g.connect(recDest);
+    o.start(now);o.stop(now+dur+0.02);
+  }catch{}
+}
+function speak(txt){
+  if(!voiceOn||!('speechSynthesis' in window))return;
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(txt);
+    u.lang='es-DO';u.rate=1.02;u.volume=1;
+    const vs=window.speechSynthesis.getVoices();
+    const es=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('es'));
+    if(es)u.voice=es;
+    window.speechSynthesis.speak(u);
+  }catch{}
+}
+
+function rr(x,y,w,h,r,fill,stroke,lw=4){
+  c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);
+  c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}
+}
+function layoutLines(text,maxW,size){
+  c.font=`900 ${size}px Arial`;const lines=[];
+  for(const p of (text||'').split(/\n+/)){
+    const words=p.trim().split(/\s+/).filter(Boolean);let line='';
+    for(const w of words){const q=line?line+' '+w:w;if(c.measureText(q).width>maxW&&line){lines.push(line);line=w;}else line=q;}
+    if(line)lines.push(line);
+  }
+  return lines;
+}
+function fitText(text,x,y,maxW,boxH,pref,min,color){
+  let size=pref,lines=layoutLines(text,maxW,size);
+  while(size>min&&lines.length*size*1.25>boxH){size-=3;lines=layoutLines(text,maxW,size);}
+  const step=size*1.25,sy=y+Math.max(0,(boxH-lines.length*step)/2)+size*0.82;
+  c.font=`900 ${size}px Arial`;c.fillStyle=color;c.textAlign='center';
+  lines.forEach((l,i)=>{if(sy+i*step<=y+boxH+12)c.fillText(l,x+maxW/2,sy+i*step);});
+}
+
+function draw(){
+  const sec=Math.min(TOTAL,t),rIdx=Math.min(2,Math.floor(sec/ROUND_DUR));
+  const rSec=sec-rIdx*ROUND_DUR,isAnswer=rSec>=THINK_DUR;
+  const th=THEMES[$('theme').value]||THEMES.neon;
+  const item=getRounds()[rIdx];
+
+  const tick=Math.floor(sec);
+  if(tick!==lastTick){
+    lastTick=tick;
+    if(playing&&!isAnswer){
+      const rem=Math.ceil(THINK_DUR-rSec);
+      tone(rem<=2?1020:720,0.06,'triangle',rem<=2?0.32:0.18,0);
+    }
+  }
+  const pKey=`${rIdx}-${isAnswer?1:0}`;
+  if(pKey!==lastPhaseKey){
+    lastPhaseKey=pKey;
+    if(playing){
+      if(!isAnswer)speak(item.q);
+      else{tone(880,0.14,'triangle',0.32,0);tone(1320,0.28,'sine',0.32,0.09);speak('Correcto: '+item.a);}
+    }
+  }
+
+  // Fondo degradado
+  const bg=c.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,th.bg1);bg.addColorStop(0.5,th.bg2);bg.addColorStop(1,th.bg3);
+  c.fillStyle=bg;c.fillRect(0,0,W,H);
+
+  // Barra global de 30s
+  rr(42,36,W-84,22,11,'#020617',th.accent,2);
+  rr(46,40,(W-92)*(sec/TOTAL),14,7,th.title);
+
+  // Gancho superior
+  fitText($('hookTitle').value,50,86,W-100,120,52,32,th.title);
+
+  // Indicador de rondas 1-2-3
+  for(let i=0;i<3;i++){
+    const bx=W/2-210+i*150;
+    const active=i===rIdx;
+    rr(bx,228,120,54,27,active?th.accent:'#1e293b',active?'#ffffff':'#475569',active?4:2);
+    c.fillStyle=active?'#020617':'#94a3b8';c.font='900 26px Arial';c.textAlign='center';
+    c.fillText(`${i+1}/3`,bx+60,264);
+  }
+
+  // Tarjeta Pregunta
+  rr(42,316,W-84,620,34,'rgba(12,21,36,.92)',th.accent,7);
+  c.fillStyle=th.accent;c.font='900 32px Arial';c.textAlign='center';
+  c.fillText(`PREGUNTA ${rIdx+1}`,W/2,386);
+  fitText(item.q,82,420,W-164,470,76,40,'#ffffff');
+
+  // Zona inferior: Cronómetro o Respuesta
+  if(!isAnswer){
+    const rem=Math.max(0,Math.ceil(THINK_DUR-rSec));
+    const frac=Math.max(0,Math.min(1,rSec/THINK_DUR));
+    const urgent=rem<=2;
+    const col=urgent?'#ef4444':th.title;
+
+    const cx=W/2,cy=1310,rad=210;
+    c.save();
+    c.beginPath();c.arc(cx,cy,rad+16,0,Math.PI*2);c.fillStyle='rgba(2,6,23,.88)';c.fill();
+    c.lineWidth=28;c.strokeStyle='#1e293b';c.beginPath();c.arc(cx,cy,rad,0,Math.PI*2);c.stroke();
+    c.lineWidth=28;c.lineCap='round';c.strokeStyle=col;
+    c.beginPath();c.arc(cx,cy,rad,-Math.PI/2,-Math.PI/2+Math.PI*2*frac);c.stroke();
+    c.fillStyle='#ffffff';c.font='900 130px Arial';c.textAlign='center';c.textBaseline='middle';
+    c.fillText(String(rem),cx,cy-10);
+    c.fillStyle=col;c.font='900 30px Arial';c.fillText('PIENSA',cx,cy+72);
+    c.restore();
+  }else{
+    rr(42,980,W-84,610,34,'rgba(2,44,34,.95)',th.ok,8);
+    c.fillStyle=th.ok;c.font='900 36px Arial';c.textAlign='center';
+    c.fillText('✅ RESPUESTA',W/2,1060);
+    fitText(item.a,82,1100,W-164,440,70,38,'#fef9c3');
+  }
+
+  // Marca de agua flotante
+  const wm=($('wmText').value||'Drwilkin').trim();
+  const wx=W*(0.5+0.26*Math.sin(sec*0.55)),wy=H*(0.52+0.22*Math.cos(sec*0.38));
+  c.save();c.translate(wx,wy);c.rotate(-0.12);c.globalAlpha=0.28;
+  c.font='900 66px Arial';c.textAlign='center';c.fillStyle='#f8fafc';c.fillText(wm,0,0);
+  c.restore();
+
+  // Pie de llamada a la acción
+  c.fillStyle='#cbd5e1';c.font='900 30px Arial';c.textAlign='center';
+  c.fillText('💬 Comenta cuántas acertaste',W/2,H-130);
+
+  $('roundHud').textContent=`Ronda ${rIdx+1} / 3`;
+  $('timerHud').textContent=`${String(Math.min(TOTAL,Math.floor(sec))).padStart(2,'0')} / ${TOTAL}s`;
+}
+
+function loop(now){
+  const dt=last?Math.min(0.05,(now-last)/1000):0;last=now;
+  if(recording){
+    const el=(performance.now()-recStart)/1000;t=Math.min(TOTAL,el);
+    if(el>=TOTAL&&rec&&rec.state==='recording'){try{rec.requestData();}catch{}try{rec.stop();}catch{}}
+  }else if(playing){
+    t+=dt;if(t>=TOTAL){t=0;lastTick=-1;lastPhaseKey='';}
+  }
+  draw();requestAnimationFrame(loop);
+}
+
+$('restartBtn').onclick=()=>{t=0;lastTick=-1;lastPhaseKey='';if(voiceOn)window.speechSynthesis.cancel();};
+$('soundBtn').onclick=async()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 Tic ON':'🔇 Tic OFF';if(soundOn){await ensureAudio();tone(720,0.08);}};
+$('voiceBtn').onclick=()=>{voiceOn=!voiceOn;$('voiceBtn').textContent=voiceOn?'🗣️ Voz ON':'🔇 Voz OFF';if(!voiceOn)window.speechSynthesis.cancel();};
+$('copyBtn').onclick=()=>{navigator.clipboard.writeText($('copyBox').value);say('✅ Descripción y hashtags copiados.');};
+
+$('downloadBtn').onclick=async()=>{
+  if(recording&&rec&&rec.state==='recording'){try{rec.stop();}catch{}return;}
+  await ensureAudio();
+  const stream=cv.captureStream(30),tracks=[...stream.getVideoTracks()];
+  if(soundOn&&recDest&&recDest.stream.getAudioTracks().length)tracks.push(...recDest.stream.getAudioTracks());
+  const mimes=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'];
+  const mime=(MediaRecorder.isTypeSupported&&mimes.find(m=>MediaRecorder.isTypeSupported(m)))||'';
+  const chunks=[];
+  rec=mime?new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:6500000}):new MediaRecorder(new MediaStream(tracks));
+  recording=true;t=0;lastTick=-1;lastPhaseKey='';recStart=performance.now();last=recStart;
+  $('recPill').classList.add('live');$('recLabel').textContent='REC LIVE';$('downloadBtn').textContent='⏹️ Detener';
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  rec.onstop=()=>{
+    recording=false;$('recPill').classList.remove('live');$('recLabel').textContent='STANDBY';$('downloadBtn').textContent='⬇️ Descargar Reel 30s';
+    const ext=mime.includes('mp4')?'mp4':'webm';
+    const url=URL.createObjectURL(new Blob(chunks,{type:mime||'video/webm'}));
+    const a=document.createElement('a');a.href=url;a.download=`WDL-Quiz-Flash-30s.${ext}`;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),12000);
+    say(`✅ Descargado: WDL-Quiz-Flash-30s.${ext}`);
+  };
+  rec.start(250);say('Grabando Reel de 30s...');
+};
+
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
