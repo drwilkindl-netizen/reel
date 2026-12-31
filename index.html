@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b0f19">
+<title>WDL Reels · 500 Preguntas ATC</title>
+<style>
+:root{
+  --bg:#0b0f19;
+  --glass:rgba(15,23,42,.82);
+  --line:rgba(255,255,255,.14);
+  --txt:#f8fafc;
+  --muted:#cbd5e1;
+  --accent:#38bdf8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  width:100%;height:100%;
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+.fullscreen-stage{
+  position:relative;
+  width:100vw;
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(circle at center,#1e293b 0%,#05080f 100%);
+}
+canvas{
+  height:100vh;
+  width:auto;
+  max-width:100vw;
+  aspect-ratio:9/16;
+  display:block;
+  object-fit:contain;
+  box-shadow:0 0 80px rgba(0,0,0,.8);
+}
+.floating-bar{
+  position:fixed;
+  top:14px;
+  right:14px;
+  z-index:30;
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+.fab{
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  background:var(--glass);
+  border:1px solid var(--line);
+  color:var(--txt);
+  padding:9px 13px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  transition:transform .15s,background .2s;
+}
+.fab:hover{background:rgba(30,41,59,.95);transform:translateY(-1px)}
+.fab.rec{background:#dc2626;border-color:#f87171;color:#fff}
+.fab.primary{background:linear-gradient(120deg,#0ea5e9,#10b981);color:#041e18;border:0}
+.mini-hud{
+  position:fixed;
+  bottom:16px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:25;
+  backdrop-filter:blur(10px);
+  background:rgba(2,6,23,.65);
+  border:1px solid var(--line);
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:600;
+  color:var(--muted);
+  display:flex;
+  gap:10px;
+  align-items:center;
+  white-space:nowrap;
+}
+.drawer{
+  position:fixed;
+  top:0;right:0;
+  width:min(92vw,400px);
+  height:100vh;
+  z-index:40;
+  background:rgba(11,15,25,.95);
+  backdrop-filter:blur(18px);
+  border-left:1px solid var(--line);
+  padding:18px 16px;
+  overflow-y:auto;
+  transform:translateX(100%);
+  transition:transform .28s cubic-bezier(.22,1,.36,1);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.drawer-head h2{font-size:16px;font-weight:800}
+.field{display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.04);padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.08)}
+label{font-size:11px;color:#7dd3fc;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+input,select,textarea{
+  width:100%;
+  padding:9px 10px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(15,23,42,.9);
+  color:#fff;
+  font-size:13px;
+  outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:60px;resize:vertical}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{
+  padding:10px;border-radius:10px;border:1px solid var(--line);
+  background:#1e293b;color:#fff;font-weight:700;cursor:pointer;
+}
+.btn.ok{background:linear-gradient(120deg,#0ea5e9,#10b981);color:#041e18;border:0}
+.info-badge{font-size:11px;color:#34d399;font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="fullscreen-stage">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+</div>
+
+<div class="floating-bar">
+  <button class="fab" id="randomSetBtn" title="Cargar 3 preguntas nuevas al azar de las 500">🎲 Azar (500)</button>
+  <button class="fab" id="voiceBtn">Voz ON</button>
+  <button class="fab" id="soundBtn">Tic ON</button>
+  <button class="fab" id="restartBtn">↻</button>
+  <button class="fab primary" id="downloadBtn">Grabar 30s</button>
+  <button class="fab" id="openDrawerBtn">⚙️ Editar</button>
+</div>
+
+<div class="mini-hud">
+  <span id="roundHud">Pregunta 1 de 3</span>
+  <span>•</span>
+  <span id="timerHud">00 / 30s</span>
+  <span>•</span>
+  <span id="bankHud">Banco: 500</span>
+</div>
+
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h2>Editar Reel · 500 Preguntas</h2>
+    <button class="fab" id="closeDrawerBtn">Cerrar ✕</button>
+  </div>
+
+  <div class="field">
+    <label>Banco integrado (500 preguntas ATC)</label>
+    <div class="info-badge" id="bankStatus">500 preguntas con respuestas completas listas.</div>
+    <div class="btn-row">
+      <button class="btn ok" id="pickRandom3">🎲 3 al azar</button>
+      <button class="btn" id="next3Btn">⏭ Siguientes 3</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Título principal</label>
+    <input id="hookTitle" value="¿Aprobarías este reto de medicamentos?">
+  </div>
+
+  <div class="field">
+    <label>Estilo visual y marca de agua</label>
+    <div class="btn-row">
+      <select id="theme">
+        <option value="emerald">Salud Esmeralda</option>
+        <option value="ocean">Azul Clínico</option>
+        <option value="sunset">Ámbar Cálido</option>
+      </select>
+      <input id="wmText" value="Drwilkin" placeholder="Marca de agua">
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Pregunta 1 (0–10 s)</label>
+    <input id="q1">
+    <textarea id="a1"></textarea>
+  </div>
+
+  <div class="field">
+    <label>Pregunta 2 (10–20 s)</label>
+    <input id="q2">
+    <textarea id="a2"></textarea>
+  </div>
+
+  <div class="field">
+    <label>Pregunta 3 (20–30 s)</label>
+    <input id="q3">
+    <textarea id="a3"></textarea>
+  </div>
+
+  <div class="field">
+    <label>Texto para publicar</label>
+    <textarea id="copyBox" readonly>¿Cuántas acertaste de 3? Déjalo en los comentarios 👇 Sígueme para más retos de farmacología y salud. #salud #medicina #farmacologia #quiz #drwilkin</textarea>
+    <button class="btn ok" id="copyBtn">Copiar descripción</button>
+  </div>
+</aside>
+
+<script>
+(()=>{
+// BANCO INTEGRADO DE 500 PREGUNTAS Y RESPUESTAS COMPLETAS (Clasificación ATC)
+const BANK = [{"q": "¿Dónde actúa (2-benzhydryloxyethyl)diethyl-methylammonium iodide?", "a": "Aparato digestivo y metabolismo: Trastornos funcionales gastrointestinales"}, {"q": "¿Dónde actúa acarbose?", "a": "Aparato digestivo y metabolismo: Antidiabéticos"}, {"q": "¿Dónde actúa acetarsol?", "a": "Aparato digestivo y metabolismo: Antidiarreicos y antiinflamatorios/antiinfecciosos intestinales; Aparato genitourinario y hormonas sexuales: Antiinfecciosos y antisépticos ginecológicos; Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa acetohexamide?", "a": "Aparato digestivo y metabolismo: Antidiabéticos"}, {"q": "¿Dónde actúa acetoxolone?", "a": "Aparato digestivo y metabolismo: Trastornos relacionados con la acidez"}, {"q": "¿Dónde actúa acetylsalicylic acid?", "a": "Aparato digestivo y metabolismo: Preparados estomatológicos; Sangre y órganos hematopoyéticos: Antitrombóticos; Sistema nervioso: Analgésicos"}, {"q": "¿Dónde actúa acotiamide?", "a": "Aparato digestivo y metabolismo: Trastornos funcionales gastrointestinales"}, {"q": "¿Dónde actúa ademetionine?", "a": "Aparato digestivo y metabolismo: Otros del aparato digestivo y metabolismo"}, {"q": "¿Dónde actúa adrenalone?", "a": "Aparato digestivo y metabolismo: Preparados estomatológicos; Sangre y órganos hematopoyéticos: Antihemorrágicos"}, {"q": "¿Dónde actúa agalsidase alfa?", "a": "Aparato digestivo y metabolismo: Otros del aparato digestivo y metabolismo"}, {"q": "¿Dónde actúa agalsidase beta?", "a": "Aparato digestivo y metabolismo: Otros del aparato digestivo y metabolismo"}, {"q": "¿Dónde actúa albiglutide?", "a": "Aparato digestivo y metabolismo: Antidiabéticos"}, {"q": "¿Dónde actúa albumin tannate?", "a": "Aparato digestivo y metabolismo: Antidiarreicos y antiinflamatorios/antiinfecciosos intestinales"}, {"q": "¿Dónde actúa alfacalcidol?", "a": "Aparato digestivo y metabolismo: Vitaminas"}, {"q": "¿Dónde actúa algeldrate?", "a": "Aparato digestivo y metabolismo: Trastornos relacionados con la acidez"}, {"q": "¿Dónde actúa alginic acid?", "a": "Aparato digestivo y metabolismo: Trastornos relacionados con la acidez"}, {"q": "¿Dónde actúa alglucerase?", "a": "Aparato digestivo y metabolismo: Otros del aparato digestivo y metabolismo"}, {"q": "¿Dónde actúa alglucosidase alfa?", "a": "Aparato digestivo y metabolismo: Otros del aparato digestivo y metabolismo"}, {"q": "¿Dónde actúa alizapride?", "a": "Aparato digestivo y metabolismo: Trastornos funcionales gastrointestinales"}, {"q": "¿Dónde actúa almagate?", "a": "Aparato digestivo y metabolismo: Trastornos relacionados con la acidez"}, {"q": "¿Dónde actúa almasilate?", "a": "Aparato digestivo y metabolismo: Trastornos relacionados con la acidez"}, {"q": "¿Dónde actúa alogliptin?", "a": "Aparato digestivo y metabolismo: Antidiabéticos"}, {"q": "¿Dónde actúa aloglutamol?", "a": "Aparato digestivo y metabolismo: Trastornos relacionados con la acidez"}, {"q": "¿Dónde actúa alosetron?", "a": "Aparato digestivo y metabolismo: Trastornos funcionales gastrointestinales"}, {"q": "¿Dónde actúa aluminium acetoacetate?", "a": "Aparato digestivo y metabolismo: Trastornos relacionados con la acidez"}, {"q": "¿Dónde actúa aluminium glycinate?", "a": "Aparato digestivo y metabolismo: Trastornos relacionados con la acidez"}, {"q": "¿Dónde actúa aluminium hydroxide?", "a": "Aparato digestivo y metabolismo: Trastornos relacionados con la acidez"}, {"q": "¿Dónde actúa aluminium phosphate?", "a": "Aparato digestivo y metabolismo: Trastornos relacionados con la acidez"}, {"q": "¿Dónde actúa alverine?", "a": "Aparato digestivo y metabolismo: Trastornos funcionales gastrointestinales"}, {"q": "¿Dónde actúa alvimopan?", "a": "Aparato digestivo y metabolismo: Estreñimiento (laxantes)"}, {"q": "¿Dónde actúa ambutonium and psycholeptics?", "a": "Aparato digestivo y metabolismo: Trastornos funcionales gastrointestinales"}, {"q": "¿Dónde actúa amfepramone?", "a": "Aparato digestivo y metabolismo: Antiobesidad"}, {"q": "¿Dónde actúa amlexanox?", "a": "Aparato digestivo y metabolismo: Preparados estomatológicos; Sistema respiratorio: Enfermedades obstructivas de las vías respiratorias"}, {"q": "¿Dónde actúa amphotericin B?", "a": "Aparato digestivo y metabolismo: Preparados estomatológicos; Aparato digestivo y metabolismo: Antidiarreicos y antiinflamatorios/antiinfecciosos intestinales; Aparato genitourinario y hormonas sexuales: Antiinfecciosos y antisépticos ginecológicos; Infecciones (antiinfecciosos sistémicos): Antimicóticos sistémicos"}, {"q": "¿Dónde actúa androstanolone?", "a": "Aparato digestivo y metabolismo: Anabólicos sistémicos; Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa anethole trithione?", "a": "Aparato digestivo y metabolismo: Otros del aparato digestivo y metabolismo"}, {"q": "¿Dónde actúa apraglutide?", "a": "Aparato digestivo y metabolismo: Otros del aparato digestivo y metabolismo"}, {"q": "¿Dónde actúa aprepitant?", "a": "Aparato digestivo y metabolismo: Antieméticos y antinauseosos"}, {"q": "¿Dónde actúa arginine glutamate?", "a": "Aparato digestivo y metabolismo: Terapia biliar y hepática"}, {"q": "¿Dónde actúa ascorbic acid (vit C)?", "a": "Aparato digestivo y metabolismo: Vitaminas"}, {"q": "¿Dónde actúa acetic acid?", "a": "Aparato genitourinario y hormonas sexuales: Antiinfecciosos y antisépticos ginecológicos; Órganos de los sentidos: Otológicos"}, {"q": "¿Dónde actúa acetohydroxamic acid?", "a": "Aparato genitourinario y hormonas sexuales: Urológicos"}, {"q": "¿Dónde actúa Agni casti fructus?", "a": "Aparato genitourinario y hormonas sexuales: Otros ginecológicos"}, {"q": "¿Dónde actúa alfuzosin?", "a": "Aparato genitourinario y hormonas sexuales: Urológicos"}, {"q": "¿Dónde actúa alfuzosin and finasteride?", "a": "Aparato genitourinario y hormonas sexuales: Urológicos"}, {"q": "¿Dónde actúa allylestrenol?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa apomorphine?", "a": "Aparato genitourinario y hormonas sexuales: Urológicos; Sistema nervioso: Antiparkinsonianos"}, {"q": "¿Dónde actúa ascorbic acid?", "a": "Aparato genitourinario y hormonas sexuales: Antiinfecciosos y antisépticos ginecológicos; Órganos de los sentidos: Oftalmológicos"}, {"q": "¿Dónde actúa atosiban?", "a": "Aparato genitourinario y hormonas sexuales: Otros ginecológicos"}, {"q": "¿Dónde actúa avanafil?", "a": "Aparato genitourinario y hormonas sexuales: Urológicos"}, {"q": "¿Dónde actúa azanidazole?", "a": "Aparato genitourinario y hormonas sexuales: Antiinfecciosos y antisépticos ginecológicos; Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa bazedoxifene?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa bremelanotide?", "a": "Aparato genitourinario y hormonas sexuales: Otros ginecológicos"}, {"q": "¿Dónde actúa bromocriptine?", "a": "Aparato genitourinario y hormonas sexuales: Otros ginecológicos; Sistema nervioso: Antiparkinsonianos"}, {"q": "¿Dónde actúa butoconazole?", "a": "Aparato genitourinario y hormonas sexuales: Antiinfecciosos y antisépticos ginecológicos"}, {"q": "¿Dónde actúa cabergoline?", "a": "Aparato genitourinario y hormonas sexuales: Otros ginecológicos; Sistema nervioso: Antiparkinsonianos"}, {"q": "¿Dónde actúa candicidin?", "a": "Aparato genitourinario y hormonas sexuales: Antiinfecciosos y antisépticos ginecológicos"}, {"q": "¿Dónde actúa carboprost?", "a": "Aparato genitourinario y hormonas sexuales: Otros ginecológicos"}, {"q": "¿Dónde actúa carfecillin?", "a": "Aparato genitourinario y hormonas sexuales: Antiinfecciosos y antisépticos ginecológicos"}, {"q": "¿Dónde actúa chlormadinone?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa chlormadinone and estrogen?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa chlormadinone and ethinylestradiol?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa chlorotrianisene?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa choriogonadotropin alfa?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa chorionic gonadotrophin?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa Cimicifugae rhizoma?", "a": "Aparato genitourinario y hormonas sexuales: Otros ginecológicos"}, {"q": "¿Dónde actúa clodantoin?", "a": "Aparato genitourinario y hormonas sexuales: Antiinfecciosos y antisépticos ginecológicos"}, {"q": "¿Dónde actúa clomifene?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa conjugated estrogens?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa conjugated estrogens and bazedoxifene?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa copper usnate?", "a": "Aparato genitourinario y hormonas sexuales: Antiinfecciosos y antisépticos ginecológicos"}, {"q": "¿Dónde actúa corifollitropin alfa?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa cyclofenil?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa cyproterone?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa cyproterone and estrogen?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa danazol?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa dapivirine?", "a": "Aparato genitourinario y hormonas sexuales: Antiinfecciosos y antisépticos ginecológicos"}, {"q": "¿Dónde actúa dapoxetine?", "a": "Aparato genitourinario y hormonas sexuales: Urológicos"}, {"q": "¿Dónde actúa darifenacin?", "a": "Aparato genitourinario y hormonas sexuales: Urológicos"}, {"q": "¿Dónde actúa demegestone?", "a": "Aparato genitourinario y hormonas sexuales: Hormonas sexuales y moduladores del sistema genital"}, {"q": "¿Dónde actúa abarelix?", "a": "Cáncer y sistema inmunitario: Terapia endocrina antineoplásica"}, {"q": "¿Dónde actúa abatacept?", "a": "Cáncer y sistema inmunitario: Inmunosupresores"}, {"q": "¿Dónde actúa abemaciclib?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa abetimus?", "a": "Cáncer y sistema inmunitario: Inmunosupresores"}, {"q": "¿Dónde actúa abiraterone?", "a": "Cáncer y sistema inmunitario: Terapia endocrina antineoplásica"}, {"q": "¿Dónde actúa abiraterone and corticosteroids?", "a": "Cáncer y sistema inmunitario: Terapia endocrina antineoplásica"}, {"q": "¿Dónde actúa acalabrutinib?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa aclarubicin?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa adagrasib?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa adalimumab?", "a": "Cáncer y sistema inmunitario: Inmunosupresores"}, {"q": "¿Dónde actúa afatinib?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa afelimomab?", "a": "Cáncer y sistema inmunitario: Inmunosupresores"}, {"q": "¿Dónde actúa aflibercept?", "a": "Cáncer y sistema inmunitario: Antineoplásicos; Órganos de los sentidos: Oftalmológicos"}, {"q": "¿Dónde actúa albinterferon alfa-2b?", "a": "Cáncer y sistema inmunitario: Inmunoestimulantes"}, {"q": "¿Dónde actúa aldesleukin?", "a": "Cáncer y sistema inmunitario: Inmunoestimulantes"}, {"q": "¿Dónde actúa alectinib?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa alefacept?", "a": "Cáncer y sistema inmunitario: Inmunosupresores"}, {"q": "¿Dónde actúa alemtuzumab?", "a": "Cáncer y sistema inmunitario: Inmunosupresores"}, {"q": "¿Dónde actúa alpelisib?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa altretamine?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa aminoglutethimide?", "a": "Cáncer y sistema inmunitario: Terapia endocrina antineoplásica"}, {"q": "¿Dónde actúa aminolevulinic acid?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa amivantamab?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa amrubicin?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa amsacrine?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa anagrelide?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa anakinra?", "a": "Cáncer y sistema inmunitario: Inmunosupresores"}, {"q": "¿Dónde actúa anastrozole?", "a": "Cáncer y sistema inmunitario: Terapia endocrina antineoplásica"}, {"q": "¿Dónde actúa ancestim?", "a": "Cáncer y sistema inmunitario: Inmunoestimulantes"}, {"q": "¿Dónde actúa anifrolumab?", "a": "Cáncer y sistema inmunitario: Inmunosupresores"}, {"q": "¿Dónde actúa antilymphocyte immunoglobulin (horse)?", "a": "Cáncer y sistema inmunitario: Inmunosupresores"}, {"q": "¿Dónde actúa antithymocyte immunoglobulin (rabbit)?", "a": "Cáncer y sistema inmunitario: Inmunosupresores"}, {"q": "¿Dónde actúa apalutamide?", "a": "Cáncer y sistema inmunitario: Terapia endocrina antineoplásica"}, {"q": "¿Dónde actúa apremilast?", "a": "Cáncer y sistema inmunitario: Inmunosupresores"}, {"q": "¿Dónde actúa arsenic trioxide?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa asciminib?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa asparaginase?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa atezolizumab?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa aumolertinib?", "a": "Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa avacopan?", "a": "Cáncer y sistema inmunitario: Inmunosupresores"}, {"q": "¿Dónde actúa 4-aminosalicylic acid?", "a": "Infecciones (antiinfecciosos sistémicos): Antimicobacterianos"}, {"q": "¿Dónde actúa abacavir?", "a": "Infecciones (antiinfecciosos sistémicos): Antivirales sistémicos"}, {"q": "¿Dónde actúa adefovir dipivoxil?", "a": "Infecciones (antiinfecciosos sistémicos): Antivirales sistémicos"}, {"q": "¿Dónde actúa aldesulfone sodium?", "a": "Infecciones (antiinfecciosos sistémicos): Antimicobacterianos"}, {"q": "¿Dónde actúa amenamevir?", "a": "Infecciones (antiinfecciosos sistémicos): Antivirales sistémicos"}, {"q": "¿Dónde actúa amoxicillin?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos"}, {"q": "¿Dónde actúa amoxicillin and beta-lactamase inhibitor?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos"}, {"q": "¿Dónde actúa ampicillin?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos; Órganos de los sentidos: Oftalmológicos"}, {"q": "¿Dónde actúa ampicillin and beta-lactamase inhibitor?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos"}, {"q": "¿Dónde actúa amprenavir?", "a": "Infecciones (antiinfecciosos sistémicos): Antivirales sistémicos"}, {"q": "¿Dónde actúa anidulafungin?", "a": "Infecciones (antiinfecciosos sistémicos): Antimicóticos sistémicos"}, {"q": "¿Dónde actúa ansuvimab?", "a": "Infecciones (antiinfecciosos sistémicos): Sueros e inmunoglobulinas"}, {"q": "¿Dónde actúa anthrax antigen?", "a": "Infecciones (antiinfecciosos sistémicos): Vacunas"}, {"q": "¿Dónde actúa anthrax immunoglobulin?", "a": "Infecciones (antiinfecciosos sistémicos): Sueros e inmunoglobulinas"}, {"q": "¿Dónde actúa anti-D (rh) immunoglobulin?", "a": "Infecciones (antiinfecciosos sistémicos): Sueros e inmunoglobulinas"}, {"q": "¿Dónde actúa arbekacin?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos"}, {"q": "¿Dónde actúa aspoxicillin?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos"}, {"q": "¿Dónde actúa asunaprevir?", "a": "Infecciones (antiinfecciosos sistémicos): Antivirales sistémicos"}, {"q": "¿Dónde actúa atazanavir?", "a": "Infecciones (antiinfecciosos sistémicos): Antivirales sistémicos"}, {"q": "¿Dónde actúa atazanavir and cobicistat?", "a": "Infecciones (antiinfecciosos sistémicos): Antivirales sistémicos"}, {"q": "¿Dónde actúa atazanavir and ritonavir?", "a": "Infecciones (antiinfecciosos sistémicos): Antivirales sistémicos"}, {"q": "¿Dónde actúa azidocillin?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos"}, {"q": "¿Dónde actúa azithromycin?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos; Órganos de los sentidos: Oftalmológicos"}, {"q": "¿Dónde actúa azithromycin, fluconazole and secnidazole?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos"}, {"q": "¿Dónde actúa azlocillin?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos"}, {"q": "¿Dónde actúa aztreonam?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos"}, {"q": "¿Dónde actúa aztreonam and beta-lactamase inhibitor?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos"}, {"q": "¿Dónde actúa bacampicillin?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos"}, {"q": "¿Dónde actúa baloxavir marboxil?", "a": "Infecciones (antiinfecciosos sistémicos): Antivirales sistémicos"}, {"q": "¿Dónde actúa bedaquiline?", "a": "Infecciones (antiinfecciosos sistémicos): Antimicobacterianos"}, {"q": "¿Dónde actúa bekanamycin?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos"}, {"q": "¿Dónde actúa benzathine benzylpenicillin?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos"}, {"q": "¿Dónde actúa benzathine phenoxymethylpenicillin?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos"}, {"q": "¿Dónde actúa benzylpenicillin?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos; Órganos de los sentidos: Oftalmológicos"}, {"q": "¿Dónde actúa bezlotoxumab?", "a": "Infecciones (antiinfecciosos sistémicos): Sueros e inmunoglobulinas"}, {"q": "¿Dónde actúa biapenem?", "a": "Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos"}, {"q": "¿Dónde actúa boceprevir?", "a": "Infecciones (antiinfecciosos sistémicos): Antivirales sistémicos"}, {"q": "¿Dónde actúa botulinum antitoxin?", "a": "Infecciones (antiinfecciosos sistémicos): Sueros e inmunoglobulinas"}, {"q": "¿Dónde actúa brincidofovir?", "a": "Infecciones (antiinfecciosos sistémicos): Antivirales sistémicos"}, {"q": "¿Dónde actúa brivudine?", "a": "Infecciones (antiinfecciosos sistémicos): Antivirales sistémicos"}, {"q": "¿Dónde actúa abametapir?", "a": "Parásitos (antiparasitarios): Ectoparasiticidas y repelentes"}, {"q": "¿Dónde actúa albendazole?", "a": "Parásitos (antiparasitarios): Antihelmínticos"}, {"q": "¿Dónde actúa albendazole and ivermectin?", "a": "Parásitos (antiparasitarios): Antihelmínticos"}, {"q": "¿Dónde actúa amodiaquine?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa arpraziquantel?", "a": "Parásitos (antiparasitarios): Antihelmínticos"}, {"q": "¿Dónde actúa arsthinol?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa artemether?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa artemether and lumefantrine?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa artemisinin?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa artemisinin and naphthoquine?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa artemisinin and piperaquine?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa artemotil?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa artenimol?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa artenimol and piperaquine?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa arterolane and piperaquine?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa artesunate?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa artesunate and amodiaquine?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa artesunate and mefloquine?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa artesunate and pyronaridine?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa artesunate, sulfadoxine and pyrimethamine?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa artesunate, sulfalene and pyrimethamine?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa atovaquone?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa benznidazole?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa benzyl alcohol?", "a": "Parásitos (antiparasitarios): Ectoparasiticidas y repelentes"}, {"q": "¿Dónde actúa benzyl benzoate?", "a": "Parásitos (antiparasitarios): Ectoparasiticidas y repelentes"}, {"q": "¿Dónde actúa bephenium?", "a": "Parásitos (antiparasitarios): Antihelmínticos"}, {"q": "¿Dónde actúa bioallethrin?", "a": "Parásitos (antiparasitarios): Ectoparasiticidas y repelentes"}, {"q": "¿Dónde actúa chiniofon?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa chloroquine?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa chloroquine and proguanil?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa ciclobendazole?", "a": "Parásitos (antiparasitarios): Antihelmínticos"}, {"q": "¿Dónde actúa clefamide?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa clofenotane?", "a": "Parásitos (antiparasitarios): Ectoparasiticidas y repelentes"}, {"q": "¿Dónde actúa copper oleinate?", "a": "Parásitos (antiparasitarios): Ectoparasiticidas y repelentes"}, {"q": "¿Dónde actúa cycloguanil embonate?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa cyfluthrin?", "a": "Parásitos (antiparasitarios): Ectoparasiticidas y repelentes"}, {"q": "¿Dónde actúa cypermethrin?", "a": "Parásitos (antiparasitarios): Ectoparasiticidas y repelentes"}, {"q": "¿Dónde actúa decamethrin?", "a": "Parásitos (antiparasitarios): Ectoparasiticidas y repelentes"}, {"q": "¿Dónde actúa dehydroemetine?", "a": "Parásitos (antiparasitarios): Antiprotozoarios"}, {"q": "¿Dónde actúa desaspidin?", "a": "Parásitos (antiparasitarios): Antihelmínticos"}, {"q": "¿Dónde actúa 2-(4-chlorphenoxy)-ethanol?", "a": "Piel (dermatológicos): Antifúngicos dermatológicos"}, {"q": "¿Dónde actúa abrocitinib?", "a": "Piel (dermatológicos): Otros dermatológicos"}, {"q": "¿Dónde actúa aciclovir?", "a": "Piel (dermatológicos): Antibióticos y quimioterápicos dermatológicos; Infecciones (antiinfecciosos sistémicos): Antivirales sistémicos; Órganos de los sentidos: Oftalmológicos"}, {"q": "¿Dónde actúa acitretin?", "a": "Piel (dermatológicos): Antipsoriásicos"}, {"q": "¿Dónde actúa adapalene?", "a": "Piel (dermatológicos): Antiacné"}, {"q": "¿Dónde actúa afamelanotide?", "a": "Piel (dermatológicos): Emolientes y protectores"}, {"q": "¿Dónde actúa alclometasone?", "a": "Piel (dermatológicos): Corticosteroides dermatológicos; Órganos de los sentidos: Oftalmológicos"}, {"q": "¿Dónde actúa alitretinoin?", "a": "Piel (dermatológicos): Otros dermatológicos; Cáncer y sistema inmunitario: Antineoplásicos"}, {"q": "¿Dónde actúa aluminium chloride?", "a": "Piel (dermatológicos): Antiacné"}, {"q": "¿Dónde actúa aluminium chlorohydrate?", "a": "Piel (dermatológicos): Apósitos medicamentosos; Sistema musculoesquelético: Enfermedades óseas"}, {"q": "¿Dónde actúa aluminium oxide?", "a": "Piel (dermatológicos): Antiacné"}, {"q": "¿Dónde actúa amcinonide?", "a": "Piel (dermatológicos): Corticosteroides dermatológicos"}, {"q": "¿Dónde actúa amikacin?", "a": "Piel (dermatológicos): Antibióticos y quimioterápicos dermatológicos; Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos; Órganos de los sentidos: Oftalmológicos"}, {"q": "¿Dónde actúa aminoacridine?", "a": "Piel (dermatológicos): Antisépticos y desinfectantes"}, {"q": "¿Dónde actúa aminobenzoate potassium?", "a": "Piel (dermatológicos): Otros dermatológicos"}, {"q": "¿Dónde actúa aminobenzoic acid?", "a": "Piel (dermatológicos): Emolientes y protectores"}, {"q": "¿Dónde actúa amorolfine?", "a": "Piel (dermatológicos): Antifúngicos dermatológicos"}, {"q": "¿Dónde actúa antibiotics in combination with corticosteroids?", "a": "Piel (dermatológicos): Antifúngicos dermatológicos"}, {"q": "¿Dónde actúa azelaic acid?", "a": "Piel (dermatológicos): Antiacné"}, {"q": "¿Dónde actúa bacitracin?", "a": "Piel (dermatológicos): Antibióticos y quimioterápicos dermatológicos; Infecciones (antiinfecciosos sistémicos): Antibacterianos sistémicos; Sistema respiratorio: Preparados para la garganta; Órganos de los sentidos: Oftalmológicos"}, {"q": "¿Dónde actúa bamipine?", "a": "Piel (dermatológicos): Antipruriginosos; Sistema respiratorio: Antihistamínicos sistémicos"}, {"q": "¿Dónde actúa beclometasone and antibiotics?", "a": "Piel (dermatológicos): Corticosteroides dermatológicos"}, {"q": "¿Dónde actúa benzalkonium?", "a": "Piel (dermatológicos): Antisépticos y desinfectantes; Piel (dermatológicos): Apósitos medicamentosos; Sistema respiratorio: Preparados para la garganta"}, {"q": "¿Dónde actúa benzethonium chloride?", "a": "Piel (dermatológicos): Antisépticos y desinfectantes"}, {"q": "¿Dónde actúa benzododecinium?", "a": "Piel (dermatológicos): Apósitos medicamentosos"}, {"q": "¿Dónde actúa benzoyl peroxide?", "a": "Piel (dermatológicos): Antiacné"}, {"q": "¿Dónde actúa berdazimer sodium?", "a": "Piel (dermatológicos): Antibióticos y quimioterápicos dermatológicos"}, {"q": "¿Dónde actúa beremagene geperpavec?", "a": "Piel (dermatológicos): Heridas y úlceras"}, {"q": "¿Dónde actúa bergapten?", "a": "Piel (dermatológicos): Antipsoriásicos"}, {"q": "¿Dónde actúa betamethasone and antibiotics?", "a": "Piel (dermatológicos): Corticosteroides dermatológicos"}, {"q": "¿Dónde actúa betamethasone and antiseptics?", "a": "Piel (dermatológicos): Corticosteroides dermatológicos"}, {"q": "¿Dónde actúa Betulae cortex?", "a": "Piel (dermatológicos): Heridas y úlceras"}, {"q": "¿Dónde actúa bifonazole?", "a": "Piel (dermatológicos): Antifúngicos dermatológicos"}, {"q": "¿Dónde actúa biphenylol?", "a": "Piel (dermatológicos): Antisépticos y desinfectantes"}, {"q": "¿Dónde actúa bithionol?", "a": "Piel (dermatológicos): Antiacné; Parásitos (antiparasitarios): Antihelmínticos"}, {"q": "¿Dónde actúa brimonidine?", "a": "Piel (dermatológicos): Otros dermatológicos; Órganos de los sentidos: Oftalmológicos"}, {"q": "¿Dónde actúa bromelains?", "a": "Piel (dermatológicos): Heridas y úlceras; Sistema musculoesquelético: Otros del sistema musculoesquelético"}, {"q": "¿Dónde actúa bromochlorosalicylanilide?", "a": "Piel (dermatológicos): Antifúngicos dermatológicos"}, {"q": "¿Dónde actúa butenafine?", "a": "Piel (dermatológicos): Antifúngicos dermatológicos"}, {"q": "¿Dónde actúa cadexomer iodine?", "a": "Piel (dermatológicos): Heridas y úlceras"}, {"q": "¿Dónde actúa abciximab?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos"}, {"q": "¿Dónde actúa absorbable gelatin sponge?", "a": "Sangre y órganos hematopoyéticos: Antihemorrágicos"}, {"q": "¿Dónde actúa acenocoumarol?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos"}, {"q": "¿Dónde actúa alanyl glutamine?", "a": "Sangre y órganos hematopoyéticos: Sustitutos de la sangre y soluciones de perfusión"}, {"q": "¿Dónde actúa albumin?", "a": "Sangre y órganos hematopoyéticos: Sustitutos de la sangre y soluciones de perfusión"}, {"q": "¿Dónde actúa alfa1 antitrypsin?", "a": "Sangre y órganos hematopoyéticos: Antihemorrágicos"}, {"q": "¿Dónde actúa aloxiprin?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos; Sistema nervioso: Analgésicos"}, {"q": "¿Dónde actúa alteplase?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos; Órganos de los sentidos: Oftalmológicos"}, {"q": "¿Dónde actúa amino acids?", "a": "Sangre y órganos hematopoyéticos: Sustitutos de la sangre y soluciones de perfusión"}, {"q": "¿Dónde actúa aminocaproic acid?", "a": "Sangre y órganos hematopoyéticos: Antihemorrágicos"}, {"q": "¿Dónde actúa aminomethylbenzoic acid?", "a": "Sangre y órganos hematopoyéticos: Antihemorrágicos"}, {"q": "¿Dónde actúa ammonium chloride?", "a": "Sangre y órganos hematopoyéticos: Sustitutos de la sangre y soluciones de perfusión; Aparato genitourinario y hormonas sexuales: Urológicos"}, {"q": "¿Dónde actúa ancrod?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos"}, {"q": "¿Dónde actúa anistreplase?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos"}, {"q": "¿Dónde actúa antithrombin III?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos"}, {"q": "¿Dónde actúa apadamtase alfa and cinaxadamtase alfa?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos"}, {"q": "¿Dónde actúa apixaban?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos"}, {"q": "¿Dónde actúa aprotinin?", "a": "Sangre y órganos hematopoyéticos: Antihemorrágicos"}, {"q": "¿Dónde actúa argatroban?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos"}, {"q": "¿Dónde actúa arginine hydrochloride?", "a": "Sangre y órganos hematopoyéticos: Sustitutos de la sangre y soluciones de perfusión"}, {"q": "¿Dónde actúa arvenacogene sanparvovec?", "a": "Sangre y órganos hematopoyéticos: Antihemorrágicos"}, {"q": "¿Dónde actúa avatrombopag?", "a": "Sangre y órganos hematopoyéticos: Antihemorrágicos"}, {"q": "¿Dónde actúa batroxobin?", "a": "Sangre y órganos hematopoyéticos: Antihemorrágicos"}, {"q": "¿Dónde actúa bemiparin?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos"}, {"q": "¿Dónde actúa beraprost?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos"}, {"q": "¿Dónde actúa berotralstat?", "a": "Sangre y órganos hematopoyéticos: Otros hematológicos"}, {"q": "¿Dónde actúa betibeglogene autotemcel?", "a": "Sangre y órganos hematopoyéticos: Otros hematológicos"}, {"q": "¿Dónde actúa betrixaban?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos"}, {"q": "¿Dónde actúa bivalirudin?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos"}, {"q": "¿Dónde actúa blood plasma?", "a": "Sangre y órganos hematopoyéticos: Sustitutos de la sangre y soluciones de perfusión"}, {"q": "¿Dónde actúa brinase?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos"}, {"q": "¿Dónde actúa c1-inhibitor, plasma derived?", "a": "Sangre y órganos hematopoyéticos: Otros hematológicos"}, {"q": "¿Dónde actúa calcium alginate?", "a": "Sangre y órganos hematopoyéticos: Antihemorrágicos"}, {"q": "¿Dónde actúa camostat?", "a": "Sangre y órganos hematopoyéticos: Antihemorrágicos"}, {"q": "¿Dónde actúa cangrelor?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos"}, {"q": "¿Dónde actúa caplacizumab?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos"}, {"q": "¿Dónde actúa carbamide?", "a": "Sangre y órganos hematopoyéticos: Sustitutos de la sangre y soluciones de perfusión; Piel (dermatológicos): Emolientes y protectores"}, {"q": "¿Dónde actúa carbasalate calcium?", "a": "Sangre y órganos hematopoyéticos: Antitrombóticos; Sistema nervioso: Analgésicos"}, {"q": "¿Dónde actúa carbazochrome?", "a": "Sangre y órganos hematopoyéticos: Antihemorrágicos"}, {"q": "¿Dónde actúa carbohydrates?", "a": "Sangre y órganos hematopoyéticos: Sustitutos de la sangre y soluciones de perfusión"}, {"q": "¿Dónde actúa acadesine?", "a": "Sistema cardiovascular: Terapia cardíaca"}, {"q": "¿Dónde actúa acebutolol?", "a": "Sistema cardiovascular: Betabloqueantes"}, {"q": "¿Dónde actúa acebutolol and thiazides?", "a": "Sistema cardiovascular: Betabloqueantes"}, {"q": "¿Dónde actúa acetyldigitoxin?", "a": "Sistema cardiovascular: Terapia cardíaca"}, {"q": "¿Dónde actúa acetyldigoxin?", "a": "Sistema cardiovascular: Terapia cardíaca"}, {"q": "¿Dónde actúa acipimox?", "a": "Sistema cardiovascular: Hipolipemiantes"}, {"q": "¿Dónde actúa acoramidis?", "a": "Sistema cardiovascular: Terapia cardíaca"}, {"q": "¿Dónde actúa adenosine?", "a": "Sistema cardiovascular: Terapia cardíaca"}, {"q": "¿Dónde actúa ajmaline?", "a": "Sistema cardiovascular: Terapia cardíaca"}, {"q": "¿Dónde actúa alipogene tiparvovec?", "a": "Sistema cardiovascular: Hipolipemiantes"}, {"q": "¿Dónde actúa alirocumab?", "a": "Sistema cardiovascular: Hipolipemiantes"}, {"q": "¿Dónde actúa aliskiren?", "a": "Sistema cardiovascular: Sistema renina-angiotensina"}, {"q": "¿Dónde actúa aliskiren and amlodipine?", "a": "Sistema cardiovascular: Sistema renina-angiotensina"}, {"q": "¿Dónde actúa aliskiren and hydrochlorothiazide?", "a": "Sistema cardiovascular: Sistema renina-angiotensina"}, {"q": "¿Dónde actúa aliskiren, amlodipine and hydrochlorothiazide?", "a": "Sistema cardiovascular: Sistema renina-angiotensina"}, {"q": "¿Dónde actúa alprenolol?", "a": "Sistema cardiovascular: Betabloqueantes"}, {"q": "¿Dónde actúa alprostadil?", "a": "Sistema cardiovascular: Terapia cardíaca; Aparato genitourinario y hormonas sexuales: Urológicos"}, {"q": "¿Dónde actúa altizide and potassium-sparing agents?", "a": "Sistema cardiovascular: Diuréticos"}, {"q": "¿Dónde actúa aluminium clofibrate?", "a": "Sistema cardiovascular: Hipolipemiantes"}, {"q": "¿Dónde actúa aluminium nicotinate?", "a": "Sistema cardiovascular: Hipolipemiantes"}, {"q": "¿Dónde actúa aluminium preparations?", "a": "Sistema cardiovascular: Vasoprotectores"}, {"q": "¿Dónde actúa ambrisentan?", "a": "Sistema cardiovascular: Antihipertensivos"}, {"q": "¿Dónde actúa ambrisentan and tadalafil?", "a": "Sistema cardiovascular: Antihipertensivos"}, {"q": "¿Dónde actúa amezinium metilsulfate?", "a": "Sistema cardiovascular: Terapia cardíaca"}, {"q": "¿Dónde actúa amiloride?", "a": "Sistema cardiovascular: Diuréticos"}, {"q": "¿Dónde actúa amiodarone?", "a": "Sistema cardiovascular: Terapia cardíaca"}, {"q": "¿Dónde actúa amlodipine?", "a": "Sistema cardiovascular: Bloqueadores de los canales de calcio"}, {"q": "¿Dónde actúa amlodipine and celecoxib?", "a": "Sistema cardiovascular: Bloqueadores de los canales de calcio"}, {"q": "¿Dónde actúa amlodipine and diuretics?", "a": "Sistema cardiovascular: Bloqueadores de los canales de calcio"}, {"q": "¿Dónde actúa amrinone?", "a": "Sistema cardiovascular: Terapia cardíaca"}, {"q": "¿Dónde actúa angiotensin II?", "a": "Sistema cardiovascular: Terapia cardíaca"}, {"q": "¿Dónde actúa angiotensinamide?", "a": "Sistema cardiovascular: Terapia cardíaca"}, {"q": "¿Dónde actúa aprindine?", "a": "Sistema cardiovascular: Terapia cardíaca"}, {"q": "¿Dónde actúa aprocitentan?", "a": "Sistema cardiovascular: Antihipertensivos"}, {"q": "¿Dónde actúa arbutamine?", "a": "Sistema cardiovascular: Terapia cardíaca"}, {"q": "¿Dónde actúa atenolol?", "a": "Sistema cardiovascular: Betabloqueantes"}, {"q": "¿Dónde actúa atenolol and nifedipine?", "a": "Sistema cardiovascular: Betabloqueantes"}, {"q": "¿Dónde actúa atenolol and other diuretics?", "a": "Sistema cardiovascular: Betabloqueantes"}, {"q": "¿Dónde actúa atenolol and thiazides?", "a": "Sistema cardiovascular: Betabloqueantes"}, {"q": "¿Dónde actúa atenolol, thiazides and other diuretics?", "a": "Sistema cardiovascular: Betabloqueantes"}, {"q": "¿Dónde actúa abaloparatide?", "a": "Sistema hormonal (excepto sexuales e insulinas): Homeostasis del calcio"}, {"q": "¿Dónde actúa aldosterone?", "a": "Sistema hormonal (excepto sexuales e insulinas): Corticosteroides sistémicos"}, {"q": "¿Dónde actúa benzylthiouracil?", "a": "Sistema hormonal (excepto sexuales e insulinas): Terapia tiroidea"}, {"q": "¿Dónde actúa calcitonin (human synthetic)?", "a": "Sistema hormonal (excepto sexuales e insulinas): Homeostasis del calcio"}, {"q": "¿Dónde actúa calcitonin (pork natural)?", "a": "Sistema hormonal (excepto sexuales e insulinas): Homeostasis del calcio"}, {"q": "¿Dónde actúa calcitonin (salmon synthetic)?", "a": "Sistema hormonal (excepto sexuales e insulinas): Homeostasis del calcio"}, {"q": "¿Dónde actúa carbetocin?", "a": "Sistema hormonal (excepto sexuales e insulinas): Hormonas hipofisarias e hipotalámicas"}, {"q": "¿Dónde actúa carbimazole?", "a": "Sistema hormonal (excepto sexuales e insulinas): Terapia tiroidea"}, {"q": "¿Dónde actúa cetrorelix?", "a": "Sistema hormonal (excepto sexuales e insulinas): Hormonas hipofisarias e hipotalámicas"}, {"q": "¿Dónde actúa cinacalcet?", "a": "Sistema hormonal (excepto sexuales e insulinas): Homeostasis del calcio"}, {"q": "¿Dónde actúa cloprednol?", "a": "Sistema hormonal (excepto sexuales e insulinas): Corticosteroides sistémicos"}, {"q": "¿Dónde actúa corticotropin?", "a": "Sistema hormonal (excepto sexuales e insulinas): Hormonas hipofisarias e hipotalámicas"}, {"q": "¿Dónde actúa cortisone?", "a": "Sistema hormonal (excepto sexuales e insulinas): Corticosteroides sistémicos; Órganos de los sentidos: Oftalmológicos"}, {"q": "¿Dónde actúa cortivazol?", "a": "Sistema hormonal (excepto sexuales e insulinas): Corticosteroides sistémicos"}, {"q": "¿Dónde actúa dasiglucagon?", "a": "Sistema hormonal (excepto sexuales e insulinas): Hormonas pancreáticas"}, {"q": "¿Dónde actúa deflazacort?", "a": "Sistema hormonal (excepto sexuales e insulinas): Corticosteroides sistémicos"}, {"q": "¿Dónde actúa demoxytocin?", "a": "Sistema hormonal (excepto sexuales e insulinas): Hormonas hipofisarias e hipotalámicas"}, {"q": "¿Dónde actúa desmopressin?", "a": "Sistema hormonal (excepto sexuales e insulinas): Hormonas hipofisarias e hipotalámicas"}, {"q": "¿Dónde actúa desoxycortone?", "a": "Sistema hormonal (excepto sexuales e insulinas): Corticosteroides sistémicos"}, {"q": "¿Dónde actúa dibromotyrosine?", "a": "Sistema hormonal (excepto sexuales e insulinas): Terapia tiroidea"}, {"q": "¿Dónde actúa diiodotyrosine?", "a": "Sistema hormonal (excepto sexuales e insulinas): Terapia tiroidea"}, {"q": "¿Dónde actúa doxercalciferol?", "a": "Sistema hormonal (excepto sexuales e insulinas): Homeostasis del calcio"}, {"q": "¿Dónde actúa elagolix?", "a": "Sistema hormonal (excepto sexuales e insulinas): Hormonas hipofisarias e hipotalámicas"}, {"q": "¿Dónde actúa elagolix, estradiol and norethisterone?", "a": "Sistema hormonal (excepto sexuales e insulinas): Hormonas hipofisarias e hipotalámicas"}, {"q": "¿Dónde actúa elcatonin?", "a": "Sistema hormonal (excepto sexuales e insulinas): Homeostasis del calcio"}, {"q": "¿Dónde actúa etelcalcetide?", "a": "Sistema hormonal (excepto sexuales e insulinas): Homeostasis del calcio"}, {"q": "¿Dónde actúa evocalcet?", "a": "Sistema hormonal (excepto sexuales e insulinas): Homeostasis del calcio"}, {"q": "¿Dónde actúa fludrocortisone?", "a": "Sistema hormonal (excepto sexuales e insulinas): Corticosteroides sistémicos"}, {"q": "¿Dónde actúa ganirelix?", "a": "Sistema hormonal (excepto sexuales e insulinas): Hormonas hipofisarias e hipotalámicas"}, {"q": "¿Dónde actúa glucagon?", "a": "Sistema hormonal (excepto sexuales e insulinas): Hormonas pancreáticas"}, {"q": "¿Dónde actúa gonadorelin?", "a": "Sistema hormonal (excepto sexuales e insulinas): Hormonas hipofisarias e hipotalámicas; Varios: Agentes de diagnóstico"}, {"q": "¿Dónde actúa lanreotide?", "a": "Sistema hormonal (excepto sexuales e insulinas): Hormonas hipofisarias e hipotalámicas"}, {"q": "¿Dónde actúa levoketoconazole?", "a": "Sistema hormonal (excepto sexuales e insulinas): Corticosteroides sistémicos"}, {"q": "¿Dónde actúa levothyroxine sodium?", "a": "Sistema hormonal (excepto sexuales e insulinas): Terapia tiroidea"}, {"q": "¿Dónde actúa levothyroxine sodium and iodine compounds?", "a": "Sistema hormonal (excepto sexuales e insulinas): Terapia tiroidea"}, {"q": "¿Dónde actúa linzagolix?", "a": "Sistema hormonal (excepto sexuales e insulinas): Hormonas hipofisarias e hipotalámicas"}, {"q": "¿Dónde actúa liothyronine sodium?", "a": "Sistema hormonal (excepto sexuales e insulinas): Terapia tiroidea"}, {"q": "¿Dónde actúa lonapegsomatropin?", "a": "Sistema hormonal (excepto sexuales e insulinas): Hormonas hipofisarias e hipotalámicas"}, {"q": "¿Dónde actúa lypressin?", "a": "Sistema hormonal (excepto sexuales e insulinas): Hormonas hipofisarias e hipotalámicas"}, {"q": "¿Dónde actúa mecasermin?", "a": "Sistema hormonal (excepto sexuales e insulinas): Hormonas hipofisarias e hipotalámicas"}, {"q": "¿Dónde actúa aceclofenac?", "a": "Sistema musculoesquelético: Antiinflamatorios y antirreumáticos; Sistema musculoesquelético: Tópicos para dolor articular y muscular"}, {"q": "¿Dónde actúa acemetacin?", "a": "Sistema musculoesquelético: Antiinflamatorios y antirreumáticos"}, {"q": "¿Dónde actúa aceneuramic acid?", "a": "Sistema musculoesquelético: Otros del sistema musculoesquelético"}, {"q": "¿Dónde actúa acetylsalicylic acid and corticosteroids?", "a": "Sistema musculoesquelético: Antiinflamatorios y antirreumáticos"}, {"q": "¿Dónde actúa alclofenac?", "a": "Sistema musculoesquelético: Antiinflamatorios y antirreumáticos"}, {"q": "¿Dónde actúa alcuronium?", "a": "Sistema musculoesquelético: Relajantes musculares"}, {"q": "¿Dónde actúa alendronic acid?", "a": "Sistema musculoesquelético: Enfermedades óseas"}, {"q": "¿Dónde actúa alendronic acid and alfacalcidol, sequential?", "a": "Sistema musculoesquelético: Enfermedades óseas"}, {"q": "¿Dónde actúa alendronic acid and colecalciferol?", "a": "Sistema musculoesquelético: Enfermedades óseas"}, {"q": "¿Dónde actúa alendronic acid, calcium and colecalciferol, sequential?", "a": "Sistema musculoesquelético: Enfermedades óseas"}, {"q": "¿Dónde actúa allopurinol?", "a": "Sistema musculoesquelético: Antigotosos"}, {"q": "¿Dónde actúa alminoprofen?", "a": "Sistema musculoesquelético: Antiinflamatorios y antirreumáticos"}, {"q": "¿Dónde actúa apitegromab?", "a": "Sistema musculoesquelético: Otros del sistema musculoesquelético"}, {"q": "¿Dónde actúa ataluren?", "a": "Sistema musculoesquelético: Otros del sistema musculoesquelético"}, {"q": "¿Dónde actúa atracurium?", "a": "Sistema musculoesquelético: Relajantes musculares"}, {"q": "¿Dónde actúa auranofin?", "a": "Sistema musculoesquelético: Antiinflamatorios y antirreumáticos"}, {"q": "¿Dónde actúa aurothioglucose?", "a": "Sistema musculoesquelético: Antiinflamatorios y antirreumáticos"}, {"q": "¿Dónde actúa aurotioprol?", "a": "Sistema musculoesquelético: Antiinflamatorios y antirreumáticos"}, {"q": "¿Dónde actúa avocado and soyabean oil, unsaponifiables?", "a": "Sistema musculoesquelético: Antiinflamatorios y antirreumáticos"}, {"q": "¿Dónde actúa azapropazone?", "a": "Sistema musculoesquelético: Antiinflamatorios y antirreumáticos"}, {"q": "¿Dónde actúa baclofen?", "a": "Sistema musculoesquelético: Relajantes musculares"}, {"q": "¿Dónde actúa bendazac?", "a": "Sistema musculoesquelético: Tópicos para dolor articular y muscular; Órganos de los sentidos: Oftalmológicos"}, {"q": "¿Dónde actúa benoxaprofen?", "a": "Sistema musculoesquelético: Antiinflamatorios y antirreumáticos"}, {"q": "¿Dónde actúa benzbromarone?", "a": "Sistema musculoesquelético: Antigotosos"}, {"q": "¿Dónde actúa botulinum toxin?", "a": "Sistema musculoesquelético: Relajantes musculares"}, {"q": "¿Dónde actúa bucillamine?", "a": "Sistema musculoesquelético: Antiinflamatorios y antirreumáticos"}, {"q": "¿Dónde actúa bufexamac?", "a": "Sistema musculoesquelético: Antiinflamatorios y antirreumáticos; Sistema musculoesquelético: Tópicos para dolor articular y muscular"}, {"q": "¿Dónde actúa bumadizone?", "a": "Sistema musculoesquelético: Antiinflamatorios y antirreumáticos"}, {"q": "¿Dónde actúa burosumab?", "a": "Sistema musculoesquelético: Enfermedades óseas"}, {"q": "¿Dónde actúa capsaicin?", "a": "Sistema musculoesquelético: Tópicos para dolor articular y muscular; Sistema nervioso: Anestésicos"}, {"q": "¿Dónde actúa carisoprodol?", "a": "Sistema musculoesquelético: Relajantes musculares"}, {"q": "¿Dónde actúa casimersen?", "a": "Sistema musculoesquelético: Otros del sistema musculoesquelético"}, {"q": "¿Dónde actúa chlormezanone?", "a": "Sistema musculoesquelético: Relajantes musculares"}, {"q": "¿Dónde actúa chlorzoxazone?", "a": "Sistema musculoesquelético: Relajantes musculares"}, {"q": "¿Dónde actúa chondrocytes, autologous?", "a": "Sistema musculoesquelético: Otros del sistema musculoesquelético"}, {"q": "¿Dónde actúa chondroitin sulfate?", "a": "Sistema musculoesquelético: Antiinflamatorios y antirreumáticos"}, {"q": "¿Dónde actúa chymopapain?", "a": "Sistema musculoesquelético: Otros del sistema musculoesquelético"}, {"q": "¿Dónde actúa cinchophen?", "a": "Sistema musculoesquelético: Antigotosos"}, {"q": "¿Dónde actúa cisatracurium?", "a": "Sistema musculoesquelético: Relajantes musculares"}, {"q": "¿Dónde actúa clodronic acid?", "a": "Sistema musculoesquelético: Enfermedades óseas"}, {"q": "¿Dónde actúa acamprosate?", "a": "Sistema nervioso: Otros del sistema nervioso"}, {"q": "¿Dónde actúa acepromazine?", "a": "Sistema nervioso: Psicolépticos (antipsicóticos, ansiolíticos, hipnóticos)"}, {"q": "¿Dónde actúa acetophenazine?", "a": "Sistema nervioso: Psicolépticos (antipsicóticos, ansiolíticos, hipnóticos)"}, {"q": "¿Dónde actúa acetylcarnitine?", "a": "Sistema nervioso: Psicoanalépticos (antidepresivos, psicoestimulantes, antidemencia)"}, {"q": "¿Dónde actúa acetylglycinamide chloral hydrate?", "a": "Sistema nervioso: Psicolépticos (antipsicóticos, ansiolíticos, hipnóticos)"}, {"q": "¿Dónde actúa acetylleucine?", "a": "Sistema nervioso: Otros del sistema nervioso"}, {"q": "¿Dónde actúa adinazolam?", "a": "Sistema nervioso: Psicolépticos (antipsicóticos, ansiolíticos, hipnóticos)"}, {"q": "¿Dónde actúa adrafinil?", "a": "Sistema nervioso: Psicoanalépticos (antidepresivos, psicoestimulantes, antidemencia)"}, {"q": "¿Dónde actúa aducanumab?", "a": "Sistema nervioso: Psicoanalépticos (antidepresivos, psicoestimulantes, antidemencia)"}, {"q": "¿Dónde actúa agomelatine?", "a": "Sistema nervioso: Psicoanalépticos (antidepresivos, psicoestimulantes, antidemencia)"}, {"q": "¿Dónde actúa alaproclate?", "a": "Sistema nervioso: Psicoanalépticos (antidepresivos, psicoestimulantes, antidemencia)"}, {"q": "¿Dónde actúa alfaxalone?", "a": "Sistema nervioso: Anestésicos"}, {"q": "¿Dónde actúa alfentanil?", "a": "Sistema nervioso: Anestésicos"}, {"q": "¿Dónde actúa allobarbital?", "a": "Sistema nervioso: Psicolépticos (antipsicóticos, ansiolíticos, hipnóticos)"}, {"q": "¿Dónde actúa almotriptan?", "a": "Sistema nervioso: Analgésicos"}, {"q": "¿Dónde actúa alprazolam?", "a": "Sistema nervioso: Psicolépticos (antipsicóticos, ansiolíticos, hipnóticos)"}, {"q": "¿Dónde actúa amantadine?", "a": "Sistema nervioso: Antiparkinsonianos"}, {"q": "¿Dónde actúa ambenonium?", "a": "Sistema nervioso: Otros del sistema nervioso"}, {"q": "¿Dónde actúa amfetamine?", "a": "Sistema nervioso: Psicoanalépticos (antidepresivos, psicoestimulantes, antidemencia)"}, {"q": "¿Dónde actúa amifampridine?", "a": "Sistema nervioso: Otros del sistema nervioso"}, {"q": "¿Dónde actúa amineptine?", "a": "Sistema nervioso: Psicoanalépticos (antidepresivos, psicoestimulantes, antidemencia)"}, {"q": "¿Dónde actúa amino(diphenylhydantoin) valeric acid?", "a": "Sistema nervioso: Antiepilépticos"}, {"q": "¿Dónde actúa aminobutyric acid?", "a": "Sistema nervioso: Antiepilépticos"}, {"q": "¿Dónde actúa aminophenazone?", "a": "Sistema nervioso: Analgésicos"}, {"q": "¿Dónde actúa amisulpride?", "a": "Sistema nervioso: Psicolépticos (antipsicóticos, ansiolíticos, hipnóticos)"}, {"q": "¿Dónde actúa amitriptyline?", "a": "Sistema nervioso: Psicoanalépticos (antidepresivos, psicoestimulantes, antidemencia)"}, {"q": "¿Dónde actúa amitriptyline and psycholeptics?", "a": "Sistema nervioso: Psicoanalépticos (antidepresivos, psicoestimulantes, antidemencia)"}, {"q": "¿Dónde actúa amobarbital?", "a": "Sistema nervioso: Psicolépticos (antipsicóticos, ansiolíticos, hipnóticos)"}, {"q": "¿Dónde actúa amoxapine?", "a": "Sistema nervioso: Psicoanalépticos (antidepresivos, psicoestimulantes, antidemencia)"}, {"q": "¿Dónde actúa anileridine?", "a": "Sistema nervioso: Anestésicos"}, {"q": "¿Dónde actúa aniracetam?", "a": "Sistema nervioso: Psicoanalépticos (antidepresivos, psicoestimulantes, antidemencia)"}, {"q": "¿Dónde actúa aprobarbital?", "a": "Sistema nervioso: Psicolépticos (antipsicóticos, ansiolíticos, hipnóticos)"}, {"q": "¿Dónde actúa apronal?", "a": "Sistema nervioso: Psicolépticos (antipsicóticos, ansiolíticos, hipnóticos)"}, {"q": "¿Dónde actúa arimoclomol?", "a": "Sistema nervioso: Otros del sistema nervioso"}, {"q": "¿Dónde actúa aripiprazole?", "a": "Sistema nervioso: Psicolépticos (antipsicóticos, ansiolíticos, hipnóticos)"}, {"q": "¿Dónde actúa armodafinil?", "a": "Sistema nervioso: Psicoanalépticos (antidepresivos, psicoestimulantes, antidemencia)"}, {"q": "¿Dónde actúa articaine?", "a": "Sistema nervioso: Anestésicos"}, {"q": "¿Dónde actúa asenapine?", "a": "Sistema nervioso: Psicolépticos (antipsicóticos, ansiolíticos, hipnóticos)"}, {"q": "¿Dónde actúa atogepant?", "a": "Sistema nervioso: Analgésicos"}, {"q": "¿Dónde actúa atomoxetine?", "a": "Sistema nervioso: Psicoanalépticos (antidepresivos, psicoestimulantes, antidemencia)"}, {"q": "¿Dónde actúa acefylline piperazine?", "a": "Sistema respiratorio: Enfermedades obstructivas de las vías respiratorias"}, {"q": "¿Dónde actúa acetylcysteine?", "a": "Sistema respiratorio: Tos y resfriado; Órganos de los sentidos: Oftalmológicos; Varios: Otros productos terapéuticos"}, {"q": "¿Dónde actúa acetyldihydrocodeine?", "a": "Sistema respiratorio: Tos y resfriado"}, {"q": "¿Dónde actúa aclidinium bromide?", "a": "Sistema respiratorio: Enfermedades obstructivas de las vías respiratorias"}, {"q": "¿Dónde actúa acriflavinium chloride?", "a": "Sistema respiratorio: Preparados para la garganta"}, {"q": "¿Dónde actúa acrivastine?", "a": "Sistema respiratorio: Antihistamínicos sistémicos"}, {"q": "¿Dónde actúa alimemazine?", "a": "Sistema respiratorio: Antihistamínicos sistémicos"}, {"q": "¿Dónde actúa almitrine?", "a": "Sistema respiratorio: Otros del sistema respiratorio"}, {"q": "¿Dónde actúa altheae radix?", "a": "Sistema respiratorio: Tos y resfriado"}, {"q": "¿Dónde actúa ambazone?", "a": "Sistema respiratorio: Preparados para la garganta"}, {"q": "¿Dónde actúa ambroxol?", "a": "Sistema respiratorio: Preparados para la garganta; Sistema respiratorio: Tos y resfriado"}, {"q": "¿Dónde actúa aminophylline?", "a": "Sistema respiratorio: Enfermedades obstructivas de las vías respiratorias"}, {"q": "¿Dónde actúa aminophylline and adrenergics?", "a": "Sistema respiratorio: Enfermedades obstructivas de las vías respiratorias"}, {"q": "¿Dónde actúa antazoline?", "a": "Sistema respiratorio: Preparados nasales; Sistema respiratorio: Antihistamínicos sistémicos"}, {"q": "¿Dónde actúa antimony pentasulfide?", "a": "Sistema respiratorio: Tos y resfriado"}, {"q": "¿Dónde actúa astemizole?", "a": "Sistema respiratorio: Antihistamínicos sistémicos"}, {"q": "¿Dónde actúa azatadine?", "a": "Sistema respiratorio: Antihistamínicos sistémicos"}, {"q": "¿Dónde actúa azelastine?", "a": "Sistema respiratorio: Preparados nasales; Sistema respiratorio: Antihistamínicos sistémicos; Órganos de los sentidos: Oftalmológicos"}, {"q": "¿Dónde actúa bambuterol?", "a": "Sistema respiratorio: Enfermedades obstructivas de las vías respiratorias"}, {"q": "¿Dónde actúa bamifylline?", "a": "Sistema respiratorio: Enfermedades obstructivas de las vías respiratorias"}, {"q": "¿Dónde actúa bemegride?", "a": "Sistema respiratorio: Otros del sistema respiratorio"}, {"q": "¿Dónde actúa benproperine?", "a": "Sistema respiratorio: Tos y resfriado"}, {"q": "¿Dónde actúa benralizumab?", "a": "Sistema respiratorio: Enfermedades obstructivas de las vías respiratorias"}, {"q": "¿Dónde actúa benzethonium?", "a": "Sistema respiratorio: Preparados para la garganta"}, {"q": "¿Dónde actúa benzonatate?", "a": "Sistema respiratorio: Tos y resfriado"}, {"q": "¿Dónde actúa bibenzonium bromide?", "a": "Sistema respiratorio: Tos y resfriado"}, {"q": "¿Dónde actúa bilastine?", "a": "Sistema respiratorio: Antihistamínicos sistémicos; Órganos de los sentidos: Oftalmológicos"}, {"q": "¿Dónde actúa bitolterol?", "a": "Sistema respiratorio: Enfermedades obstructivas de las vías respiratorias"}, {"q": "¿Dónde actúa bromazine?", "a": "Sistema respiratorio: Antihistamínicos sistémicos"}, {"q": "¿Dónde actúa bromhexine?", "a": "Sistema respiratorio: Tos y resfriado"}, {"q": "¿Dónde actúa brompheniramine?", "a": "Sistema respiratorio: Antihistamínicos sistémicos"}, {"q": "¿Dónde actúa buclizine?", "a": "Sistema respiratorio: Antihistamínicos sistémicos"}, {"q": "¿Dónde actúa bufylline?", "a": "Sistema respiratorio: Enfermedades obstructivas de las vías respiratorias"}, {"q": "¿Dónde actúa butamirate?", "a": "Sistema respiratorio: Tos y resfriado"}, {"q": "¿Dónde actúa calcium hexamine thiocyanate?", "a": "Sistema respiratorio: Preparados nasales"}, {"q": "¿Dónde actúa carbinoxamine?", "a": "Sistema respiratorio: Antihistamínicos sistémicos"}, {"q": "¿Dónde actúa carbocisteine?", "a": "Sistema respiratorio: Tos y resfriado"}, {"q": "¿Dónde actúa carbuterol?", "a": "Sistema respiratorio: Enfermedades obstructivas de las vías respiratorias"}, {"q": "¿Dónde actúa cetirizine?", "a": "Sistema respiratorio: Antihistamínicos sistémicos; Órganos de los sentidos: Oftalmológicos"}, {"q": "¿Dónde actúa chlorcyclizine?", "a": "Sistema respiratorio: Antihistamínicos sistémicos"}, {"q": "¿Dónde actúa 13C-urea?", "a": "Varios: Agentes de diagnóstico"}, {"q": "¿Dónde actúa 4-dimethylaminophenol?", "a": "Varios: Otros productos terapéuticos"}, {"q": "¿Dónde actúa acetrizoic acid?", "a": "Varios: Medios de contraste"}, {"q": "¿Dónde actúa adipiodone?", "a": "Varios: Medios de contraste"}, {"q": "¿Dónde actúa alsactide?", "a": "Varios: Agentes de diagnóstico"}, {"q": "¿Dónde actúa amifostine?", "a": "Varios: Otros productos terapéuticos"}, {"q": "¿Dónde actúa aminohippuric acid?", "a": "Varios: Agentes de diagnóstico"}, {"q": "¿Dónde actúa ammonia (13N)?", "a": "Varios: Radiofármacos diagnósticos"}, {"q": "¿Dónde actúa amyl nitrite?", "a": "Varios: Otros productos terapéuticos"}, {"q": "¿Dónde actúa andexanet alfa?", "a": "Varios: Otros productos terapéuticos"}, {"q": "¿Dónde actúa animals?", "a": "Varios: Alérgenos"}, {"q": "¿Dónde actúa arginine and lysine?", "a": "Varios: Otros productos terapéuticos"}, {"q": "¿Dónde actúa barium sulfate with suspending agents?", "a": "Varios: Medios de contraste"}, {"q": "¿Dónde actúa barium sulfate without suspending agents?", "a": "Varios: Medios de contraste"}, {"q": "¿Dónde actúa bentiromide?", "a": "Varios: Agentes de diagnóstico"}, {"q": "¿Dónde actúa betazole?", "a": "Varios: Agentes de diagnóstico"}, {"q": "¿Dónde actúa caffeine and sodium benzoate?", "a": "Varios: Agentes de diagnóstico"}, {"q": "¿Dónde actúa calcium acetate?", "a": "Varios: Otros productos terapéuticos"}, {"q": "¿Dónde actúa calcium acetate and magnesium carbonate?", "a": "Varios: Otros productos terapéuticos"}, {"q": "¿Dónde actúa calcium folinate?", "a": "Varios: Otros productos terapéuticos"}];
+
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d',{alpha:false});
+const W=1080,H=1920,TOTAL=30,ROUND_DUR=10,THINK_DUR=6;
+
+const THEMES={
+  emerald:{bg1:'#064e3b',bg2:'#0b1324',bg3:'#022c22',accent:'#34d399',warm:'#fde047',ok:'#10b981'},
+  ocean:{bg1:'#0c4a6e',bg2:'#09111f',bg3:'#172554',accent:'#38bdf8',warm:'#fcd34d',ok:'#22c55e'},
+  sunset:{bg1:'#7c2d12',bg2:'#1c1917',bg3:'#451a03',accent:'#fb923c',warm:'#fef08a',ok:'#34d399'}
+};
+
+let seqIdx=0,t=0,last=0,playing=true,soundOn=true,voiceOn=true,lastTick=-1,lastPhaseKey='';
+let ac=null,recDest=null,recording=false,rec=null,recStart=0;
+
+function loadSet(i1,i2,i3){
+  const b1=BANK[i1%BANK.length],b2=BANK[i2%BANK.length],b3=BANK[i3%BANK.length];
+  $('q1').value=b1.q;$('a1').value=b1.a;
+  $('q2').value=b2.q;$('a2').value=b2.a;
+  $('q3').value=b3.q;$('a3').value=b3.a;
+  t=0;lastTick=-1;lastPhaseKey='';
+  if(voiceOn&&'speechSynthesis' in window)window.speechSynthesis.cancel();
+}
+
+function loadRandom3(){
+  const picks=[];
+  while(picks.length<3){
+    const r=Math.floor(Math.random()*BANK.length);
+    if(!picks.includes(r))picks.push(r);
+  }
+  loadSet(picks[0],picks[1],picks[2]);
+}
+
+function loadNext3(){
+  loadSet(seqIdx,seqIdx+1,seqIdx+2);
+  seqIdx=(seqIdx+3)%BANK.length;
+}
+
+function getRounds(){
+  return[
+    {q:$('q1').value,a:$('a1').value},
+    {q:$('q2').value,a:$('a2').value},
+    {q:$('q3').value,a:$('a3').value}
+  ];
+}
+
+async function ensureAudio(){
+  if(!ac){
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    ac=new Ctx();recDest=ac.createMediaStreamDestination();
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.frequency.value=440;g.gain.value=0.0001;o.connect(g);g.connect(recDest);o.start();
+  }
+  if(ac.state==='suspended'){try{await ac.resume();}catch{}}
+}
+
+function softTone(freq,dur,peak=0.22){
+  if(!soundOn||!ac)return;
+  try{
+    const o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime;
+    o.type='sine';o.frequency.setValueAtTime(freq,now);
+    g.gain.setValueAtTime(0.001,now);
+    g.gain.linearRampToValueAtTime(peak,now+0.015);
+    g.gain.exponentialRampToValueAtTime(0.001,now+dur);
+    o.connect(g);g.connect(ac.destination);
+    if(recording&&recDest)g.connect(recDest);
+    o.start(now);o.stop(now+dur+0.02);
+  }catch{}
+}
+
+function speakNatural(txt){
+  if(!voiceOn||!('speechSynthesis' in window))return;
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(txt);
+    u.lang='es-DO';u.rate=0.96;u.pitch=0.98;u.volume=1;
+    const vs=window.speechSynthesis.getVoices();
+    const esNatural=vs.find(v=>/es/i.test(v.lang)&&/(natural|google|helena|sabina|dalia|paloma|elena|monica)/i.test(v.name))
+                   ||vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('es'));
+    if(esNatural)u.voice=esNatural;
+    window.speechSynthesis.speak(u);
+  }catch{}
+}
+
+function rr(x,y,w,h,r,fill,stroke,lw=3){
+  c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);
+  c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}
+}
+
+function layoutLines(text,maxW,size){
+  c.font=`800 ${size}px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif`;
+  const lines=[];
+  for(const p of (text||'').split(/
++/)){
+    const words=p.trim().split(/\s+/).filter(Boolean);let line='';
+    for(const w of words){const q=line?line+' '+w:w;if(c.measureText(q).width>maxW&&line){lines.push(line);line=w;}else line=q;}
+    if(line)lines.push(line);
+  }
+  return lines;
+}
+
+function fitText(text,x,y,maxW,boxH,pref,min,color){
+  let size=pref,lines=layoutLines(text,maxW,size);
+  while(size>min&&lines.length*size*1.28>boxH){size-=3;lines=layoutLines(text,maxW,size);}
+  const step=size*1.28,sy=y+Math.max(0,(boxH-lines.length*step)/2)+size*0.84;
+  c.font=`800 ${size}px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif`;
+  c.fillStyle=color;c.textAlign='center';
+  lines.forEach((l,i)=>{if(sy+i*step<=y+boxH+14)c.fillText(l,x+maxW/2,sy+i*step);});
+}
+
+function draw(){
+  const sec=Math.min(TOTAL,t),rIdx=Math.min(2,Math.floor(sec/ROUND_DUR));
+  const rSec=sec-rIdx*ROUND_DUR,isAnswer=rSec>=THINK_DUR;
+  const th=THEMES[$('theme').value]||THEMES.emerald;
+  const item=getRounds()[rIdx];
+
+  const tick=Math.floor(sec);
+  if(tick!==lastTick){
+    lastTick=tick;
+    if(playing&&!isAnswer){
+      const rem=Math.ceil(THINK_DUR-rSec);
+      softTone(rem<=2?880:520,0.08,rem<=2?0.24:0.12);
+    }
+  }
+
+  const pKey=`${rIdx}-${isAnswer?1:0}`;
+  if(pKey!==lastPhaseKey){
+    lastPhaseKey=pKey;
+    if(playing){
+      if(!isAnswer)speakNatural(item.q);
+      else{
+        softTone(659,0.16,0.22);
+        setTimeout(()=>softTone(880,0.26,0.24),90);
+        speakNatural('La respuesta correcta es: '+item.a);
+      }
+    }
+  }
+
+  const bg=c.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,th.bg1);bg.addColorStop(0.55,th.bg2);bg.addColorStop(1,th.bg3);
+  c.fillStyle=bg;c.fillRect(0,0,W,H);
+
+  rr(56,56,W-112,16,8,'rgba(255,255,255,.12)');
+  rr(56,56,Math.max(16,(W-112)*(sec/TOTAL)),16,8,th.accent);
+
+  fitText($('hookTitle').value,64,108,W-128,110,50,32,th.warm);
+
+  c.fillStyle='rgba(255,255,255,.75)';
+  c.font='700 30px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
+  c.textAlign='center';
+  c.fillText(`Pregunta ${rIdx+1} de 3`,W/2,272);
+
+  rr(52,320,W-104,640,42,'rgba(15,23,42,.72)','rgba(255,255,255,.16)',3);
+  fitText(item.q,98,370,W-196,540,74,40,'#ffffff');
+
+  if(!isAnswer){
+    const rem=Math.max(0,Math.ceil(THINK_DUR-rSec));
+    const frac=Math.max(0,Math.min(1,rSec/THINK_DUR));
+    const col=rem<=2?'#f87171':th.accent;
+    const cx=W/2,cy=1310,rad=210;
+
+    c.save();
+    c.beginPath();c.arc(cx,cy,rad,0,Math.PI*2);
+    c.lineWidth=22;c.strokeStyle='rgba(255,255,255,.12)';c.stroke();
+
+    c.beginPath();c.arc(cx,cy,rad,-Math.PI/2,-Math.PI/2+Math.PI*2*frac);
+    c.lineWidth=22;c.lineCap='round';c.strokeStyle=col;c.stroke();
+
+    c.fillStyle='#ffffff';
+    c.font='800 132px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
+    c.textAlign='center';c.textBaseline='middle';
+    c.fillText(String(rem),cx,cy-8);
+
+    c.fillStyle='rgba(255,255,255,.75)';
+    c.font='600 32px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
+    c.fillText('segundos',cx,cy+72);
+    c.restore();
+  }else{
+    rr(52,1010,W-104,580,42,'rgba(6,78,59,.88)',th.ok,4);
+    c.fillStyle='#a7f3d0';
+    c.font='700 34px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
+    c.textAlign='center';
+    c.fillText('Respuesta correcta',W/2,1095);
+    fitText(item.a,98,1135,W-196,400,66,34,'#ffffff');
+  }
+
+  const wm=($('wmText').value||'Drwilkin').trim();
+  const wx=W*(0.5+0.24*Math.sin(sec*0.45)),wy=H*(0.5+0.2*Math.cos(sec*0.33));
+  c.save();c.translate(wx,wy);c.rotate(-0.1);c.globalAlpha=0.22;
+  c.font='800 62px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
+  c.textAlign='center';c.fillStyle='#ffffff';c.fillText(wm,0,0);
+  c.restore();
+
+  c.fillStyle='rgba(255,255,255,.72)';
+  c.font='600 30px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
+  c.textAlign='center';
+  c.fillText('Comenta cuántas acertaste',W/2,H-130);
+
+  $('roundHud').textContent=`Pregunta ${rIdx+1} de 3`;
+  $('timerHud').textContent=`${String(Math.min(TOTAL,Math.floor(sec))).padStart(2,'0')} / ${TOTAL}s`;
+}
+
+function loop(now){
+  const dt=last?Math.min(0.05,(now-last)/1000):0;last=now;
+  if(recording){
+    const el=(performance.now()-recStart)/1000;t=Math.min(TOTAL,el);
+    if(el>=TOTAL&&rec&&rec.state==='recording'){try{rec.requestData();}catch{}try{rec.stop();}catch{}}
+  }else if(playing){
+    t+=dt;if(t>=TOTAL){t=0;lastTick=-1;lastPhaseKey='';}
+  }
+  draw();requestAnimationFrame(loop);
+}
+
+$('openDrawerBtn').onclick=()=>$('drawer').classList.add('open');
+$('closeDrawerBtn').onclick=()=>$('drawer').classList.remove('open');
+$('randomSetBtn').onclick=loadRandom3;
+$('pickRandom3').onclick=loadRandom3;
+$('next3Btn').onclick=loadNext3;
+$('restartBtn').onclick=()=>{t=0;lastTick=-1;lastPhaseKey='';if(voiceOn&&'speechSynthesis' in window)window.speechSynthesis.cancel();};
+$('soundBtn').onclick=async()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'Tic ON':'Tic OFF';if(soundOn){await ensureAudio();softTone(520,0.08);}};
+$('voiceBtn').onclick=()=>{voiceOn=!voiceOn;$('voiceBtn').textContent=voiceOn?'Voz ON':'Voz OFF';if(!voiceOn&&'speechSynthesis' in window)window.speechSynthesis.cancel();};
+$('copyBtn').onclick=()=>{navigator.clipboard.writeText($('copyBox').value);$('copyBtn').textContent='¡Copiado!';setTimeout(()=>$('copyBtn').textContent='Copiar descripción',1500);};
+
+$('downloadBtn').onclick=async()=>{
+  if(recording&&rec&&rec.state==='recording'){try{rec.stop();}catch{}return;}
+  await ensureAudio();
+  const stream=cv.captureStream(30),tracks=[...stream.getVideoTracks()];
+  if(soundOn&&recDest&&recDest.stream.getAudioTracks().length)tracks.push(...recDest.stream.getAudioTracks());
+  const mimes=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'];
+  const mime=(MediaRecorder.isTypeSupported&&mimes.find(m=>MediaRecorder.isTypeSupported(m)))||'';
+  const chunks=[];
+  rec=mime?new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:6500000}):new MediaRecorder(new MediaStream(tracks));
+  recording=true;t=0;lastTick=-1;lastPhaseKey='';recStart=performance.now();last=recStart;
+  $('downloadBtn').classList.add('rec');$('downloadBtn').textContent='⏹ Detener';
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  rec.onstop=()=>{
+    recording=false;$('downloadBtn').classList.remove('rec');$('downloadBtn').textContent='Grabar 30s';
+    const ext=mime.includes('mp4')?'mp4':'webm';
+    const url=URL.createObjectURL(new Blob(chunks,{type:mime||'video/webm'}));
+    const a=document.createElement('a');a.href=url;a.download=`WDL-Reel-500ATC-30s.${ext}`;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),12000);
+  };
+  rec.start(250);
+};
+
+loadNext3();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
