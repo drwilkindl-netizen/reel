@@ -1,0 +1,195 @@
+<script>
+(() => {
+  const audioState = {
+    ctx: null,
+    masterGain: null,
+    dest: null,
+    musicGain: null,
+    customAudioEl: null,
+    customSourceNode: null,
+    lastCueKey: '',
+    voiceEnabled: false,
+    lastSpokenKey: ''
+  };
+
+  function ensureAudioGraph() {
+    if (audioState.ctx) return audioState.ctx;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const masterGain = ctx.createGain();
+    const musicGain = ctx.createGain();
+    const dest = ctx.createMediaStreamDestination();
+
+    masterGain.gain.value = 0.7;
+    musicGain.gain.value = 0.22;
+
+    musicGain.connect(masterGain);
+    masterGain.connect(ctx.destination);
+    masterGain.connect(dest);
+
+    audioState.ctx = ctx;
+    audioState.masterGain = masterGain;
+    audioState.musicGain = musicGain;
+    audioState.dest = dest;
+    return ctx;
+  }
+
+  function playCue(kind) {
+    if (!state.audioOn) return;
+    const ctx = ensureAudioGraph();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    if (kind === 'pop') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.09);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain); gain.connect(audioState.masterGain);
+      osc.start(now); osc.stop(now + 0.15);
+    } else if (kind === 'tick') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.12, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.connect(gain); gain.connect(audioState.masterGain);
+      osc.start(now); osc.stop(now + 0.08);
+    } else {
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        const t0 = now + idx * 0.06;
+        o.type = 'sine';
+        o.frequency.setValueAtTime(freq, t0);
+        g.gain.setValueAtTime(0.001, t0);
+        g.gain.exponentialRampToValueAtTime(0.11, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.28);
+        o.connect(g); g.connect(audioState.masterGain);
+        o.start(t0); o.stop(t0 + 0.3);
+      });
+    }
+  }
+
+  function speakOnce(key, text) {
+    if (!audioState.voiceEnabled || !('speechSynthesis' in window)) return;
+    if (audioState.lastSpokenKey === key) return;
+    audioState.lastSpokenKey = key;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'es-ES';
+    utter.rate = 1.05;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function syncAudioToTimeline(t) {
+    const cycle = `${state.tpl.id}-${Math.floor(state.elapsed / state.duration)}`;
+    const ctaTime = state.duration * 0.65;
+
+    let cue = null;
+    if (t < 0.14) cue = 'loop';
+    else if (t >= 0.05 && t < 0.18) cue = 'pop';
+    else if (t >= 0.55 && t < 0.68) cue = 'tick';
+    else if (t >= ctaTime && t < ctaTime + 0.14) cue = 'chime';
+
+    if (cue) {
+      const key = `${cycle}:${cue}`;
+      if (audioState.lastCueKey !== key) {
+        audioState.lastCueKey = key;
+        playCue(cue);
+        if (cue === 'pop') speakOnce(key, state.title);
+        if (cue === 'tick') speakOnce(key, state.body);
+      }
+    }
+  }
+
+  // Conecta tu botón Audio existente
+  const btnAudio = document.getElementById('btnAudio');
+  if (btnAudio) {
+    btnAudio.onclick = async () => {
+      state.audioOn = !state.audioOn;
+      btnAudio.textContent = state.audioOn ? '🔊 Audio sync' : '🔇 Audio';
+      const ctx = ensureAudioGraph();
+      if (state.audioOn) {
+        await ctx.resume().catch(() => {});
+        if (audioState.customAudioEl) audioState.customAudioEl.play().catch(() => {});
+        playCue('chime');
+      } else {
+        if (audioState.customAudioEl) audioState.customAudioEl.pause();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    };
+  }
+
+  // Conecta tu subida MP3 existente al grafo de mezcla
+  const audioUpload = document.getElementById('audioUpload');
+  if (audioUpload) {
+    audioUpload.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const ctx = ensureAudioGraph();
+      if (audioState.customAudioEl) audioState.customAudioEl.pause();
+      const el = new Audio(URL.createObjectURL(file));
+      el.loop = true;
+      el.crossOrigin = 'anonymous';
+      const src = ctx.createMediaElementSource(el);
+      src.connect(audioState.musicGain);
+      audioState.customAudioEl = el;
+      audioState.customSourceNode = src;
+      if (state.audioOn) el.play().catch(() => {});
+      showToast('MP3 conectado a la mezcla de exportación');
+    });
+  }
+
+  // Exportación con video + audio sincronizado
+  const btnExport = document.getElementById('btnExport');
+  if (btnExport) {
+    btnExport.onclick = async () => {
+      if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+        showToast('Sin soporte MediaRecorder');
+        return;
+      }
+      const prevAudio = state.audioOn;
+      state.audioOn = true;
+      const ctx = ensureAudioGraph();
+      await ctx.resume().catch(() => {});
+
+      const videoStream = canvas.captureStream(30);
+      const tracks = [...videoStream.getVideoTracks(), ...audioState.dest.stream.getAudioTracks()];
+      const mixedStream = new MediaStream(tracks);
+
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+        ? 'video/webm;codecs=vp9,opus'
+        : 'video/webm';
+
+      const rec = new MediaRecorder(mixedStream, { mimeType: mime });
+      const chunks = [];
+      rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        state.audioOn = prevAudio;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
+        a.download = `wdl-salud-reel-${state.tpl.id}-sync.webm`;
+        a.click();
+        showToast('Video con audio sincronizado exportado');
+      };
+
+      state.elapsed = 0;
+      audioState.lastCueKey = '';
+      audioState.lastSpokenKey = '';
+      state.playing = true;
+      rec.start();
+      const secs = Math.min(state.duration, 15);
+      showToast(`Grabando ${secs}s con audio...`);
+      setTimeout(() => rec.stop(), secs * 1000);
+    };
+  }
+
+  window.__wdlSyncAudio = syncAudioToTimeline;
+})();
+</script>
