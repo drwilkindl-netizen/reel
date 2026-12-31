@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EcoScribe Offline — Grabador y Transcriptor Automático</title>
+<style>
+:root {
+--bg: #f4f6fb;
+--bg-grad-1: rgba(99, 102, 241, 0.14);
+--bg-grad-2: rgba(236, 72, 153, 0.12);
+--card: #ffffff;
+--card-soft: #f8fafc;
+--border: #e2e8f0;
+--text: #0f172a;
+--muted: #64748b;
+--accent: #6366f1;
+--accent-2: #ec4899;
+--accent-soft: #eef2ff;
+--accent-text: #4338ca;
+--ok: #10b981;
+--ok-soft: #ecfdf5;
+--ok-text: #047857;
+--rec: #f43f5e;
+--rec-soft: #fff1f2;
+--rec-text: #be123c;
+--warn: #f59e0b;
+--warn-soft: #fffbeb;
+--warn-text: #b45309;
+--shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.12);
+}
+​[data-palette="esmeralda"] {
+--bg-grad-1: rgba(16, 185, 129, 0.16);
+--bg-grad-2: rgba(6, 182, 212, 0.14);
+--accent: #10b981;
+--accent-2: #06b6d4;
+--accent-soft: #ecfdf5;
+--accent-text: #047857;
+}
+​[data-palette="coral"] {
+--bg-grad-1: rgba(249, 115, 22, 0.16);
+--bg-grad-2: rgba(244, 63, 94, 0.14);
+--accent: #f97316;
+--accent-2: #f43f5e;
+--accent-soft: #fff7ed;
+--accent-text: #c2410c;
+}
+​[data-palette="oceano"] {
+--bg-grad-1: rgba(14, 165, 233, 0.16);
+--bg-grad-2: rgba(99, 102, 241, 0.14);
+--accent: #0ea5e9;
+--accent-2: #6366f1;
+--accent-soft: #f0f9ff;
+--accent-text: #0369a1;
+}
+​[data-theme="dark"] {
+--bg: #0b1120;
+--card: #111827;
+--card-soft: #0f172a;
+--border: #1f2937;
+--text: #f1f5f9;
+--muted: #94a3b8;
+--accent-soft: rgba(99, 102, 241, 0.18);
+--accent-text: #c7d2fe;
+--ok-soft: rgba(16, 185, 129, 0.16);
+--ok-text: #6ee7b7;
+--rec-soft: rgba(244, 63, 94, 0.16);
+--rec-text: #fda4af;
+--warn-soft: rgba(245, 158, 11, 0.16);
+--warn-text: #fcd34d;
+--shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.55);
+}
+​[data-theme="dark"][data-palette="esmeralda"] {
+--accent-soft: rgba(16, 185, 129, 0.18);
+--accent-text: #6ee7b7;
+}
+[data-theme="dark"][data-palette="coral"] {
+--accent-soft: rgba(249, 115, 22, 0.18);
+--accent-text: #fdba74;
+}
+[data-theme="dark"][data-palette="oceano"] {
+--accent-soft: rgba(14, 165, 233, 0.18);
+--accent-text: #7dd3fc;
+}
+​* { box-sizing: border-box; margin: 0; padding: 0; }
+​body {
+font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+background-color: var(--bg);
+background-image:
+radial-gradient(circle at 12% 10%, var(--bg-grad-1), transparent 40%),
+radial-gradient(circle at 88% 85%, var(--bg-grad-2), transparent 42%);
+color: var(--text);
+min-height: 100vh;
+line-height: 1.5;
+transition: background-color 0.25s, color 0.25s;
+}
+​header {
+position: sticky;
+top: 0;
+z-index: 20;
+background: color-mix(in srgb, var(--card) 86%, transparent);
+backdrop-filter: blur(12px);
+border-bottom: 1px solid var(--border);
+}
+​.container {
+max-width: 1140px;
+margin: 0 auto;
+padding: 0 16px;
+}
+​.header-inner {
+height: 66px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+}
+​.brand {
+display: flex;
+align-items: center;
+gap: 10px;
+min-width: 0;
+}
+​.logo {
+width: 40px;
+height: 40px;
+border-radius: 13px;
+background: linear-gradient(135deg, var(--accent), var(--accent-2));
+color: #fff;
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0 6px 16px -6px var(--accent);
+flex-shrink: 0;
+}
+​.brand h1 {
+font-size: 1.05rem;
+font-weight: 700;
+letter-spacing: -0.02em;
+white-space: nowrap;
+}
+​.brand p {
+font-size: 0.72rem;
+color: var(--muted);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+​.header-actions {
+display: flex;
+align-items: center;
+gap: 8px;
+flex-shrink: 0;
+}
+​.palette-dots {
+display: flex;
+align-items: center;
+gap: 5px;
+padding: 5px 7px;
+border-radius: 999px;
+background: var(--card-soft);
+border: 1px solid var(--border);
+}
+​.dot-btn {
+width: 16px;
+height: 16px;
+border-radius: 999px;
+border: 2px solid transparent;
+cursor: pointer;
+transition: transform 0.15s;
+}
+.dot-btn:hover { transform: scale(1.15); }
+.dot-btn.active { border-color: var(--text); }
+​.btn-icon, .btn-ghost {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+padding: 7px 12px;
+border-radius: 10px;
+border: 1px solid var(--border);
+background: var(--card);
+color: var(--text);
+font-size: 0.78rem;
+font-weight: 600;
+cursor: pointer;
+transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.btn-icon { padding: 8px; }
+.btn-icon:hover, .btn-ghost:hover { background: var(--card-soft); border-color: var(--accent); }
+​main {
+padding: 22px 0 40px;
+display: grid;
+grid-template-columns: 1.35fr 1fr;
+gap: 20px;
+}
+​@media (max-width: 920px) {
+main { grid-template-columns: 1fr; }
+.brand p { display: none; }
+}
+​.col { display: flex; flex-direction: column; gap: 18px; }
+​.card {
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: 20px;
+padding: 20px;
+box-shadow: var(--shadow);
+}
+​/* Status banner */
+.auto-banner {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+padding: 12px 15px;
+border-radius: 14px;
+margin-bottom: 16px;
+border: 1px solid var(--border);
+background: var(--card-soft);
+font-size: 0.8rem;
+font-weight: 600;
+}
+​.auto-banner.active {
+background: var(--ok-soft);
+border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+color: var(--ok-text);
+}
+​.pill {
+display: inline-flex;
+align-items: center;
+gap: 7px;
+padding: 6px 12px;
+border-radius: 999px;
+font-size: 0.76rem;
+font-weight: 700;
+background: var(--card-soft);
+color: var(--muted);
+border: 1px solid var(--border);
+}
+​.pill .dot {
+width: 8px;
+height: 8px;
+border-radius: 999px;
+background: #94a3b8;
+}
+​.pill.listening { background: var(--ok-soft); color: var(--ok-text); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.pill.listening .dot { background: var(--ok); animation: blink 1.3s infinite; }
+​.pill.recording { background: var(--rec-soft); color: var(--rec-text); border-color: color-mix(in srgb, var(--rec) 40%, transparent); }
+.pill.recording .dot { background: var(--rec); animation: blink 0.9s infinite; }
+​@keyframes blink {
+0%, 100% { opacity: 1; transform: scale(1); }
+50% { opacity: 0.45; transform: scale(0.85); }
+}
+​.top-row {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+margin-bottom: 14px;
+}
+​.timer-group {
+display: flex;
+align-items: center;
+gap: 8px;
+font-variant-numeric: tabular-nums;
+}
+​.timer {
+font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+font-size: 0.85rem;
+font-weight: 700;
+padding: 5px 10px;
+border-radius: 9px;
+background: var(--accent-soft);
+color: var(--accent-text);
+}
+​.silence-tag {
+display: none;
+font-size: 0.74rem;
+font-weight: 600;
+color: var(--warn-text);
+background: var(--warn-soft);
+padding: 4px 9px;
+border-radius: 999px;
+}
+.silence-tag.show { display: inline-flex; align-items: center; gap: 4px; }
+​.controls-row {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+margin-bottom: 14px;
+}
+​.segmented {
+display: inline-flex;
+padding: 4px;
+border-radius: 12px;
+background: var(--card-soft);
+border: 1px solid var(--border);
+}
+​.segmented button {
+border: none;
+background: transparent;
+color: var(--muted);
+font-size: 0.76rem;
+font-weight: 600;
+padding: 6px 12px;
+border-radius: 9px;
+cursor: pointer;
+transition: all 0.15s;
+}
+​.segmented button.active {
+background: linear-gradient(135deg, var(--accent), var(--accent-2));
+color: #fff;
+box-shadow: 0 3px 10px -3px var(--accent);
+}
+​select {
+font-size: 0.78rem;
+font-weight: 600;
+padding: 7px 10px;
+border-radius: 10px;
+border: 1px solid var(--border);
+background: var(--card-soft);
+color: var(--text);
+outline: none;
+}
+​.viz-box {
+border-radius: 14px;
+background: var(--card-soft);
+border: 1px solid var(--border);
+padding: 12px;
+margin-bottom: 16px;
+}
+​canvas#visualizer {
+width: 100%;
+height: 104px;
+display: block;
+}
+​.viz-meta {
+margin-top: 8px;
+display: flex;
+justify-content: space-between;
+font-size: 0.72rem;
+color: var(--muted);
+}
+​.viz-meta strong { color: var(--text); font-family: ui-monospace, monospace; }
+​.actions {
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+gap: 10px;
+}
+​.btn-primary {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+padding: 12px 22px;
+border-radius: 14px;
+border: none;
+background: linear-gradient(135deg, var(--accent), var(--accent-2));
+color: #fff;
+font-size: 0.88rem;
+font-weight: 700;
+cursor: pointer;
+box-shadow: 0 8px 20px -8px var(--accent);
+transition: transform 0.12s, filter 0.15s;
+}
+.btn-primary:hover { filter: brightness(1.06); }
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary.recording { background: linear-gradient(135deg, #f43f5e, #e11d48); box-shadow: 0 8px 20px -8px #f43f5e; }
+.btn-primary.listening { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 8px 20px -8px #10b981; }
+​.btn-secondary {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+padding: 12px 16px;
+border-radius: 14px;
+border: 1px solid var(--border);
+background: var(--card);
+color: var(--text);
+font-size: 0.82rem;
+font-weight: 600;
+cursor: pointer;
+}
+.btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-sim {
+background: var(--accent-soft);
+color: var(--accent-text);
+border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+​.notice {
+display: none;
+margin-top: 14px;
+padding: 11px 13px;
+border-radius: 12px;
+background: var(--warn-soft);
+border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+color: var(--warn-text);
+font-size: 0.76rem;
+line-height: 1.45;
+}
+.notice.show { display: block; }
+​/* Storage Bar */
+.storage-box {
+margin-top: 16px;
+padding-top: 14px;
+border-top: 1px solid var(--border);
+}
+.storage-top {
+display: flex;
+flex-wrap: wrap;
+justify-content: space-between;
+align-items: center;
+gap: 6px;
+font-size: 0.74rem;
+color: var(--muted);
+margin-bottom: 6px;
+}
+.storage-top strong { color: var(--text); }
+.bar-bg {
+height: 8px;
+border-radius: 999px;
+background: var(--card-soft);
+border: 1px solid var(--border);
+overflow: hidden;
+}
+.bar-fill {
+height: 100%;
+width: 2%;
+border-radius: 999px;
+background: linear-gradient(90deg, var(--accent), var(--accent-2));
+transition: width 0.35s ease;
+}
+.offline-chip {
+display: inline-flex;
+align-items: center;
+gap: 5px;
+padding: 2px 8px;
+border-radius: 999px;
+font-size: 0.69rem;
+font-weight: 700;
+background: var(--ok-soft);
+color: var(--ok-text);
+}
+.offline-chip.off { background: var(--warn-soft); color: var(--warn-text); }
+​/* Settings */
+.settings-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 16px;
+margin-top: 12px;
+}
+@media (max-width: 580px) { .settings-grid { grid-template-columns: 1fr; } }
+​.range-label {
+display: flex;
+justify-content: space-between;
+font-size: 0.78rem;
+font-weight: 600;
+margin-bottom: 6px;
+}
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.hint { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+​.toggles-row {
+margin-top: 14px;
+padding-top: 12px;
+border-top: 1px solid var(--border);
+display: flex;
+flex-wrap: wrap;
+gap: 14px;
+font-size: 0.78rem;
+}
+.toggles-row label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-weight: 500; }
+​/* Live transcript */
+.card-head {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+margin-bottom: 12px;
+}
+.card-head h2 { font-size: 0.92rem; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+.mini-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.mini-btn {
+font-size: 0.72rem;
+font-weight: 600;
+padding: 5px 9px;
+border-radius: 8px;
+border: 1px solid var(--border);
+background: var(--card-soft);
+color: var(--text);
+cursor: pointer;
+}
+.mini-btn:hover { border-color: var(--accent); }
+​#live-transcript {
+min-height: 185px;
+max-height: 290px;
+overflow-y: auto;
+padding: 14px;
+border-radius: 14px;
+background: var(--card-soft);
+border: 1px solid var(--border);
+font-size: 0.86rem;
+}
+.entry { margin-bottom: 10px; }
+.entry-meta { font-size: 0.7rem; display: flex; gap: 8px; margin-bottom: 2px; }
+.sp-1 { color: var(--accent); font-weight: 700; }
+.sp-2 { color: var(--accent-2); font-weight: 700; }
+.tr-box {
+margin-top: 4px;
+padding: 5px 9px;
+border-radius: 8px;
+background: var(--accent-soft);
+color: var(--accent-text);
+font-size: 0.8rem;
+font-weight: 500;
+}
+.tr-toggle {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+font-size: 0.74rem;
+font-weight: 600;
+padding: 5px 10px;
+border-radius: 10px;
+border: 1px solid var(--border);
+background: var(--card-soft);
+color: var(--text);
+cursor: pointer;
+}
+.empty-msg { color: var(--muted); font-size: 0.8rem; font-style: italic; }
+#live-interim { color: var(--muted); font-style: italic; margin-top: 6px; }
+​/* History */
+.search-input {
+width: 100%;
+padding: 9px 12px;
+border-radius: 12px;
+border: 1px solid var(--border);
+background: var(--card-soft);
+color: var(--text);
+font-size: 0.82rem;
+margin-bottom: 12px;
+outline: none;
+}
+.search-input:focus { border-color: var(--accent); }
+​#history-list {
+display: flex;
+flex-direction: column;
+gap: 12px;
+max-height: 600px;
+overflow-y: auto;
+padding-right: 2px;
+}
+​.conv-item {
+border-radius: 14px;
+border: 1px solid var(--border);
+background: var(--card-soft);
+padding: 12px 14px;
+transition: border-color 0.15s;
+}
+.conv-item:hover { border-color: var(--accent); }
+​.conv-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.conv-title {
+flex: 1;
+min-width: 0;
+border: none;
+background: transparent;
+color: var(--text);
+font-size: 0.85rem;
+font-weight: 700;
+outline: none;
+padding: 2px 4px;
+margin-left: -4px;
+border-radius: 6px;
+}
+.conv-title:focus { background: var(--card); box-shadow: 0 0 0 1px var(--accent); }
+​.conv-meta { font-size: 0.7rem; color: var(--muted); margin-bottom: 8px; }
+.conv-text {
+font-size: 0.78rem;
+white-space: pre-line;
+margin-bottom: 10px;
+display: -webkit-box;
+-webkit-line-clamp: 4;
+-webkit-box-orient: vertical;
+overflow: hidden;
+}
+.conv-item audio { width: 100%; height: 32px; margin-bottom: 8px; }
+​.badge-count {
+font-size: 0.7rem;
+font-weight: 700;
+padding: 2px 8px;
+border-radius: 999px;
+background: var(--accent-soft);
+color: var(--accent-text);
+}
+​.history-empty {
+text-align: center;
+padding: 40px 16px;
+color: var(--muted);
+font-size: 0.8rem;
+}
+​.history-footer {
+margin-top: 12px;
+padding-top: 10px;
+border-top: 1px solid var(--border);
+display: flex;
+justify-content: space-between;
+font-size: 0.74rem;
+color: var(--muted);
+}
+​.danger-link {
+border: none;
+background: none;
+color: var(--rec);
+font-weight: 700;
+font-size: 0.74rem;
+cursor: pointer;
+}
+​.hidden { display: none !important; }
+​/* Modal */
+.modal-bg {
+position: fixed;
+inset: 0;
+background: rgba(2, 6, 23, 0.55);
+backdrop-filter: blur(4px);
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 16px;
+z-index: 50;
+}
+.modal {
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: 18px;
+max-width: 360px;
+width: 100%;
+padding: 20px;
+box-shadow: var(--shadow);
+}
+.modal h3 { font-size: 1rem; margin-bottom: 8px; }
+.modal p { font-size: 0.84rem; color: var(--muted); }
+.modal-actions { margin-top: 18px; display: flex; justify-content: flex-end; gap: 8px; }
+​/* Subtle visual toast (never plays sound) */
+#toast {
+position: fixed;
+bottom: 18px;
+left: 50%;
+transform: translateX(-50%) translateY(10px);
+background: #0f172a;
+color: #fff;
+font-size: 0.76rem;
+font-weight: 600;
+padding: 9px 16px;
+border-radius: 999px;
+opacity: 0;
+pointer-events: none;
+transition: all 0.2s;
+z-index: 60;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+[data-theme="dark"] #toast { background: #f8fafc; color: #0f172a; }
+</style>
+</head>
+<body data-palette="aurora" data-theme="light">
+<header>
+<div class="container header-inner">
+<div class="brand">
+<div class="logo" aria-hidden="true">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2 12h2M6 8v8M10 4v16M14 7v10M18 9v6M22 12h-0"/>
+</svg>
+</div>
+<div>
+<h1>EcoScribe Offline</h1>
+<p>100% local · sin internet para grabar y guardar</p>
+</div>
+</div>
+​<div class="header-actions">
+<div class="palette-dots" title="Cambiar color">
+<button type="button" class="dot-btn active" data-set-palette="aurora" style="background:linear-gradient(135deg,#6366f1,#ec4899)" aria-label="Color Aurora"></button>
+<button type="button" class="dot-btn" data-set-palette="esmeralda" style="background:linear-gradient(135deg,#10b981,#06b6d4)" aria-label="Color Esmeralda"></button>
+<button type="button" class="dot-btn" data-set-palette="coral" style="background:linear-gradient(135deg,#f97316,#f43f5e)" aria-label="Color Coral"></button>
+<button type="button" class="dot-btn" data-set-palette="oceano" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)" aria-label="Color Océano"></button>
+</div>
+<button id="btn-export-all" type="button" class="btn-ghost">Exportar</button>
+<button id="btn-toggle-settings" type="button" class="btn-ghost">Ajustes</button>
+<button id="btn-theme" type="button" class="btn-icon" title="Claro / Oscuro" aria-label="Cambiar tema">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+</svg>
+</button>
+</div>
+</div>
+</header>
+​<main class="container">
+<section class="col">
+<div class="card">
+<!-- Clear Auto + Silent Mode Indicator -->
+<div id="auto-banner" class="auto-banner">
+<span id="auto-banner-label">Modo automático y silencioso: DESACTIVADO</span>
+<span id="network-chip" class="offline-chip">● Listo sin internet</span>
+</div>
+​<div class="top-row">
+<div id="status-pill" class="pill">
+<span class="dot"></span>
+<span id="status-text">En espera</span>
+</div>
+<div class="timer-group">
+<span id="silence-tag" class="silence-tag">Guardando en <span id="silence-countdown">0</span>s</span>
+<span id="recording-timer" class="timer">00:00</span>
+</div>
+</div>
+​<div class="controls-row">
+<div class="segmented">
+<button id="mode-auto" type="button" class="active">Automático (por voz)</button>
+<button id="mode-manual" type="button">Manual</button>
+</div>
+<label class="tr-toggle" title="Traducir automáticamente de inglés a español">
+<input id="chk-translate" type="checkbox" checked />
+<span>Traducir EN → ES</span>
+</label>
+<select id="lang-select" aria-label="Idioma de transcripción">
+<option value="es-DO">Español (Rep. Dom.)</option>
+<option value="es-ES">Español (España)</option>
+<option value="es-MX">Español (México)</option>
+<option value="es-US">Español (EE. UU.)</option>
+<option value="en-US">English (US)</option>
+<option value="fr-FR">Français</option>
+<option value="pt-BR">Português (BR)</option>
+</select>
+</div>
+​<div class="viz-box">
+<canvas id="visualizer"></canvas>
+<div class="viz-meta">
+<span>Nivel de audio: <strong id="level-value">0%</strong></span>
+<span>Umbral de voz: <strong id="threshold-display">16%</strong></span>
+</div>
+</div>
+​<div class="actions">
+<button id="btn-primary" type="button" class="btn-primary">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+<path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+<line x1="12" x2="12" y1="19" y2="22"/>
+</svg>
+<span id="btn-primary-label">Activar escucha automática</span>
+</button>
+​<button id="btn-save-now" type="button" class="btn-secondary" disabled>Cortar y guardar</button>
+<button id="btn-simulate" type="button" class="btn-secondary btn-sim">Simular</button>
+</div>
+​<div id="compat-notice" class="notice"></div>
+​<!-- Real Browser Storage Quota -->
+<div class="storage-box">
+<div class="storage-top">
+<span>Memoria local (IndexedDB): <strong id="storage-used">Calculando...</strong></span>
+<span>Meta de referencia: <strong>100 GB</strong> <button id="btn-persist" type="button" class="mini-btn" style="margin-left:4px;">Fijar memoria</button></span>
+</div>
+<div class="bar-bg"><div id="storage-bar" class="bar-fill"></div></div>
+<p id="storage-note" class="hint">El navegador asigna el espacio según tu disco libre; no es posible forzar 100 GB desde un archivo HTML.</p>
+</div>
+</div>
+​<!-- Settings Panel -->
+<div id="settings-panel" class="card hidden">
+<div class="card-head">
+<h2>Ajustes de grabación y silencio</h2>
+<button id="btn-close-settings" type="button" class="mini-btn">Cerrar</button>
+</div>
+<div class="settings-grid">
+<div>
+<div class="range-label">
+<label for="slider-threshold">Sensibilidad / Umbral de voz</label>
+<span id="slider-threshold-val">16%</span>
+</div>
+<input id="slider-threshold" type="range" min="4" max="55" value="16" />
+<p class="hint">Más bajo capta voces suaves; más alto evita ruidos de fondo.</p>
+</div>
+<div>
+<div class="range-label">
+<label for="slider-silence">Silencio para cortar y guardar</label>
+<span id="slider-silence-val">4 s</span>
+</div>
+<input id="slider-silence" type="range" min="2" max="15" value="4" />
+<p class="hint">Al pasar estos segundos sin voz, guarda el clip y sigue escuchando.</p>
+</div>
+</div>
+<div class="toggles-row">
+<label><input id="chk-silent-ui" type="checkbox" checked /> Modo silencioso (sin sonidos ni avisos emergentes)</label>
+<label><input id="chk-timestamps" type="checkbox" checked /> Marcas de tiempo por frase</label>
+</div>
+<p class="hint" style="margin-top:10px;">
+Nota de transparencia: la app no emite sonidos, pero el navegador y el sistema operativo siempre muestran su propio indicador de micrófono activo y requieren tu permiso. La transcripción en vivo (Web Speech API) normalmente requiere internet; la grabación de audio y el guardado en IndexedDB funcionan sin internet.
+</p>
+</div>
+​<!-- Live Transcript -->
+<div class="card">
+<div class="card-head">
+<h2>Transcripción en vivo</h2>
+<div class="mini-actions">
+<button id="btn-speaker" type="button" class="mini-btn">Hablante 1</button>
+<button id="btn-copy-live" type="button" class="mini-btn">Copiar</button>
+<button id="btn-clear-live" type="button" class="mini-btn">Limpiar</button>
+</div>
+</div>
+<div id="live-transcript">
+<p id="live-empty" class="empty-msg">Cuando empiece una conversación verás el texto aquí en tiempo real. Puedes probarlo sin micrófono con «Simular».</p>
+<div id="live-final"></div>
+<p id="live-interim"></p>
+</div>
+<div class="viz-meta" style="margin-top:10px;">
+<span id="live-word-count">0 palabras</span>
+<span>Audio guardado localmente incluso sin conexión</span>
+</div>
+</div>
+</section>
+​<aside class="col">
+<div class="card" style="flex:1; display:flex; flex-direction:column;">
+<div class="card-head">
+<h2>Historial guardado <span id="history-count" class="badge-count">0</span></h2>
+</div>
+<input id="search-input" type="search" class="search-input" placeholder="Buscar por palabra o título..." />
+<div id="history-list"></div>
+<div id="history-empty" class="history-empty">
+Aún no hay grabaciones guardadas.<br />Las conversaciones capturadas se almacenan en IndexedDB junto con su audio durante lo que permita tu navegador.
+</div>
+<div id="history-footer" class="history-footer hidden">
+<span id="total-words">0 palabras</span>
+<button id="btn-clear-all" type="button" class="danger-link">Vaciar todo</button>
+</div>
+</div>
+</aside>
+</main>
+​<div id="modal-bg" class="modal-bg hidden">
+<div class="modal">
+<h3 id="modal-title">Confirmar</h3>
+<p id="modal-msg"></p>
+<div class="modal-actions">
+<button id="modal-cancel" type="button" class="mini-btn">Cancelar</button>
+<button id="modal-confirm" type="button" class="btn-primary recording" style="padding:7px 14px; font-size:0.78rem; border-radius:9px;">Eliminar</button>
+</div>
+</div>
+</div>
+​<div id="toast"></div>
+​<script>
+(() => {
+const DB_NAME = 'ecoscribe_offline_db';
+const STORE = 'conversations';
+const PREFS_KEY = 'ecoscribe_offline_prefs_v1';
+​const state = {
+mode: 'auto',
+palette: 'aurora',
+theme: 'light',
+silentUi: true,
+includeTimestamps: true,
+threshold: 16,
+silenceSeconds: 4,
+lang: 'en-US',
+translateEnToEs: true,
+isListening: false,
+isRecording: false,
+isSimulating: false,
+currentSpeaker: 1,
+entries: [],
+interimText: '',
+recordStartTime: null,
+lastSpeechTime: null,
+timerInterval: null,
+simInterval: null,
+audioContext: null,
+analyser: null,
+micStream: null,
+mediaRecorder: null,
+audioChunks: [],
+animationId: null,
+conversations: [],
+audioUrls: {},
+pendingAction: null
+};
+​const el = (id) => document.getElementById(id);
+const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let recognition = null;
+let recognitionShouldRun = false;
+let db = null;
+let toastTimer = null;
+​// IndexedDB (much larger quota than localStorage, supports audio Blobs offline)
+function openDB() {
+return new Promise((resolve) => {
+if (!('indexedDB' in window)) return resolve(null);
+const req = indexedDB.open(DB_NAME, 1);
+req.onupgradeneeded = () => {
+const d = req.result;
+if (!d.objectStoreNames.contains(STORE)) {
+d.createObjectStore(STORE, { keyPath: 'id' });
+}
+};
+req.onsuccess = () => resolve(req.result);
+req.onerror = () => resolve(null);
+});
+}
+​function dbGetAll() {
+return new Promise((resolve) => {
+if (!db) return resolve([]);
+try {
+const tx = db.transaction(STORE, 'readonly');
+const req = tx.objectStore(STORE).getAll();
+req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')));
+req.onerror = () => resolve([]);
+} catch (_) { resolve([]); }
+});
+}
+​function dbPut(record) {
+return new Promise((resolve) => {
+if (!db) return resolve(false);
+try {
+const tx = db.transaction(STORE, 'readwrite');
+tx.objectStore(STORE).put(record);
+tx.oncomplete = () => resolve(true);
+tx.onerror = () => resolve(false);
+} catch (_) { resolve(false); }
+});
+}
+​function dbDelete(id) {
+return new Promise((resolve) => {
+if (!db) return resolve(false);
+try {
+const tx = db.transaction(STORE, 'readwrite');
+tx.objectStore(STORE).delete(id);
+tx.oncomplete = () => resolve(true);
+tx.onerror = () => resolve(false);
+} catch (_) { resolve(false); }
+});
+}
+​function dbClear() {
+return new Promise((resolve) => {
+if (!db) return resolve(false);
+try {
+const tx = db.transaction(STORE, 'readwrite');
+tx.objectStore(STORE).clear();
+tx.oncomplete = () => resolve(true);
+tx.onerror = () => resolve(false);
+} catch (_) { resolve(false); }
+});
+}
+​// Storage quota display
+function formatBytes(bytes) {
+if (!bytes || bytes <= 0) return '0 MB';
+const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+let i = 0;
+let val = bytes;
+while (val >= 1024 && i < units.length - 1) { val /= 1024; i++; }
+return ${val.toFixed(val &gt;= 100 ? 0 : 1)} ${units[i]};
+}
+​async function updateStorageInfo() {
+if (navigator.storage && navigator.storage.estimate) {
+try {
+const est = await navigator.storage.estimate();
+const used = est.usage || 0;
+const quota = est.quota || 0;
+const target100G = 100 * 1024 * 1024 * 1024;
+const pct = Math.min(100, Math.max(1, (used / Math.max(quota, 1)) * 100));
+el('storage-used').textContent = ${formatBytes(used)} usados de ${formatBytes(quota)} disponibles;
+el('storage-bar').style.width = ${pct}%;
+if (quota >= target100G) {
+el('storage-note').textContent = 'Tu dispositivo y navegador ofrecen al menos 100 GB de cuota disponible.';
+} else {
+el('storage-note').textContent = Tu navegador permite hasta ${formatBytes(quota)} en este momento (no se puede forzar 100 GB desde HTML).;
+}
+} catch (_) {
+el('storage-used').textContent = 'No disponible';
+}
+} else {
+el('storage-used').textContent = 'Cuota controlada por el navegador';
+}
+}
+​async function requestPersist() {
+if (navigator.storage && navigator.storage.persist) {
+try {
+const granted = await navigator.storage.persist();
+toast(granted ? 'Memoria persistente activada' : 'El navegador no concedió persistencia fija');
+updateStorageInfo();
+} catch (_) {
+toast('No disponible en este navegador');
+}
+} else {
+toast('Este navegador no soporta fijar memoria');
+}
+}
+​// Preferences
+function loadPrefs() {
+try {
+const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+state.palette = p.palette || 'aurora';
+state.theme = p.theme || 'light';
+state.silentUi = p.silentUi !== false;
+state.includeTimestamps = p.includeTimestamps !== false;
+state.threshold = Number(p.threshold) || 16;
+state.silenceSeconds = Number(p.silenceSeconds) || 4;
+state.lang = p.lang || 'en-US';
+state.translateEnToEs = p.translateEnToEs !== false;
+} catch (_) {}
+​document.body.dataset.palette = state.palette;
+document.body.dataset.theme = state.theme;
+document.querySelectorAll('[data-set-palette]').forEach((b) => {
+b.classList.toggle('active', b.dataset.setPalette === state.palette);
+});
+el('chk-silent-ui').checked = state.silentUi;
+el('chk-timestamps').checked = state.includeTimestamps;
+el('slider-threshold').value = state.threshold;
+el('slider-threshold-val').textContent = ${state.threshold}%;
+el('threshold-display').textContent = ${state.threshold}%;
+el('slider-silence').value = state.silenceSeconds;
+el('slider-silence-val').textContent = ${state.silenceSeconds} s;
+el('lang-select').value = state.lang;
+el('chk-translate').checked = state.translateEnToEs;
+}
+​function savePrefs() {
+try {
+localStorage.setItem(PREFS_KEY, JSON.stringify({
+palette: state.palette,
+theme: state.theme,
+silentUi: state.silentUi,
+includeTimestamps: state.includeTimestamps,
+threshold: state.threshold,
+silenceSeconds: state.silenceSeconds,
+lang: state.lang,
+translateEnToEs: state.translateEnToEs
+}));
+} catch (_) {}
+}
+​function toast(msg) {
+if (state.silentUi) return;
+const t = el('toast');
+t.textContent = msg;
+t.classList.add('show');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+​function showNotice(msg) {
+const n = el('compat-notice');
+n.textContent = msg;
+n.classList.add('show');
+}
+function hideNotice() { el('compat-notice').classList.remove('show'); }
+​function updateNetworkChip() {
+const chip = el('network-chip');
+if (navigator.onLine) {
+chip.textContent = '● Con conexión';
+chip.classList.remove('off');
+} else {
+chip.textContent = '● Sin internet (grabación activa)';
+chip.classList.add('off');
+}
+}
+​function updateStatusUI() {
+const banner = el('auto-banner');
+const bannerLabel = el('auto-banner-label');
+const pill = el('status-pill');
+const txt = el('status-text');
+const btn = el('btn-primary');
+const lbl = el('btn-primary-label');
+​const autoActive = state.mode === 'auto' && (state.isListening || state.isRecording);
+banner.classList.toggle('active', autoActive);
+if (autoActive) {
+bannerLabel.textContent = state.silentUi
+? 'Modo automático y silencioso: ACTIVADO'
+: 'Modo automático: ACTIVADO';
+} else {
+bannerLabel.textContent = state.silentUi
+? 'Modo automático y silencioso: DESACTIVADO'
+: 'Modo automático: DESACTIVADO';
+}
+​pill.className = 'pill';
+btn.className = 'btn-primary';
+​if (state.isSimulating) {
+pill.classList.add('recording');
+txt.textContent = 'Simulando grabación...';
+btn.classList.add('recording');
+lbl.textContent = 'Detener simulación';
+el('btn-save-now').disabled = false;
+} else if (state.isRecording) {
+pill.classList.add('recording');
+txt.textContent = 'Grabando y transcribiendo...';
+btn.classList.add('recording');
+lbl.textContent = state.mode === 'auto' ? 'Apagar escucha' : 'Detener y guardar';
+el('btn-save-now').disabled = false;
+} else if (state.isListening) {
+pill.classList.add('listening');
+txt.textContent = 'Escuchando en silencio — hablar inicia la grabación';
+btn.classList.add('listening');
+lbl.textContent = 'Pausar escucha';
+el('btn-save-now').disabled = state.entries.length === 0;
+} else {
+txt.textContent = 'En espera';
+lbl.textContent = state.mode === 'auto' ? 'Activar escucha automática' : 'Iniciar grabación';
+el('btn-save-now').disabled = state.entries.length === 0;
+}
+​el('mode-auto').classList.toggle('active', state.mode === 'auto');
+el('mode-manual').classList.toggle('active', state.mode === 'manual');
+}
+​// Formatting helpers
+const formatDur = (s) => {
+const t = Math.max(0, Math.floor(s || 0));
+return ${String(Math.floor(t / 60)).padStart(2, &#39;0&#39;)}:${String(t % 60).padStart(2, &#39;0&#39;)};
+};
+const timeNow = () => new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const fmtDate = (iso) => new Date(iso).toLocaleString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const countWords = (t) => (!t || !t.trim() ? 0 : t.trim().split(/\s+/).length);
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+​// Translation helper (uses MyMemory public CORS API when online; graceful offline fallback)
+const OFFLINE_DICT = {
+'hello': 'hola', 'hi': 'hola', 'good morning': 'buenos días', 'good afternoon': 'buenas tardes',
+'good night': 'buenas noches', 'thank you': 'gracias', 'thanks': 'gracias', 'please': 'por favor',
+'yes': 'sí', 'no': 'no', 'okay': 'está bien', 'ok': 'está bien', 'call me': 'llámame',
+'see you tomorrow': 'nos vemos mañana', 'how are you': '¿cómo estás?', 'project': 'proyecto',
+'meeting': 'reunión', 'price': 'precio', 'money': 'dinero', 'today': 'hoy', 'tomorrow': 'mañana'
+};
+​async function translateEnToEs(text) {
+const clean = (text || '').trim();
+if (!clean) return '';
+if (navigator.onLine) {
+try {
+const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(clean) + '&langpair=en|es';
+const res = await fetch(url);
+if (res.ok) {
+const data = await res.json();
+const out = data && data.responseData && data.responseData.translatedText;
+if (out) return out;
+}
+} catch (_) {}
+}
+// Minimal offline phrase fallback
+const lower = clean.toLowerCase().replace(/[.?!,]/g, '').trim();
+if (OFFLINE_DICT[lower]) return OFFLINE_DICT[lower] + ' (básico offline)';
+return '';
+}
+​function copyText(text) {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+} else {
+fallbackCopy(text);
+}
+toast('Texto copiado');
+}
+function fallbackCopy(text) {
+const ta = document.createElement('textarea');
+ta.value = text;
+ta.style.position = 'fixed';
+ta.style.opacity = '0';
+document.body.appendChild(ta);
+ta.select();
+try { document.execCommand('copy'); } catch (_) {}
+document.body.removeChild(ta);
+}
+function downloadFile(name, content, mime = 'text/plain;charset=utf-8') {
+const url = URL.createObjectURL(new Blob([content], { type: mime }));
+const a = document.createElement('a');
+a.href = url; a.download = name;
+document.body.appendChild(a); a.click(); document.body.removeChild(a);
+setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+​// Live transcript
+function formatEntries(entries) {
+return entries.map((e) => {
+const base = ${state.includeTimestamps ? [{e.time}] ` : &#39;&#39;}Hablante ${e.speaker}: ${e.text}`;
+return e.translation ? `${base}\n   ES: ${e.translation}` : base;
+}).join(&#39;\n&#39;);
+}
+function renderLive() {
+const has = state.entries.length &gt; 0 || state.interimText.trim().length &gt; 0;
+el(&#39;live-empty&#39;).classList.toggle(&#39;hidden&#39;, has);
+el(&#39;live-final&#39;).innerHTML = state.entries.map((e) =&gt; `
+&lt;div class=&quot;entry&quot;&gt;
+&lt;div class=&quot;entry-meta&quot;&gt;
+&lt;span class=&quot;${e.speaker % 2 === 1 ? &#39;sp-1&#39; : &#39;sp-2&#39;}&quot;&gt;Hablante ${e.speaker}&lt;/span&gt;
+${state.includeTimestamps ? `&lt;span style=&quot;color:var(--muted)&quot;&gt;{esc(e.time)}</span>: &#39;&#39;} &lt;/div&gt; &lt;div&gt;${esc(e.text)}&lt;/div&gt; ${e.translation ?<div class="tr-box">ES: ${esc(e.translation)}</div>: &#39;&#39;} &lt;/div&gt;).join('');
+el('live-interim').textContent = state.interimText ? … ${state.interimText} : '';
+const wc = countWords(state.entries.map((e) => e.text).join(' ') + ' ' + state.interimText);
+el('live-word-count').textContent = ${wc} ${wc === 1 ? &#39;palabra&#39; : &#39;palabras&#39;};
+el('live-transcript').scrollTop = el('live-transcript').scrollHeight;
+}
+​// Visualizer
+const vCanvas = el('visualizer');
+const vCtx = vCanvas.getContext('2d');
+function resizeCanvas() {
+const r = vCanvas.getBoundingClientRect();
+const dpr = window.devicePixelRatio || 1;
+vCanvas.width = Math.max(120, Math.floor(r.width * dpr));
+vCanvas.height = Math.max(80, Math.floor(r.height * dpr));
+vCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function drawBars(level, active) {
+const r = vCanvas.getBoundingClientRect();
+const w = r.width, h = r.height;
+vCtx.clearRect(0, 0, w, h);
+​const styles = getComputedStyle(document.body);
+const c1 = styles.getPropertyValue('--accent').trim() || '#6366f1';
+const c2 = styles.getPropertyValue('--accent-2').trim() || '#ec4899';
+​// Threshold dashed line
+const ty = h - (state.threshold / 100) * (h - 12) - 6;
+vCtx.save();
+vCtx.strokeStyle = c1;
+vCtx.globalAlpha = 0.45;
+vCtx.setLineDash([5, 5]);
+vCtx.beginPath(); vCtx.moveTo(0, ty); vCtx.lineTo(w, ty); vCtx.stroke();
+vCtx.restore();
+​const bars = 46;
+const gap = 3;
+const bw = Math.max(2, (w - gap * (bars - 1)) / bars);
+const now = performance.now() / 210;
+​const grad = vCtx.createLinearGradient(0, h, w, 0);
+grad.addColorStop(0, c1);
+grad.addColorStop(1, c2);
+​for (let i = 0; i < bars; i++) {
+const dist = Math.abs(i - bars / 2) / (bars / 2);
+const wave = Math.sin(now + i * 0.36) * 0.35 + 0.65;
+const ratio = active ? Math.max(0.08, (level / 100) * wave * (1.15 - dist * 0.55)) : 0.06;
+const bh = Math.max(5, Math.min(h - 10, ratio * (h - 10)));
+const x = i * (bw + gap);
+const y = h - bh - 4;
+vCtx.fillStyle = active ? (state.isRecording || state.isSimulating ? (level >= state.threshold ? '#f43f5e' : grad) : grad) : 'rgba(148,163,184,0.4)';
+vCtx.beginPath();
+if (vCtx.roundRect) vCtx.roundRect(x, y, bw, bh, 4);
+else vCtx.rect(x, y, bw, bh);
+vCtx.fill();
+}
+}
+​// Microphone & VAD
+async function ensureMic() {
+if (state.micStream && state.audioContext && state.analyser) return true;
+if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+showNotice('Este navegador no permite micrófono aquí. Puedes probar la interfaz con «Simular».');
+return false;
+}
+try {
+const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+const AC = window.AudioContext || window.webkitAudioContext;
+state.audioContext = new AC();
+if (state.audioContext.state === 'suspended') await state.audioContext.resume();
+const src = state.audioContext.createMediaStreamSource(stream);
+state.analyser = state.audioContext.createAnalyser();
+state.analyser.fftSize = 256;
+src.connect(state.analyser);
+state.micStream = stream;
+hideNotice();
+if (!navigator.onLine) {
+showNotice('Estás sin internet: se grabará y guardará todo el audio en IndexedDB. La transcripción automática del navegador requiere conexión.');
+} else if (!SpeechRecognitionAPI) {
+showNotice('Tu navegador no soporta transcripción nativa. Se grabará el audio; para texto en vivo usa Chrome o Edge.');
+}
+return true;
+} catch (_) {
+showNotice('Permiso de micrófono denegado o no disponible. Prueba la app con el botón «Simular».');
+return false;
+}
+}
+​function stopMic() {
+cancelAnimationFrame(state.animationId);
+state.animationId = null;
+if (state.micStream) { state.micStream.getTracks().forEach((t) => t.stop()); state.micStream = null; }
+if (state.audioContext) { state.audioContext.close().catch(() => {}); state.audioContext = null; }
+state.analyser = null;
+el('level-value').textContent = '0%';
+drawBars(0, false);
+}
+​function monitorLoop() {
+if (!state.isListening && !state.isRecording) return;
+if (!state.analyser) return;
+const data = new Uint8Array(state.analyser.frequencyBinCount);
+state.analyser.getByteTimeDomainData(data);
+let sum = 0;
+for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sum += v * v; }
+const level = Math.min(100, Math.round(Math.sqrt(sum / data.length) * 280));
+el('level-value').textContent = ${level}%;
+drawBars(level, true);
+​const now = Date.now();
+if (level >= state.threshold) {
+state.lastSpeechTime = now;
+el('silence-tag').classList.remove('show');
+if (state.mode === 'auto' && !state.isRecording) startSegment();
+} else if (state.mode === 'auto' && state.isRecording && state.lastSpeechTime) {
+const silentMs = now - state.lastSpeechTime;
+const rem = Math.max(0, state.silenceSeconds - silentMs / 1000);
+el('silence-tag').classList.add('show');
+el('silence-countdown').textContent = rem.toFixed(1);
+if (silentMs >= state.silenceSeconds * 1000) stopSegment(true);
+}
+state.animationId = requestAnimationFrame(monitorLoop);
+}
+​function startSpeech() {
+if (!SpeechRecognitionAPI || !navigator.onLine) return;
+stopSpeech();
+recognitionShouldRun = true;
+recognition = new SpeechRecognitionAPI();
+recognition.lang = state.lang;
+recognition.continuous = true;
+recognition.interimResults = true;
+recognition.onresult = (event) => {
+let interim = '';
+for (let i = event.resultIndex; i < event.results.length; i++) {
+const res = event.results[i];
+const t = res[0].transcript.trim();
+if (!t) continue;
+if (res.isFinal) {
+state.lastSpeechTime = Date.now();
+const entry = { speaker: state.currentSpeaker, time: timeNow(), text: t, translation: '' };
+state.entries.push(entry);
+if (state.translateEnToEs && state.lang.startsWith('en')) {
+translateEnToEs(t).then((tr) => {
+if (tr) { entry.translation = tr; renderLive(); }
+});
+}
+} else {
+interim += (interim ? ' ' : '') + t;
+state.lastSpeechTime = Date.now();
+}
+}
+state.interimText = interim;
+renderLive();
+updateStatusUI();
+};
+recognition.onend = () => {
+if (recognitionShouldRun && (state.isRecording || state.isListening) && navigator.onLine) {
+try { recognition.start(); } catch () {}
+}
+};
+try { recognition.start(); } catch () {}
+}
+​function stopSpeech() {
+recognitionShouldRun = false;
+if (recognition) {
+try { recognition.onend = null; recognition.stop(); } catch (_) {}
+recognition = null;
+}
+}
+​function startSegment() {
+if (state.isRecording) return;
+state.isRecording = true;
+state.recordStartTime = Date.now();
+state.lastSpeechTime = Date.now();
+state.audioChunks = [];
+el('silence-tag').classList.remove('show');
+​if (state.micStream && typeof MediaRecorder !== 'undefined') {
+try {
+state.mediaRecorder = new MediaRecorder(state.micStream);
+state.mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) state.audioChunks.push(e.data); };
+state.mediaRecorder.start();
+} catch (_) { state.mediaRecorder = null; }
+}
+​clearInterval(state.timerInterval);
+el('recording-timer').textContent = '00:00';
+state.timerInterval = setInterval(() => {
+if (state.recordStartTime) el('recording-timer').textContent = formatDur((Date.now() - state.recordStartTime) / 1000);
+}, 250);
+​startSpeech();
+updateStatusUI();
+}
+​async function saveSegment(blob = null) {
+const dur = state.recordStartTime ? Math.max(1, Math.round((Date.now() - state.recordStartTime) / 1000)) : 0;
+if (state.interimText.trim()) {
+state.entries.push({ speaker: state.currentSpeaker, time: timeNow(), text: state.interimText.trim() });
+state.interimText = '';
+}
+const hasAudio = blob && blob.size > 0;
+if (state.entries.length === 0 && !hasAudio) {
+state.recordStartTime = null;
+el('recording-timer').textContent = '00:00';
+renderLive(); updateStatusUI(); return;
+}
+​const id = 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+const plain = state.entries.map((e) => e.text).join(' ');
+const formatted = formatEntries(state.entries) || '(Solo audio — sin transcripción en vivo)';
+const snippet = plain ? plain.slice(0, 38) + (plain.length > 38 ? '…' : '') : 'Audio grabado offline';
+​const rec = {
+id,
+title: snippet,
+createdAt: new Date().toISOString(),
+duration: dur,
+words: countWords(plain),
+transcript: formatted,
+audioBlob: hasAudio ? blob : null
+};
+​await dbPut(rec);
+if (hasAudio) state.audioUrls[id] = URL.createObjectURL(blob);
+state.conversations.unshift(rec);
+state.entries = [];
+state.interimText = '';
+state.recordStartTime = null;
+el('recording-timer').textContent = '00:00';
+​renderLive();
+renderHistory();
+updateStorageInfo();
+updateStatusUI();
+toast('Conversación guardada');
+}
+​function stopSegment(keepListening) {
+if (!state.isRecording && state.entries.length === 0) return;
+state.isRecording = false;
+clearInterval(state.timerInterval);
+state.timerInterval = null;
+el('silence-tag').classList.remove('show');
+stopSpeech();
+if (!keepListening) state.isListening = false;
+​const mr = state.mediaRecorder;
+state.mediaRecorder = null;
+if (mr && mr.state !== 'inactive') {
+mr.onstop = () => {
+const blob = state.audioChunks.length ? new Blob(state.audioChunks, { type: mr.mimeType || 'audio/webm' }) : null;
+state.audioChunks = [];
+saveSegment(blob);
+if (!keepListening) stopMic();
+};
+try { mr.stop(); } catch (_) { saveSegment(null); if (!keepListening) stopMic(); }
+} else {
+saveSegment(null);
+if (!keepListening) stopMic();
+}
+}
+​// Simulation
+function stopSim(save = true) {
+if (!state.isSimulating) return;
+clearInterval(state.simInterval);
+clearInterval(state.timerInterval);
+state.isSimulating = false;
+state.isRecording = false;
+el('level-value').textContent = '0%';
+drawBars(0, false);
+if (save && state.entries.length) saveSegment(null);
+else { state.entries = []; state.interimText = ''; state.recordStartTime = null; el('recording-timer').textContent = '00:00'; renderLive(); updateStatusUI(); }
+}
+​function startSim() {
+if (state.isListening || state.isRecording) stopSegment(false);
+hideNotice();
+state.isSimulating = true;
+state.isRecording = true;
+state.entries = [];
+state.interimText = '';
+state.recordStartTime = Date.now();
+renderLive();
+updateStatusUI();
+​const script = state.translateEnToEs
+? [
+{ speaker: 1, text: 'Hello, can we confirm the meeting for tomorrow at ten?', tr: 'Hola, ¿podemos confirmar la reunión para mañana a las diez?' },
+{ speaker: 2, text: 'Yes, I already sent the project budget by email.', tr: 'Sí, ya envié el presupuesto del proyecto por correo.' },
+{ speaker: 1, text: 'Thank you very much, I will review it right now.', tr: 'Muchas gracias, lo revisaré ahora mismo.' }
+]
+: [
+{ speaker: 1, text: 'Listo, la aplicación ahora funciona con colores y sin internet para grabar.' },
+{ speaker: 2, text: 'Perfecto, también muestra en el encabezado si el modo automático está activado.' },
+{ speaker: 1, text: 'Todo se guarda en la memoria local IndexedDB para aprovechar el máximo espacio.' }
+];
+​el('recording-timer').textContent = '00:00';
+state.timerInterval = setInterval(() => {
+if (state.recordStartTime) el('recording-timer').textContent = formatDur((Date.now() - state.recordStartTime) / 1000);
+}, 250);
+​let li = 0, wi = 0;
+state.simInterval = setInterval(() => {
+const line = script[li];
+if (!line) { stopSim(true); return; }
+const words = line.text.split(' ');
+const lvl = Math.min(95, Math.round(32 + Math.random() * 52));
+el('level-value').textContent = ${lvl}%;
+drawBars(lvl, true);
+state.currentSpeaker = line.speaker;
+el('btn-speaker').textContent = Hablante ${state.currentSpeaker};
+wi++;
+if (wi < words.length) state.interimText = words.slice(0, wi).join(' ');
+else {
+state.interimText = '';
+state.entries.push({ speaker: line.speaker, time: timeNow(), text: line.text, translation: line.tr || '' });
+li++; wi = 0;
+}
+renderLive();
+}, 240);
+}
+​// History UI
+function renderHistory() {
+const q = el('search-input').value.trim().toLowerCase();
+const filtered = state.conversations.filter((c) => !q || (c.title || '').toLowerCase().includes(q) || (c.transcript || '').toLowerCase().includes(q));
+el('history-count').textContent = String(state.conversations.length);
+const totalW = state.conversations.reduce((a, c) => a + (c.words || 0), 0);
+el('total-words').textContent = ${totalW} ${totalW === 1 ? &#39;palabra&#39; : &#39;palabras&#39;};
+el('history-footer').classList.toggle('hidden', state.conversations.length === 0);
+​if (filtered.length === 0) {
+el('history-list').innerHTML = '';
+el('history-empty').classList.remove('hidden');
+return;
+}
+el('history-empty').classList.add('hidden');
+el('history-list').innerHTML = filtered.map((c) => {
+const url = state.audioUrls[c.id];
+return &lt;article class=&quot;conv-item&quot;&gt; &lt;div class=&quot;conv-top&quot;&gt; &lt;input type=&quot;text&quot; class=&quot;conv-title&quot; data-action=&quot;rename&quot; data-id=&quot;${esc(c.id)}&quot; value=&quot;${esc(c.title)}&quot; /&gt; &lt;button type=&quot;button&quot; class=&quot;danger-link&quot; data-action=&quot;delete&quot; data-id=&quot;${esc(c.id)}&quot;&gt;Eliminar&lt;/button&gt; &lt;/div&gt; &lt;div class=&quot;conv-meta&quot;&gt;${esc(fmtDate(c.createdAt))} · ${esc(formatDur(c.duration))} · ${c.words || 0} pal.&lt;/div&gt; ${url ?<audio controls src="${url}"></audio>: &#39;&#39;} &lt;p class=&quot;conv-text&quot;&gt;${esc(c.transcript)}&lt;/p&gt; &lt;div class=&quot;mini-actions&quot;&gt; &lt;button type=&quot;button&quot; class=&quot;mini-btn&quot; data-action=&quot;translate&quot; data-id=&quot;${esc(c.id)}&quot;&gt;Traducir EN→ES&lt;/button&gt; &lt;button type=&quot;button&quot; class=&quot;mini-btn&quot; data-action=&quot;copy&quot; data-id=&quot;${esc(c.id)}&quot;&gt;Copiar&lt;/button&gt; &lt;button type=&quot;button&quot; class=&quot;mini-btn&quot; data-action=&quot;txt&quot; data-id=&quot;${esc(c.id)}&quot;&gt;.TXT&lt;/button&gt; &lt;button type=&quot;button&quot; class=&quot;mini-btn&quot; data-action=&quot;json&quot; data-id=&quot;${esc(c.id)}&quot;&gt;.JSON&lt;/button&gt; &lt;/div&gt; &lt;/article&gt;;
+}).join('');
+}
+​// Modal
+function openModal(title, msg, fn) {
+el('modal-title').textContent = title;
+el('modal-msg').textContent = msg;
+state.pendingAction = fn;
+el('modal-bg').classList.remove('hidden');
+}
+function closeModal() {
+state.pendingAction = null;
+el('modal-bg').classList.add('hidden');
+}
+​// Events
+document.querySelectorAll('[data-set-palette]').forEach((btn) => {
+btn.addEventListener('click', () => {
+state.palette = btn.dataset.setPalette;
+document.body.dataset.palette = state.palette;
+document.querySelectorAll('[data-set-palette]').forEach((b) => b.classList.toggle('active', b === btn));
+savePrefs();
+drawBars(0, state.isListening || state.isRecording);
+});
+});
+​el('btn-theme').addEventListener('click', () => {
+state.theme = state.theme === 'dark' ? 'light' : 'dark';
+document.body.dataset.theme = state.theme;
+savePrefs();
+});
+​el('btn-toggle-settings').addEventListener('click', () => el('settings-panel').classList.toggle('hidden'));
+el('btn-close-settings').addEventListener('click', () => el('settings-panel').classList.add('hidden'));
+el('btn-persist').addEventListener('click', requestPersist);
+​el('slider-threshold').addEventListener('input', (e) => {
+state.threshold = Number(e.target.value);
+el('slider-threshold-val').textContent = ${state.threshold}%;
+el('threshold-display').textContent = ${state.threshold}%;
+savePrefs();
+drawBars(0, state.isListening || state.isRecording);
+});
+el('slider-silence').addEventListener('input', (e) => {
+state.silenceSeconds = Number(e.target.value);
+el('slider-silence-val').textContent = ${state.silenceSeconds} s;
+savePrefs();
+});
+el('chk-silent-ui').addEventListener('change', (e) => {
+state.silentUi = Boolean(e.target.checked);
+savePrefs();
+updateStatusUI();
+});
+el('chk-translate').addEventListener('change', (e) => {
+state.translateEnToEs = Boolean(e.target.checked);
+savePrefs();
+});
+el('chk-timestamps').addEventListener('change', (e) => {
+state.includeTimestamps = Boolean(e.target.checked);
+savePrefs();
+renderLive();
+});
+el('lang-select').addEventListener('change', (e) => {
+state.lang = e.target.value;
+savePrefs();
+if (state.isRecording && !state.isSimulating) startSpeech();
+});
+​el('mode-auto').addEventListener('click', () => {
+if (state.mode === 'auto') return;
+if (state.isSimulating) stopSim(false);
+if (state.isRecording || state.isListening) stopSegment(false);
+state.mode = 'auto'; updateStatusUI();
+});
+el('mode-manual').addEventListener('click', () => {
+if (state.mode === 'manual') return;
+if (state.isSimulating) stopSim(false);
+if (state.isRecording || state.isListening) stopSegment(false);
+state.mode = 'manual'; updateStatusUI();
+});
+​el('btn-primary').addEventListener('click', async () => {
+if (state.isSimulating) { stopSim(true); return; }
+if (state.mode === 'auto') {
+if (state.isListening || state.isRecording) { stopSegment(false); }
+else {
+if (!(await ensureMic())) return;
+state.isListening = true;
+updateStatusUI();
+monitorLoop();
+}
+} else {
+if (state.isRecording) stopSegment(false);
+else {
+if (!(await ensureMic())) return;
+state.isListening = true;
+startSegment();
+monitorLoop();
+}
+}
+});
+​el('btn-save-now').addEventListener('click', () => {
+if (state.isSimulating) stopSim(true);
+else if (state.isRecording) stopSegment(state.mode === 'auto' && state.isListening);
+else if (state.entries.length) saveSegment(null);
+});
+​el('btn-simulate').addEventListener('click', () => state.isSimulating ? stopSim(true) : startSim());
+​el('btn-speaker').addEventListener('click', () => {
+state.currentSpeaker = state.currentSpeaker === 1 ? 2 : 1;
+el('btn-speaker').textContent = Hablante ${state.currentSpeaker};
+});
+el('btn-copy-live').addEventListener('click', () => {
+const txt = formatEntries(state.entries);
+if (txt) copyText(txt);
+});
+el('btn-clear-live').addEventListener('click', () => {
+state.entries = []; state.interimText = ''; renderLive(); updateStatusUI();
+});
+​el('search-input').addEventListener('input', renderHistory);
+​el('history-list').addEventListener('click', async (e) => {
+const btn = e.target.closest('button[data-action]');
+if (!btn) return;
+const c = state.conversations.find((x) => x.id === btn.dataset.id);
+if (!c) return;
+if (btn.dataset.action === 'translate') {
+btn.textContent = 'Traduciendo...';
+btn.disabled = true;
+const tr = await translateEnToEs(c.transcript);
+btn.textContent = 'Traducir EN→ES';
+btn.disabled = false;
+if (tr) {
+c.transcript = c.transcript + '\n\n--- Traducción (ES) ---\n' + tr;
+await dbPut(c);
+renderHistory();
+toast('Traducción añadida');
+} else {
+showNotice('Para traducir textos completos necesitas conexión a internet.');
+}
+return;
+}
+if (btn.dataset.action === 'copy') copyText(${c.title}\n${fmtDate(c.createdAt)}\n\n${c.transcript});
+if (btn.dataset.action === 'txt') downloadFile(${c.id}.txt, ${c.title}\n${fmtDate(c.createdAt)}\n\n${c.transcript}\n);
+if (btn.dataset.action === 'json') downloadFile(${c.id}.json, JSON.stringify({ id: c.id, title: c.title, createdAt: c.createdAt, duration: c.duration, words: c.words, transcript: c.transcript }, null, 2), 'application/json');
+if (btn.dataset.action === 'delete') {
+openModal('Eliminar grabación', ¿Eliminar «${c.title}» y su audio guardado?, async () => {
+await dbDelete(c.id);
+if (state.audioUrls[c.id]) { URL.revokeObjectURL(state.audioUrls[c.id]); delete state.audioUrls[c.id]; }
+state.conversations = state.conversations.filter((x) => x.id !== c.id);
+renderHistory(); updateStorageInfo();
+});
+}
+});
+​el('history-list').addEventListener('change', async (e) => {
+const input = e.target.closest('input[data-action="rename"]');
+if (!input) return;
+const c = state.conversations.find((x) => x.id === input.dataset.id);
+if (!c) return;
+c.title = input.value.trim() || 'Grabación sin título';
+await dbPut(c);
+});
+​el('btn-export-all').addEventListener('click', () => {
+if (!state.conversations.length) return;
+const all = state.conversations.map((c) => === ${c.title} ===\n${fmtDate(c.createdAt)} | ${formatDur(c.duration)}\n\n${c.transcript}).join('\n\n' + '='.repeat(40) + '\n\n');
+downloadFile(ecoscribe_${new Date().toISOString().slice(0, 10)}.txt, all);
+});
+​el('btn-clear-all').addEventListener('click', () => {
+openModal('Vaciar historial', '¿Seguro que deseas borrar todas las grabaciones y audios guardados?', async () => {
+await dbClear();
+Object.values(state.audioUrls).forEach((u) => URL.revokeObjectURL(u));
+state.audioUrls = {};
+state.conversations = [];
+renderHistory(); updateStorageInfo();
+});
+});
+​el('modal-cancel').addEventListener('click', closeModal);
+el('modal-bg').addEventListener('click', (e) => { if (e.target === el('modal-bg')) closeModal(); });
+el('modal-confirm').addEventListener('click', () => { if (state.pendingAction) state.pendingAction(); closeModal(); });
+​window.addEventListener('online', updateNetworkChip);
+window.addEventListener('offline', updateNetworkChip);
+window.addEventListener('resize', () => { resizeCanvas(); drawBars(0, state.isListening || state.isRecording); });
+​// Init
+(async () => {
+loadPrefs();
+updateNetworkChip();
+resizeCanvas();
+drawBars(0, false);
+db = await openDB();
+state.conversations = await dbGetAll();
+state.conversations.forEach((c) => {
+if (c.audioBlob) state.audioUrls[c.id] = URL.createObjectURL(c.audioBlob);
+});
+renderLive();
+renderHistory();
+updateStatusUI();
+updateStorageInfo();
+})();
+})();
+</script>
+</body>
+</html>
