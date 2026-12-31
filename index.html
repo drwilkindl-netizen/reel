@@ -1,0 +1,76 @@
+<!-- Contenedor opcional si tu HTML no tiene vista de banco/fichas -->
+<section id="ela-dm-module" data-source="ijms-26-00542">
+  <div id="ela-dm-cards"></div>
+</section>
+
+<script>
+const ELA_DM_BANK = [
+  {
+    id: "ela-01",
+    topic: "ELA y DM2",
+    q: "¿Qué relación se describe en la revisión sobre DM2 y el riesgo de ELA según la edad?",
+    options: [
+      "Efecto protector observado en pacientes mayores (p. ej., ≥70 años) y mayor riesgo en cohortes más jóvenes",
+      "Aumento lineal del riesgo de ELA en todos los grupos etarios sin excepción",
+      "Ausencia total de estudios epidemiológicos sobre DM y ELA",
+      "Riesgo exclusivo en pacientes con MODY tipo 2"
+    ],
+    answer: 0,
+    ref: "Szablewski 2025, Sec. 7.1 y 11"
+  },
+  {
+    id: "ela-02",
+    topic: "Patogenia ELA",
+    q: "¿Qué mutación genética se menciona en aproximadamente el 20% de los casos de ELA familiar?",
+    options: ["SOD1", "HTT", "APP", "WFS1"],
+    answer: 0,
+    ref: "Szablewski 2025, Sec. 7.2"
+  },
+  {
+    id: "ela-03",
+    topic: "Mecanismos compartidos",
+    q: "¿Qué alteración metabólica/celular es común entre DM y neurodegeneración según el artículo?",
+    options: [
+      "Resistencia a la insulina, estrés oxidativo, disfunción mitocondrial y captación alterada de glucosa",
+      "Hiperproducción exclusiva de dopamina en la corteza occipital",
+      "Ausencia completa de neuroinflamación en EA y EP",
+      "Destrucción autoinmune de células β en todos los casos de DM2"
+    ],
+    answer: 0,
+    ref: "Szablewski 2025, Sec. 3, 8 y 11"
+  },
+  {
+    id: "ela-04",
+    topic: "Alzheimer y DM",
+    q: "¿Qué enzima degrada tanto a la insulina como al péptido Aβ y se ve comprometida en la resistencia/hiperinsulinemia?",
+    options: ["IDE (insulin-degrading enzyme)", "Glucocinasa", "Parkina", "Wolframina"],
+    answer: 0,
+    ref: "Szablewski 2025, Sec. 4.2.1 y 4.3.3"
+  },
+  {
+    id: "ela-05",
+    topic: "Fármacos antidiabéticos",
+    q: "¿Qué fármacos antidiabéticos se revisan por su potencial neuroprotector en modelos/estudios de NDs?",
+    options: [
+      "Metformina, tiazolidinedionas, agonistas del receptor de GLP-1 e inhibidores de DPP-4",
+      "Solo antibióticos betalactámicos y estatinas",
+      "Únicamente insulina intratecal en fase IV aprobada para ELA",
+      "Anticolinérgicos de primera generación"
+    ],
+    answer: 0,
+    ref: "Szablewski 2025, Sec. 9"
+  }
+];
+
+function mergeIntoExistingBank(targetArray) {
+  if (!Array.isArray(targetArray)) return ELA_DM_BANK;
+  const existingIds = new Set(targetArray.map(item => item.id));
+  for (const item of ELA_DM_BANK) {
+    if (!existingIds.has(item.id)) targetArray.push(item);
+  }
+  return targetArray;
+}
+
+// Ejemplo: si tu HTML usa `window.QUESTIONS` o `bank`, descomenta y adapta:
+// window.QUESTIONS = mergeIntoExistingBank(window.QUESTIONS || []);
+</script>
