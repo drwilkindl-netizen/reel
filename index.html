@@ -1,0 +1,226 @@
+<script>
+(() => {
+  const localAudio = {
+    ctx: null,
+    compressor: null,
+    masterGain: null,
+    musicGain: null,
+    dest: null,
+    customAudioEl: null,
+    customSourceNode: null,
+    lastCueKey: '',
+    lastTickSec: -1
+  };
+
+  function ensureLocalGraph() {
+    if (localAudio.ctx) return localAudio.ctx;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -14;
+    compressor.knee.value = 12;
+    compressor.ratio.value = 8;
+    compressor.attack.value = 0.003;
+    compressor.release.value = 0.12;
+
+    const masterGain = ctx.createGain();
+    const musicGain = ctx.createGain();
+    const dest = ctx.createMediaStreamDestination();
+
+    masterGain.gain.value = 1.65;
+    musicGain.gain.value = 0.55;
+
+    musicGain.connect(compressor);
+    compressor.connect(masterGain);
+    masterGain.connect(ctx.destination);
+    masterGain.connect(dest);
+
+    localAudio.ctx = ctx;
+    localAudio.compressor = compressor;
+    localAudio.masterGain = masterGain;
+    localAudio.musicGain = musicGain;
+    localAudio.dest = dest;
+    return ctx;
+  }
+
+  function playLocalCue(kind) {
+    if (!state.audioOn) return;
+    const ctx = ensureLocalGraph();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const now = ctx.currentTime;
+
+    if (kind === 'sweep') {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.exponentialRampToValueAtTime(1320, now + 0.24);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.55, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(gain);
+      gain.connect(localAudio.compressor);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } else if (kind === 'impact') {
+      const sub = ctx.createOscillator();
+      const gSub = ctx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(160, now);
+      sub.frequency.exponentialRampToValueAtTime(42, now + 0.22);
+      gSub.gain.setValueAtTime(0.95, now);
+      gSub.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      sub.connect(gSub);
+      gSub.connect(localAudio.compressor);
+      sub.start(now);
+      sub.stop(now + 0.28);
+
+      const click = ctx.createOscillator();
+      const gClick = ctx.createGain();
+      click.type = 'square';
+      click.frequency.setValueAtTime(980, now);
+      click.frequency.exponentialRampToValueAtTime(240, now + 0.08);
+      gClick.gain.setValueAtTime(0.45, now);
+      gClick.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      click.connect(gClick);
+      gClick.connect(localAudio.compressor);
+      click.start(now);
+      click.stop(now + 0.1);
+    } else if (kind === 'tick') {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1480, now);
+      gain.gain.setValueAtTime(0.42, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      osc.connect(gain);
+      gain.connect(localAudio.compressor);
+      osc.start(now);
+      osc.stop(now + 0.065);
+    } else {
+      [587.33, 880, 1174.66, 1760].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const t0 = now + i * 0.055;
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.38, t0 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.34);
+        osc.connect(gain);
+        gain.connect(localAudio.compressor);
+        osc.start(t0);
+        osc.stop(t0 + 0.36);
+      });
+    }
+  }
+
+  function syncLocalAudio(t) {
+    const cycle = `${state.tpl.id}-${Math.floor(state.elapsed / state.duration)}`;
+    const ctaTime = state.duration * 0.65;
+    const secFloor = Math.floor(t);
+
+    if (secFloor !== localAudio.lastTickSec && t > 1.1 && t < ctaTime - 0.5) {
+      localAudio.lastTickSec = secFloor;
+      playLocalCue('tick');
+    }
+
+    let cue = null;
+    if (t >= 0.05 && t < 0.2) cue = 'sweep';
+    else if (t >= 0.55 && t < 0.72) cue = 'impact';
+    else if (t >= ctaTime && t < ctaTime + 0.18) cue = 'fanfare';
+
+    if (cue) {
+      const key = `${cycle}:${cue}`;
+      if (localAudio.lastCueKey !== key) {
+        localAudio.lastCueKey = key;
+        playLocalCue(cue);
+      }
+    }
+  }
+
+  const btnAudio = document.getElementById('btnAudio');
+  if (btnAudio) {
+    btnAudio.onclick = async () => {
+      state.audioOn = !state.audioOn;
+      btnAudio.textContent = state.audioOn ? '🔊 Alto ON' : '🔇 Audio';
+      const ctx = ensureLocalGraph();
+      if (state.audioOn) {
+        await ctx.resume().catch(() => {});
+        if (localAudio.customAudioEl) localAudio.customAudioEl.play().catch(() => {});
+        playLocalCue('fanfare');
+      } else {
+        if (localAudio.customAudioEl) localAudio.customAudioEl.pause();
+      }
+    };
+  }
+
+  const audioUpload = document.getElementById('audioUpload');
+  if (audioUpload) {
+    audioUpload.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const ctx = ensureLocalGraph();
+      if (localAudio.customAudioEl) localAudio.customAudioEl.pause();
+      const el = new Audio(URL.createObjectURL(file));
+      el.loop = true;
+      const src = ctx.createMediaElementSource(el);
+      src.connect(localAudio.musicGain);
+      localAudio.customAudioEl = el;
+      localAudio.customSourceNode = src;
+      if (state.audioOn) el.play().catch(() => {});
+      showToast('MP3 local conectado');
+    });
+  }
+
+  const btnExport = document.getElementById('btnExport');
+  if (btnExport) {
+    btnExport.onclick = async () => {
+      if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+        showToast('Sin soporte MediaRecorder');
+        return;
+      }
+      state.audioOn = true;
+      if (btnAudio) btnAudio.textContent = '🔊 Alto ON';
+      const ctx = ensureLocalGraph();
+      await ctx.resume().catch(() => {});
+      if (localAudio.customAudioEl) {
+        localAudio.customAudioEl.currentTime = 0;
+        localAudio.customAudioEl.play().catch(() => {});
+      }
+
+      const videoStream = canvas.captureStream(30);
+      const audioTracks = localAudio.dest.stream.getAudioTracks();
+      const mixedStream = new MediaStream([...videoStream.getVideoTracks(), ...audioTracks]);
+
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+        ? 'video/webm;codecs=vp9,opus'
+        : 'video/webm';
+
+      const rec = new MediaRecorder(mixedStream, { mimeType: mime });
+      const chunks = [];
+      rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
+        a.download = `wdl-salud-reel-${state.tpl.id}-local.webm`;
+        a.click();
+        showToast('Video local con audio exportado');
+      };
+
+      state.elapsed = 0;
+      localAudio.lastCueKey = '';
+      localAudio.lastTickSec = -1;
+      state.playing = true;
+      playLocalCue('sweep');
+      rec.start();
+      const secs = Math.min(state.duration, 15);
+      showToast(`Grabando ${secs}s con audio local...`);
+      setTimeout(() => rec.stop(), secs * 1000);
+    };
+  }
+
+  window.__wdlLocalAudio = syncLocalAudio;
+})();
+</script>
