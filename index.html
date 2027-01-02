@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WDL Salud Studio PRO — 500 Plantillas + 5 Animaciones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Playfair+Display:wght@700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0e14; --panel: #131823; --panel-2: #1b2232; --border: #2a3449;
+      --text: #f3f6fb; --muted: #9aa8bf; --accent: #10b981; --accent-2: #06b6d4;
+      --ig: #e1306c; --tt: #fe2c55; --wa: #25d366;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; }
+    .app { display: grid; grid-template-columns: 360px 1fr 380px; grid-template-rows: 60px 1fr; height: 100vh; }
+    .app.present-mode { grid-template-columns: 0px 1fr 0px; }
+    .app.present-mode .sidebar, .app.present-mode .inspector { display: none; }
+    header { grid-column: 1 / -1; background: #131823; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 18px; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1rem; }
+    .brand-badge { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #051412; padding: 4px 9px; border-radius: 8px; font-size: 0.78rem; font-weight: 900; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sidebar { background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+    .inspector { background: var(--panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; padding: 14px; gap: 12px; }
+    .stage-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; gap: 12px; background: radial-gradient(circle at center, #161f31 0%, #0b0e14 72%); overflow-y: auto; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--border); background: var(--panel-2); }
+    .tab-btn { background: transparent; border: none; color: var(--muted); padding: 12px 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; border-bottom: 2px solid transparent; }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-panel { display: none; flex: 1; overflow-y: auto; padding: 12px; flex-direction: column; gap: 10px; }
+    .tab-panel.active { display: flex; }
+    input[type="text"], input[type="password"], input[type="url"], textarea, select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 9px 11px; border-radius: 10px; font-family: inherit; font-size: 0.84rem; outline: none; }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 70px; line-height: 1.4; }
+    label { font-size: 0.72rem; color: var(--muted); font-weight: 700; display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .chips { display: flex; gap: 5px; flex-wrap: wrap; }
+    .chip { background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); padding: 5px 9px; border-radius: 999px; font-size: 0.71rem; font-weight: 600; cursor: pointer; }
+    .chip.active { background: rgba(16,185,129,0.18); border-color: var(--accent); color: var(--accent); }
+    .template-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .tpl-card { aspect-ratio: 9 / 12; border-radius: 12px; padding: 10px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; border: 2px solid transparent; transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
+    .tpl-card:hover { transform: translateY(-3px) scale(1.01); }
+    .tpl-card.selected { border-color: #fff; box-shadow: 0 0 0 2px var(--accent), 0 10px 24px rgba(16,185,129,0.35); }
+    .tpl-tag { font-size: 0.62rem; font-weight: 900; text-transform: uppercase; padding: 3px 7px; border-radius: 6px; width: fit-content; }
+    .tpl-title { font-size: 0.84rem; font-weight: 800; line-height: 1.2; text-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+    .tpl-meta { font-size: 0.66rem; font-weight: 700; opacity: 0.95; }
+    .tip-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 11px; padding: 10px; cursor: pointer; }
+    .tip-card:hover { border-color: var(--accent); }
+    .tip-cat { font-size: 0.67rem; color: var(--accent); font-weight: 800; text-transform: uppercase; margin-bottom: 3px; display: flex; justify-content: space-between; }
+    .tip-hook { font-size: 0.85rem; font-weight: 700; margin-bottom: 3px; }
+    .tip-body { font-size: 0.76rem; color: var(--muted); line-height: 1.35; }
+    .canvas-shell { position: relative; height: min(72vh, 720px); aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.2); background: #000; transition: height 0.2s ease, width 0.2s ease; }
+    .app.present-mode .canvas-shell { height: min(84vh, 920px); }
+    #previewCanvas { width: 100%; height: 100%; display: block; }
+    .fps-badge { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.72); color: #34d399; font-size: 0.68rem; font-weight: 800; padding: 4px 9px; border-radius: 999px; pointer-events: none; }
+    .transport { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--border); padding: 7px 12px; border-radius: 999px; flex-wrap: wrap; justify-content: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer; color: var(--text); background: var(--panel-2); }
+    .btn:hover { filter: brightness(1.12); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #051412; border: none; font-weight: 800; }
+    .btn-ig { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); border: none; color: #fff; }
+    .btn-tt { background: #111; border: 1px solid var(--tt); color: #fff; }
+    .btn-wa { background: var(--wa); color: #05200e; border: none; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-block { width: 100%; }
+    .card-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .quiz-box { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.07); }
+    .sched-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.78rem; }
+    .sched-item small { color: var(--muted); display: block; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .status-line { font-size: 0.76rem; color: #34d399; background: rgba(16,185,129,0.1); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(16,185,129,0.3); }
+    #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: #10b981; color: #051412; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 0.84rem; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 120; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; height: auto; }
+      .sidebar { max-height: 440px; border-right: none; border-bottom: 1px solid var(--border); }
+      .inspector { border-left: none; border-top: 1px solid var(--border); }
+      .canvas-shell { height: 60vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <header>
+      <div class="brand">
+        <span class="brand-badge">WDL</span>
+        <span>Salud Studio PRO <small style="color:var(--muted);font-weight:500;">Marino UCI · Schwartz · AMIR · Manual 2.0 · 5 Animaciones</small></span>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="btnPresent" type="button">🖥️ Presentación Grande</button>
+        <button class="btn" id="btnOpenApi" type="button">⚙️ Conectar APIs</button>
+        <button class="btn" id="btnRandom" type="button">🎲 Aleatorio</button>
+        <button class="btn" id="btnCover" type="button">🖼️ Portada PNG</button>
+        <button class="btn btn-primary" id="btnExport" type="button">🎬 Exportar Video (Audio Alto)</button>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tpls">Plantillas (500)</button>
+        <button class="tab-btn" data-tab="tips" id="tipsTabBtn">Clínica (130+)</button>
+        <button class="tab-btn" data-tab="sched">Agenda</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-tpls">
+        <input type="text" id="tplSearch" placeholder="Buscar categoría, color o #1-500..." />
+        <div class="chips" id="catChips"></div>
+        <div class="template-grid" id="tplGrid"></div>
+      </div>
+
+      <div class="tab-panel" id="tab-tips">
+        <div class="card-box" style="padding:9px;gap:6px;">
+          <label style="margin:0;">Importar texto adicional (.txt)</label>
+          <input type="file" id="bookUpload" accept=".txt" style="font-size:0.75rem;color:var(--muted);" />
+        </div>
+        <input type="text" id="tipSearch" placeholder="Buscar en Marino UCI, Schwartz, AMIR, Manual 2.0..." />
+        <div class="chips" id="tipChips"></div>
+        <div id="tipList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div class="tab-panel" id="tab-sched">
+        <div class="card-box">
+          <label>Programar publicación</label>
+          <select id="schedNet">
+            <option value="Instagram Reels">Instagram Reels</option>
+            <option value="TikTok">TikTok</option>
+            <option value="Instagram + TikTok">Instagram + TikTok</option>
+            <option value="Estado WhatsApp">Estado WhatsApp</option>
+          </select>
+          <input type="datetime-local" id="schedDate" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:10px;font-family:inherit;" />
+          <button class="btn btn-primary btn-block" id="btnAddSched" type="button">➕ Guardar en Agenda</button>
+        </div>
+        <div id="schedList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </aside>
+
+    <main class="stage-wrap">
+      <div class="canvas-shell">
+        <canvas id="previewCanvas" width="1080" height="1920"></canvas>
+        <div class="fps-badge" id="fpsBadge">Píldoras de Datos · 60 FPS</div>
+      </div>
+      <div class="transport">
+        <button class="btn" id="btnPlayPause" type="button">⏸️ Pausar</button>
+        <button class="btn" id="btnRestart" type="button">⏮️ Reiniciar</button>
+        <button class="btn" id="btnAudio" type="button">🔇 Audio</button>
+        <label class="btn" style="margin:0;cursor:pointer;">
+          🎵 MP3
+          <input type="file" id="audioUpload" accept="audio/*" hidden />
+        </label>
+        <span id="timeLabel" style="font-size:0.78rem;color:var(--muted);min-width:66px;text-align:center;">0.0 / 18s</span>
+      </div>
+    </main>
+
+    <section class="inspector">
+      <div class="card-box">
+        <label>Estilo de Animación</label>
+        <select id="inMotion">
+          <option value="random" selected>🎲 Aleatorio (Rota los 5 estilos en cada tema)</option>
+          <option value="pills">💊 Píldoras de Datos (Estilo Catéter / UCI)</option>
+          <option value="mindmap">🕸️ Mapa Mental Radial (Estilo Antisépticos)</option>
+          <option value="bubbles">🫧 Burbujas Progresivas (Estilo Hiponatremia)</option>
+          <option value="slidecards">🗂️ Tarjetas con Deslizamiento (Estilo Hemorragias)</option>
+          <option value="quiz">✨ Quiz / Píldora Animada (Sunburst + 3-2-1 + Confeti)</option>
+          <option value="float">Flotación suave (Tarjeta clásica)</option>
+        </select>
+        <div class="btn-row">
+          <div>
+            <label>Duración</label>
+            <select id="inDuration">
+              <option value="12">12 segundos</option>
+              <option value="16">16 segundos</option>
+              <option value="18" selected>18 segundos (ideal)</option>
+              <option value="20">20 segundos</option>
+              <option value="24">24 segundos</option>
+            </select>
+          </div>
+          <div>
+            <label>Ícono Central (Quiz)</label>
+            <select id="inQuizIcon">
+              <option value="bone" selected>🦴 Hueso</option>
+              <option value="heart">❤️ Corazón</option>
+              <option value="lungs">🫁 Pulmones</option>
+              <option value="brain">🧠 Cerebro</option>
+              <option value="drop">💧 Gota / Agua</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-box quiz-box" id="quizPanel" style="display:none;">
+        <label style="color:var(--accent);">Contenido del Quiz / Píldora</label>
+        <label>Gancho / Pregunta</label>
+        <input type="text" id="inQuizQ" value="¿Cuántos huesos tiene un adulto humano?" />
+        <label>Opción A</label>
+        <input type="text" id="inOptA" value="A) 198 huesos" />
+        <label>Opción B</label>
+        <input type="text" id="inOptB" value="B) 206 huesos" />
+        <label>Opción C</label>
+        <input type="text" id="inOptC" value="C) 214 huesos" />
+        <label>Respuesta Correcta</label>
+        <select id="inCorrect">
+          <option value="0">Opción A</option>
+          <option value="1" selected>Opción B</option>
+          <option value="2">Opción C</option>
+        </select>
+        <label>4 Datos Clave (1 por línea, salen tras revelar)</label>
+        <textarea id="inFacts" style="min-height:84px;">El esqueleto adulto tiene 206 huesos.
+Los bebés nacen con ~300 huesos.
+El fémur es el hueso más largo.
+El estribo del oído es el más pequeño.</textarea>
+      </div>
+
+      <div class="card-box">
+        <label>Gancho / Título principal</label>
+        <input type="text" id="inTitle" />
+        <label>Consejo de salud (se divide en escenas/burbujas/nodos)</label>
+        <textarea id="inBody"></textarea>
+        <label>Recomendación médica obligatoria</label>
+        <input type="text" id="inMedical" value="En caso de sentir que está enfermo, consulte un profesional de la salud." />
+        <label>Llamada a la acción (CTA)</label>
+        <input type="text" id="inCta" />
+        <label>Firma / Usuario</label>
+        <input type="text" id="inHandle" value="@drwilkindl · Marino UCI / Schwartz / AMIR / Manual 2.0" />
+      </div>
+
+      <div class="card-box">
+        <label>Caption + Hashtags</label>
+        <textarea id="inCaption" style="min-height:92px;"></textarea>
+        <button class="btn btn-block" id="btnCopyCaption" type="button">📋 Copiar Caption</button>
+      </div>
+
+      <div class="card-box">
+        <label>Publicación Automática Directa</label>
+        <input type="url" id="inVideoUrl" placeholder="URL pública HTTPS del video (.mp4) para Auto-Publicar" />
+        <div class="btn-row">
+          <button class="btn btn-ig" id="btnAutoIG" type="button">Auto Reel IG</button>
+          <button class="btn btn-tt" id="btnAutoTT" type="button">Auto TikTok</button>
+        </div>
+        <button class="btn btn-wa btn-block" id="btnWA" type="button">💬 Compartir Plantilla en WhatsApp</button>
+        <small id="publishStatus" style="color:var(--muted);font-size:0.72rem;line-height:1.35;">
+          En móvil envía la <b>imagen PNG completa + texto</b> directo a WhatsApp. En PC descarga la imagen y abre WhatsApp con el mensaje listo.
+        </small>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal">
+      <div class="modal-header">
+        <strong>Conectar Instagram Reels y TikTok</strong>
+        <button class="btn" id="btnCloseApi" type="button" style="padding:4px 10px;">✕</button>
+      </div>
+      <div class="status-line">Las llaves se guardan únicamente en tu navegador (localStorage).</div>
+      <div class="card-box">
+        <label>Instagram Graph API — User ID</label>
+        <input type="text" id="apiIgUser" placeholder="Ej: 17841400000000000" />
+        <label>Instagram Graph API — Access Token</label>
+        <input type="password" id="apiIgToken" placeholder="EAAG..." />
+      </div>
+      <div class="card-box">
+        <label>TikTok — Webhook (Make/n8n/Zapier) o Bearer Token</label>
+        <input type="url" id="apiTtWebhook" placeholder="https://hook.us1.make.com/..." />
+        <input type="password" id="apiTtToken" placeholder="Opcional: TikTok Bearer Token" />
+      </div>
+      <button class="btn btn-primary btn-block" id="btnSaveApi" type="button">💾 Guardar Configuración</button>
+    </div>
+  </div>
+
+  <div id="toast">Listo</div>
+
+  <script>
+    (() => {
+      if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+          const rad = typeof r === 'number' ? r : (Array.isArray(r) ? r[0] : 0);
+          const rr = Math.min(rad, w / 2, h / 2);
+          this.moveTo(x + rr, y);
+          this.arcTo(x + w, y, x + w, y + h, rr);
+          this.arcTo(x + w, y + h, x, y + h, rr);
+          this.arcTo(x, y + h, x, y, rr);
+          this.arcTo(x, y, x + w, y, rr);
+          this.closePath();
+          return this;
+        };
+      }
+
+      const DEFAULT_MEDICAL_ADVICE = 'En caso de sentir que está enfermo, consulte un profesional de la salud.';
+      const CATEGORIES = ['UCI Marino', 'Cirugía Schwartz', 'Neumología AMIR', 'Manual 2.0', 'Hidratación', 'Sueño', 'Nutrición', 'Cardio', 'Salud Mental', 'Postura', 'Inmunidad', 'Ojos y Pantallas', 'Respiración', 'Metabolismo', 'Huesos', 'Prevención'];
+      const ANIM_STYLES = ['pills', 'mindmap', 'bubbles', 'slidecards', 'quiz'];
+      const ANIM_LABELS = {
+        pills: 'Píldoras de Datos',
+        mindmap: 'Mapa Mental Radial',
+        bubbles: 'Burbujas Progresivas',
+        slidecards: 'Tarjetas Deslizantes',
+        quiz: 'Quiz Sunburst',
+        float: 'Tarjeta Clásica'
+      };
+
+      const PALETTES = [
+        { name: 'Cian UCI', bg1: '#07131e', bg2: '#02060c', card: 'rgba(6, 20, 34, 0.92)', accent: '#38bdf8', text: '#ffffff', body: '#e0f2fe', font: 'Inter' },
+        { name: 'Menta Clínica', bg1: '#d1fae5', bg2: '#6ee7b7', card: 'rgba(255, 255, 255, 0.96)', accent: '#047857', text: '#0f1f17', body: '#1e3529', font: 'Space Grotesk' },
+        { name: 'Esmeralda Pro', bg1: '#059669', bg2: '#022c22', card: 'rgba(2, 20, 15, 0.88)', accent: '#34d399', text: '#ffffff', body: '#e6f9f2', font: 'Inter' },
+        { name: 'Grafito Neón', bg1: '#18181b', bg2: '#09090b', card: 'rgba(18, 18, 22, 0.92)', accent: '#22d3ee', text: '#ffffff', body: '#e4e4e7', font: 'Space Grotesk' },
+        { name: 'Coral Impacto', bg1: '#f43f5e', bg2: '#881337', card: 'rgba(30, 5, 14, 0.88)', accent: '#fda4af', text: '#ffffff', body: '#ffe4e6', font: 'Inter' },
+        { name: 'Lavanda Vibrante', bg1: '#7c3aed', bg2: '#2e1065', card: 'rgba(22, 8, 48, 0.88)', accent: '#d8b4fe', text: '#ffffff', body: '#f3e8ff', font: 'Inter' },
+        { name: 'Teal Vital', bg1: '#0d9488', bg2: '#042f2e', card: 'rgba(3, 28, 27, 0.88)', accent: '#2dd4bf', text: '#ffffff', body: '#e6fffa', font: 'Space Grotesk' },
+        { name: 'Crema Editorial', bg1: '#fff7ed', bg2: '#fed7aa', card: 'rgba(255, 255, 255, 0.95)', accent: '#c2410c', text: '#111827', body: '#1f2937', font: 'Playfair Display' }
+      ];
+
+      const MARINO_UCI_TIPS = [
+        { cat: 'UCI Marino', hook: 'Cuidados del catéter permanente', body: 'Gasa estéril preferible si hay sudor o sangre. NO aplicar pomadas antibióticas tópicas. NO cambiar el CVC de rutina. Periféricos: no antes de 72-96 h. Lavado venoso con SSN 0.9% iguala a heparina.', cta: 'Evita manipulaciones innecesarias', tags: '#uci #marino #cuidadoscvc' },
+        { cat: 'UCI Marino', hook: 'Antisépticos: alcohol vs clorhexidina', body: 'Alcohol 60-95%: inicio rápido, amplio espectro, poca actividad residual e ineficaz con suciedad o sangre. Clorhexidina 0.5-4%: gran actividad residual (≥6 h). Ninguno elimina esporas (C. difficile): usa guantes y agua y jabón.', cta: 'Higiene de manos primero', tags: '#uci #marino #clorhexidina' },
+        { cat: 'UCI Marino', hook: 'Precarga, poscarga y contractibilidad', body: 'Determinantes del gasto cardíaco: Precarga (VTD; clínicamente PTD). Contractibilidad (dP/dt cuando precarga y poscarga son constantes). Poscarga (tensión transmural de la pared sistólica).', cta: 'Base hemodinámica de la UCI', tags: '#uci #marino #hemodinamia' },
+        { cat: 'UCI Marino', hook: 'CaO2: anemia vs hipoxemia', body: 'CaO2 = 1.34 × Hb × SaO2 (+ 0.003 × PaO2 disuelto). Bajar Hb 50% (15 → 7.5 g/dL) cae CaO2 50%. Bajar PaO2 50% (90 → 45) solo cae 18%.', cta: 'La Hb pesa más que la PaO2', tags: '#uci #marino #oxigeno' },
+        { cat: 'UCI Marino', hook: 'Dímero D y ecografía dúplex en TEP', body: 'Hasta 80% en UCI tienen dímero D elevado sin TEV. Alto VPN 92%, bajo VPP 27%. Ecografía dúplex tiene S 95-100% y E 97-100% para TVP proximal.', cta: 'El dímero D no confirma TEP en UCI', tags: '#uci #marino #tep' },
+        { cat: 'UCI Marino', hook: 'Subclavia vs yugular vs femoral', body: 'Subclavia: preferida (menor trombosis e infección, neumotórax 1-3%). Yugular interna: riesgo carotídeo (3%). Femoral: mayor trombosis (6%) y punción arterial (9%).', cta: 'No superes 15 cm en subclavia/yugular', tags: '#uci #marino #cvc' }
+      ];
+
+      const SCHWARTZ_TIPS = [
+        { cat: 'Cirugía Schwartz', hook: 'Hiponatremia: corrección segura', body: 'Por cada 100 mg/dL de glucosa sobre lo normal, el Na+ baja 1.6 mEq/L. ¿Síntomas neurológicos? SSN 3% bajo monitoreo. No subir más de 1 mEq/L/h. Máximo 8-10 mEq/L en 24 h. Corrección rápida = mielinólisis pontina.', cta: 'Nunca corrijas el sodio a la carrera', tags: '#schwartz #hiponatremia #cirugia' },
+        { cat: 'Cirugía Schwartz', hook: 'SIRS, sepsis y choque séptico', body: 'SIRS: ≥2 criterios (Tª, FC, FR/PaCO2, leucocitos). Sepsis = SIRS + infección identificable. Choque séptico = colapso CV que requiere vasopresor.', cta: 'Domina el espectro inflamatorio', tags: '#schwartz #cirugia #sepsis' },
+        { cat: 'Cirugía Schwartz', hook: 'Hiperpotasiemia: cambios EKG', body: 'EKG: T picudas, P aplanadas, PR largo, QRS ancho. Manejo: suspender K+. Calcio 10% (protege miocardio). Glucosa + insulina o diálisis.', cta: 'Prioridad vital ante cambios EKG', tags: '#schwartz #hiperpotasiemia #urgencias' },
+        { cat: 'Cirugía Schwartz', hook: 'Choque obstructivo: Neumotórax y Beck', body: 'Neumotórax a tensión: descompresión inmediata sin esperar Rx. Taponamiento cardíaco (Tríada de Beck): hipotensión, ruidos apagados e ingurgitación yugular.', cta: 'Diagnóstico clínico que salva vidas', tags: '#schwartz #neumotorax #taponamiento' },
+        { cat: 'Cirugía Schwartz', hook: 'Clases I-IV de choque hemorrágico', body: 'I: <750 ml (<15%), FC <100. II: 750-1500 ml (15-30%), FC >100. III: 1500-2000 ml (30-40%), FC >120, PA ↓. IV: >2000 ml (>40%), FC >140, letárgico.', cta: 'Reconoce el sangrado antes del colapso', tags: '#schwartz #trauma #hemorragia' }
+      ];
+
+      const AMIR_NEUMO_TIPS = [
+        { cat: 'Neumología AMIR', hook: 'Patrón obstructivo vs restrictivo', body: 'Obstructivo: IT (FEV1/CVF) <0,7, ↑VR, ↑CPT, ↓FEV1. Restrictivo: CPT <80%, IT normal/↑ (≥0,8). FEF25-75% detecta vía aérea pequeña.', cta: 'Repasa antes de interpretar', tags: '#amir #neumologia #espirometria' },
+        { cat: 'Neumología AMIR', hook: 'Derrame pleural: Criterios de Light', body: 'Exudado si cumple ≥1: Prot LP/suero >0,5. LDH LP/suero >0,6. LDH LP >2/3 LSN sérico. Trasudado más frecuente: ICC. Exudado: paraneumónico.', cta: 'Toracocentesis primero', tags: '#amir #pleura #light' },
+        { cat: 'Neumología AMIR', hook: 'TEP: clínica, Rx y ECG', body: '95% origen en TVP de MMII. Síntoma más frecuente: disnea brusca; signo: taquipnea. Rx: Westermark y joroba de Hampton. ECG: taquicardia sinusal; S1Q3T3 específico.', cta: 'Mantén alta sospecha clínica', tags: '#amir #tep #urgencias' },
+        { cat: 'Neumología AMIR', hook: 'SDRA: criterios y ventilación protectora', body: 'PaO2/FiO2 <200 (leve 200-299, mod 100-199, grave <100). Infiltrados bilaterales y PCP normal. VT <10 ml/kg, Pmeseta <30 cmH2O y PEEP >10-12.', cta: 'Diferencia de edema cardiogénico', tags: '#amir #sdra #ventilacionmecanica' }
+      ];
+
+      const MANUAL_2_0_TIPS = [
+        { cat: 'Manual 2.0', hook: 'Hemorragias intracraneales', body: 'EPIDURAL: Biconvexa · Arteria meníngea media · Lucidez intermedia. SUBDURAL: Media luna · Venas puente. SUBARACNOIDEA (HSA): Aneurisma sacular · Cefalea en trueno.', cta: 'Reconoce el patrón en TC', tags: '#manual20 #hsa #neurocirugia' },
+        { cat: 'Manual 2.0', hook: 'Glasgow Coma Scale (GCS)', body: 'Ocular (1-4). Verbal (1-5). Motora (1-6). Mínimo 3, máximo 15. Decorticación = 3; descerebración = 2.', cta: 'Guarda el repaso de guardia', tags: '#manual20 #glasgow #neurologia' },
+        { cat: 'Manual 2.0', hook: 'Hipertensión y crisis (AHA)', body: 'Normal <120/80. Elevada 120-129/<80. Tipo 1: 130-139/80-89. Tipo 2: ≥140/≥90. Crisis >180/>120.', cta: 'Distingue urgencia de emergencia', tags: '#manual20 #hta #aha' },
+        { cat: 'Manual 2.0', hook: 'CAD vs Estado Hiperosmolar', body: 'CAD: glucosa 250-600 mg/dL, cetosis, HCO3 <15, pH 6.8-7.3. EHH: glucosa 600-1200, osmolaridad 330-380 mOsm/L, pH >7.3.', cta: 'Hidratación y electrolitos primero', tags: '#manual20 #cad #ehh' },
+        { cat: 'Manual 2.0', hook: 'qSOFA, SOFA y SIRS', body: 'qSOFA (≥2): GCS <15, FR ≥22, PAS ≤100. Choque séptico: vasopresores para PAM >65 mmHg y lactato >2.0 mmol/L.', cta: 'Tamizaje rápido en urgencias', tags: '#manual20 #sepsis #uci' }
+      ];
+
+      const HEALTH_TIPS = [
+        ...MARINO_UCI_TIPS,
+        ...SCHWARTZ_TIPS,
+        ...AMIR_NEUMO_TIPS,
+        ...MANUAL_2_0_TIPS,
+        { cat: 'Hidratación', hook: '¿Dolor de cabeza a las 3 PM?', body: 'Bebe 1 vaso grande de agua antes de automedicarte. La deshidratación leve causa cefalea. Mejora la alerta y la función renal.', cta: 'Guárdalo y toma agua ahora', tags: '#hidratacion #saludpreventiva' },
+        { cat: 'Sueño', hook: '¿Despiertas cansado tras 8 h?', body: 'Evita pantallas brillantes 45 minutos antes de dormir. La luz azul inhibe la melatonina. Mantén un horario fijo.', cta: 'Síguenos para dormir mejor', tags: '#sueño #insomnio' },
+        { cat: 'Nutrición', hook: 'La regla del plato saludable', body: 'Mitad del plato vegetales. Un cuarto proteína magra. Un cuarto carbohidratos integrales.', cta: 'Guárdalo para tus comidas', tags: '#platosaludable #nutricion' },
+        { cat: 'Cardio', hook: 'Camina 10 min tras comer', body: 'Una caminata suave reduce picos de glucosa postprandial. Ayuda a la digestión. Protege tu corazón a largo plazo.', cta: 'Hazlo hoy tras el almuerzo', tags: '#cardio #glucosa' },
+        { cat: 'Salud Mental', hook: 'Micro-pausas para tu cerebro', body: 'Descansa 2 a 5 minutos cada hora. Evita la fatiga cognitiva. Mejora tu concentración diaria.', cta: 'Tómate una pausa ahora', tags: '#saludmental #mindfulness' },
+        { cat: 'Postura', hook: 'Tu cuello carga hasta 27 kg', body: 'Inclinar la cabeza multiplica la carga cervical. Sube la pantalla a la altura de los ojos. Estira los hombros cada hora.', cta: 'Endereza tu cuello ahora', tags: '#postura #cuello' },
+        { cat: 'Inmunidad', hook: 'Vitamina D con sol matutino', body: 'Exposición solar moderada por la mañana. Apoya tus defensas naturales. Favorece huesos fuertes y mejor ánimo.', cta: 'Comparte este recordatorio', tags: '#vitaminad #inmunidad' },
+        { cat: 'Ojos y Pantallas', hook: 'Regla 20-20-20 visual', body: 'Cada 20 minutos haz una pausa. Mira a 6 metros de distancia. Mantén la vista relajada 20 segundos.', cta: 'Comparte con quien use PC', tags: '#saludvisual #ojos' },
+        { cat: 'Respiración', hook: 'Técnica 4-7-8 antiestrés', body: 'Inhala suave por 4 segundos. Mantén el aire 7 segundos. Exhala lento durante 8 segundos.', cta: 'Guárdalo para momentos tensos', tags: '#respiracion #ansiedad' },
+        { cat: 'Metabolismo', hook: 'El orden de comidas importa', body: 'Empieza siempre por vegetales con fibra. Luego consume las proteínas. Deja los carbohidratos para el final.', cta: 'Pruébalo en tu comida', tags: '#metabolismo #glucosa' },
+        { cat: 'Huesos', hook: 'Fuerza = huesos protegidos', body: 'Entrena fuerza 2 a 3 veces por semana. Estimula la densidad mineral ósea. Previene fracturas a futuro.', cta: 'Etiqueta a tu compañero', tags: '#huesos #fuerza' },
+        { cat: 'Prevención', hook: 'No te automediques', body: 'Los fármacos sin indicación enmascaran síntomas. Pueden causar efectos adversos graves. Consulta siempre antes de tomarlos.', cta: 'Consulta siempre al médico', tags: '#prevencion #salud' }
+      ];
+
+      const TEMPLATES = [];
+      for (let i = 0; i < 500; i++) {
+        const cat = CATEGORIES[i % CATEGORIES.length];
+        const palette = PALETTES[i % PALETTES.length];
+        const catTips = HEALTH_TIPS.filter(t => t.cat === cat);
+        const tip = catTips[Math.floor(i / CATEGORIES.length) % catTips.length] || HEALTH_TIPS[i % HEALTH_TIPS.length];
+        TEMPLATES.push({
+          id: i + 1, cat, palette, motion: ANIM_STYLES[i % ANIM_STYLES.length],
+          title: tip.hook, body: tip.body,
+          medical: DEFAULT_MEDICAL_ADVICE, cta: tip.cta, tags: tip.tags
+        });
+      }
+
+      let animCycleIdx = 0;
+
+      let state = {
+        tpl: TEMPLATES[0], catFilter: 'Todas', search: '', tipCatFilter: 'Todas', tipSearch: '',
+        title: TEMPLATES[0].title, body: TEMPLATES[0].body, medical: DEFAULT_MEDICAL_ADVICE,
+        cta: TEMPLATES[0].cta, handle: '@drwilkindl · Marino UCI / Schwartz / AMIR / Manual 2.0',
+        duration: 18, motionMode: 'random', activeAnim: 'pills', quizIcon: 'bone',
+        quizQ: '¿Cuántos huesos tiene un adulto humano?',
+        opts: ['A) 198 huesos', 'B) 206 huesos', 'C) 214 huesos'],
+        correctIdx: 1,
+        facts: [
+          'El esqueleto adulto tiene 206 huesos.',
+          'Los bebés nacen con ~300 huesos.',
+          'El fémur es el hueso más largo.',
+          'El estribo del oído es el más pequeño.'
+        ],
+        caption: '', playing: true, elapsed: 0, audioOn: false, presentMode: false
+      };
+
+      const appRoot = document.getElementById('appRoot');
+      const canvas = document.getElementById('previewCanvas');
+      const ctx = canvas.getContext('2d');
+      const fpsBadge = document.getElementById('fpsBadge'), timeLabel = document.getElementById('timeLabel');
+      const tplGrid = document.getElementById('tplGrid'), catChips = document.getElementById('catChips'), tipChips = document.getElementById('tipChips'), tipList = document.getElementById('tipList'), schedList = document.getElementById('schedList');
+      const toastEl = document.getElementById('toast'), tipsTabBtn = document.getElementById('tipsTabBtn');
+      const inTitle = document.getElementById('inTitle'), inBody = document.getElementById('inBody'), inMedical = document.getElementById('inMedical'), inCta = document.getElementById('inCta'), inHandle = document.getElementById('inHandle'), inDuration = document.getElementById('inDuration'), inMotion = document.getElementById('inMotion'), inCaption = document.getElementById('inCaption');
+      const inQuizQ = document.getElementById('inQuizQ'), inOptA = document.getElementById('inOptA'), inOptB = document.getElementById('inOptB'), inOptC = document.getElementById('inOptC'), inCorrect = document.getElementById('inCorrect'), inFacts = document.getElementById('inFacts'), inQuizIcon = document.getElementById('inQuizIcon'), quizPanel = document.getElementById('quizPanel');
+
+      function splitPoints(body) {
+        const parts = (body || '').split(/(?<=[.!?])\s+|\s*·\s*|\n+/).map(s => s.trim()).filter(s => s.length > 3);
+        return parts.length ? parts : [body || ''];
+      }
+
+      function pickNextAnim() {
+        animCycleIdx = (animCycleIdx + 1) % ANIM_STYLES.length;
+        return ANIM_STYLES[animCycleIdx];
+      }
+
+      function syncQuizFromTopic(title, body) {
+        const pts = splitPoints(body);
+        state.quizQ = `¿Qué es clave en: ${title}?`;
+        state.opts = [
+          `A) ${(pts[0] || 'Dato principal').slice(0, 34)}`,
+          `B) ${(pts[1] || 'Evaluación clínica').slice(0, 34)}`,
+          `C) Ignorar los signos de alarma`
+        ];
+        state.correctIdx = 0;
+        state.facts = pts.slice(0, 4);
+        if (state.facts.length < 4) {
+          state.facts.push(state.medical || DEFAULT_MEDICAL_ADVICE);
+        }
+        inQuizQ.value = state.quizQ;
+        inOptA.value = state.opts[0];
+        inOptB.value = state.opts[1];
+        inOptC.value = state.opts[2];
+        inCorrect.value = String(state.correctIdx);
+        inFacts.value = state.facts.join('\n');
+      }
+
+      function resolveAnimForTopic(forceNext = false) {
+        if (state.motionMode === 'random' || forceNext) {
+          state.activeAnim = pickNextAnim();
+        } else {
+          state.activeAnim = state.motionMode;
+        }
+        if (state.activeAnim === 'quiz') {
+          syncQuizFromTopic(state.title, state.body);
+        }
+        quizPanel.style.display = state.activeAnim === 'quiz' ? 'flex' : 'none';
+      }
+
+      function showToast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2600); }
+      function buildCaption() {
+        const med = state.medical.trim() || DEFAULT_MEDICAL_ADVICE;
+        const head = state.activeAnim === 'quiz' ? state.quizQ : state.title;
+        const bodyTxt = state.activeAnim === 'quiz' ? state.facts.join(' · ') : state.body;
+        state.caption = `${head}\n\n${bodyTxt}\n\n⚕️ ${med}\n\n${state.cta}\n\n${state.tpl.tags || '#salud #medicina'}`;
+        inCaption.value = state.caption;
+      }
+      function syncInputs() {
+        inTitle.value = state.title; inBody.value = state.body; inMedical.value = state.medical;
+        inCta.value = state.cta; inHandle.value = state.handle;
+        inDuration.value = state.duration; inMotion.value = state.motionMode; inQuizIcon.value = state.quizIcon;
+        quizPanel.style.display = state.activeAnim === 'quiz' ? 'flex' : 'none';
+        buildCaption();
+      }
+      function applyTemplate(tpl) {
+        state.tpl = tpl;
+        state.title = tpl.title;
+        state.body = tpl.body;
+        state.medical = tpl.medical || DEFAULT_MEDICAL_ADVICE;
+        state.cta = tpl.cta;
+        state.elapsed = 0;
+        firedEvents.clear();
+        resolveAnimForTopic(state.motionMode === 'random');
+        syncInputs();
+        renderTemplates();
+        showToast(`#${tpl.id} · ${ANIM_LABELS[state.activeAnim]}`);
+      }
+
+      function renderChips() {
+        const allCats = ['Todas', ...CATEGORIES];
+        catChips.innerHTML = allCats.map(c => `<button class="chip ${state.catFilter === c ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('');
+        catChips.querySelectorAll('.chip').forEach(b => b.onclick = () => { state.catFilter = b.dataset.cat; renderChips(); renderTemplates(); });
+        tipChips.innerHTML = allCats.map(c => `<button class="chip ${state.tipCatFilter === c ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('');
+        tipChips.querySelectorAll('.chip').forEach(b => b.onclick = () => { state.tipCatFilter = b.dataset.cat; renderChips(); renderTips(); });
+      }
+      function renderTemplates() {
+        const q = state.search.trim().toLowerCase();
+        const filtered = TEMPLATES.filter(t => (state.catFilter === 'Todas' || t.cat === state.catFilter) && (!q || t.cat.toLowerCase().includes(q) || t.palette.name.toLowerCase().includes(q) || String(t.id).includes(q)));
+        tplGrid.innerHTML = filtered.map(t => `<div class="tpl-card ${state.tpl.id === t.id ? 'selected' : ''}" data-id="${t.id}" style="background:linear-gradient(155deg,${t.palette.bg1},${t.palette.bg2});color:${t.palette.text};font-family:'${t.palette.font}',sans-serif;"><span class="tpl-tag" style="background:${t.palette.accent};color:#061414;">#${t.id}</span><div class="tpl-title">${t.title}</div><div class="tpl-meta" style="color:${t.palette.accent};">${t.palette.name}</div></div>`).join('');
+        tplGrid.querySelectorAll('.tpl-card').forEach(el => el.onclick = () => { const tpl = TEMPLATES.find(x => x.id === Number(el.dataset.id)); if (tpl) applyTemplate(tpl); });
+      }
+      function renderTips() {
+        tipsTabBtn.textContent = `Clínica (${HEALTH_TIPS.length})`;
+        const q = state.tipSearch.trim().toLowerCase();
+        const filtered = HEALTH_TIPS.filter(t => (state.tipCatFilter === 'Todas' || t.cat === state.tipCatFilter) && (!q || t.hook.toLowerCase().includes(q) || t.body.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q)));
+        tipList.innerHTML = filtered.map((t, i) => `<div class="tip-card" data-idx="${i}"><div class="tip-cat"><span>${t.cat}</span><span>#${HEALTH_TIPS.indexOf(t) + 1}</span></div><div class="tip-hook">${t.hook}</div><div class="tip-body">${t.body}</div></div>`).join('');
+        tipList.querySelectorAll('.tip-card').forEach(el => el.onclick = () => {
+          const t = filtered[Number(el.dataset.idx)];
+          state.title = t.hook;
+          state.body = t.body;
+          state.medical = DEFAULT_MEDICAL_ADVICE;
+          state.cta = t.cta;
+          state.tpl = { ...state.tpl, cat: t.cat, tags: t.tags };
+          state.elapsed = 0;
+          firedEvents.clear();
+          resolveAnimForTopic(state.motionMode === 'random');
+          syncInputs();
+          showToast(`${t.cat} · ${ANIM_LABELS[state.activeAnim]}`);
+        });
+      }
+
+      document.getElementById('bookUpload').addEventListener('change', (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const blocks = String(reader.result || '').split(/\n{2,}/).map(s => s.trim()).filter(s => s.length > 30);
+          blocks.slice(0, 120).forEach((b, i) => HEALTH_TIPS.unshift({ cat: 'UCI Marino', hook: `Nota importada #${i + 1}`, body: b.slice(0, 220), cta: 'Guárdalo y compártelo 📌', tags: '#uci #marino' }));
+          renderTips(); showToast(`${Math.min(blocks.length, 120)} fichas importadas`);
+        };
+        reader.readAsText(file);
+      });
+
+      const SCHED_KEY = 'wdl_salud_agenda_v4', API_KEY = 'wdl_salud_apis_v1';
+      function getSched() { try { return JSON.parse(localStorage.getItem(SCHED_KEY) || '[]'); } catch { return []; } }
+      function getApis() { try { return JSON.parse(localStorage.getItem(API_KEY) || '{}'); } catch { return {}; } }
+      function renderSched() {
+        const list = getSched();
+        schedList.innerHTML = list.length ? list.map((item, idx) => `<div class="sched-item"><div><strong>${item.title}</strong><small>${item.net} · ${item.date.replace('T', ' ')}</small></div><button class="btn" style="padding:4px 8px;font-size:0.72rem;" data-del="${idx}">✕</button></div>`).join('') : '<div style="color:var(--muted);font-size:0.8rem;text-align:center;padding:12px;">Sin publicaciones programadas.</div>';
+        schedList.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const arr = getSched(); arr.splice(Number(b.dataset.del), 1); localStorage.setItem(SCHED_KEY, JSON.stringify(arr)); renderSched(); });
+      }
+
+      /* ===== SINTETIZADOR WEB AUDIO DE ALTO VOLUMEN + GRABACIÓN ===== */
+      let audioCtx = null, masterGain = null, audioDest = null, compressor = null;
+      let customAudio = null, customSource = null;
+      const firedEvents = new Set();
+
+      function initAudioGraph() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 1.0;
+
+          compressor = audioCtx.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-12, audioCtx.currentTime);
+          compressor.knee.setValueAtTime(10, audioCtx.currentTime);
+          compressor.ratio.setValueAtTime(8, audioCtx.currentTime);
+          compressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
+          compressor.release.setValueAtTime(0.15, audioCtx.currentTime);
+
+          audioDest = audioCtx.createMediaStreamDestination();
+          masterGain.connect(compressor);
+          compressor.connect(audioCtx.destination);
+          compressor.connect(audioDest);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function ensureAudio(force = false) {
+        if (!state.audioOn && !force) return null;
+        return initAudioGraph();
+      }
+
+      function playPop(freq = 520) {
+        const ac = ensureAudio(); if (!ac) return;
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(freq, ac.currentTime);
+        o.frequency.exponentialRampToValueAtTime(freq * 1.45, ac.currentTime + 0.08);
+        g.gain.setValueAtTime(0.85, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.16);
+        o.connect(g); g.connect(masterGain); o.start(); o.stop(ac.currentTime + 0.17);
+      }
+      function playWhoosh() {
+        const ac = ensureAudio(); if (!ac) return;
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(280, ac.currentTime);
+        o.frequency.exponentialRampToValueAtTime(75, ac.currentTime + 0.22);
+        g.gain.setValueAtTime(0.75, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.23);
+        o.connect(g); g.connect(masterGain); o.start(); o.stop(ac.currentTime + 0.24);
+      }
+      function playTick(high = false) {
+        const ac = ensureAudio(); if (!ac) return;
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(high ? 1050 : 680, ac.currentTime);
+        g.gain.setValueAtTime(0.90, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.13);
+        o.connect(g); g.connect(masterGain); o.start(); o.stop(ac.currentTime + 0.14);
+      }
+      function playWinChime() {
+        const ac = ensureAudio(); if (!ac) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          const o = ac.createOscillator(), g = ac.createGain(), st = ac.currentTime + idx * 0.08;
+          o.type = 'triangle'; o.frequency.setValueAtTime(f, st);
+          g.gain.setValueAtTime(0.72, st);
+          g.gain.exponentialRampToValueAtTime(0.001, st + 0.5);
+          o.connect(g); g.connect(masterGain); o.start(st); o.stop(st + 0.51);
+        });
+      }
+
+      /* ===== UTILIDADES GRÁFICAS Y DE TEXTO ===== */
+      function easeOutBack(x) { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+      function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+      function wrapText(text, maxWidth, font) {
+        ctx.font = font; const words = (text || '').split(/\s+/), lines = []; let line = '';
+        for (const w of words) { const test = line ? line + ' ' + w : w; if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = w; } else line = test; }
+        if (line) lines.push(line); return lines;
+      }
+      function drawFloatingWatermark(W, H, t, color) {
+        ctx.save();
+        ctx.translate(W * 0.5 + Math.cos(t * 0.65) * 180, H * 0.56 + Math.sin(t * 0.85) * 280);
+        ctx.rotate(-0.24 + Math.sin(t * 0.5) * 0.05);
+        ctx.globalAlpha = 0.14; ctx.fillStyle = color; ctx.font = '900 72px "Space Grotesk", Inter, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Drwilkin', 0, 0); ctx.restore();
+      }
+      function drawChrome(W, H, u, p, textCol) {
+        ctx.fillStyle = 'rgba(128,128,128,0.28)'; ctx.beginPath(); ctx.roundRect(70, 96, W - 140, 14, 7); ctx.fill();
+        ctx.fillStyle = p.accent; ctx.beginPath(); ctx.roundRect(70, 96, Math.max(14, (W - 140) * u), 14, 7); ctx.fill();
+        ctx.save();
+        ctx.fillStyle = p.accent; ctx.beginPath(); ctx.roundRect(70, 145, 360, 62, 31); ctx.fill();
+        ctx.fillStyle = '#051412'; ctx.font = '900 28px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(state.tpl.cat.toUpperCase(), 250, 177);
+        ctx.restore();
+        ctx.save();
+        ctx.fillStyle = textCol; ctx.globalAlpha = 0.92; ctx.font = '800 34px Inter,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('@drwilkindl', W / 2, 1755);
+        ctx.globalAlpha = 0.7; ctx.font = '600 24px Inter,sans-serif';
+        ctx.fillText('Marino UCI / Schwartz / AMIR / Manual 2.0', W / 2, 1802);
+        ctx.restore();
+      }
+      function triggerSound(key, cond, fn, t) {
+        if (!state.playing) return;
+        if (t < 0.08) firedEvents.clear();
+        if (cond && !firedEvents.has(key)) { firedEvents.add(key); fn(); }
+      }
+
+      /* ===== 1) PÍLDORAS DE DATOS ===== */
+      function drawPillsFrame(t) {
+        const W = 1080, H = 1920, u = t / state.duration;
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#091522'); grad.addColorStop(1, '#02060c');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.09)'; ctx.lineWidth = 3;
+        [240, 380, 520, 660].forEach(r => {
+          ctx.beginPath(); ctx.arc(W / 2, H * 0.5, r + Math.sin(t * 1.4 + r) * 8, 0, Math.PI * 2); ctx.stroke();
+        });
+        ctx.restore();
+
+        drawChrome(W, H, u, { accent: '#38bdf8' }, '#ffffff');
+
+        const pts = splitPoints(state.body);
+        const scenes = [{ type: 'title', text: state.title }];
+        for (let i = 0; i < pts.length; i += 2) scenes.push({ type: 'pair', a: pts[i], b: pts[i + 1] || null });
+        scenes.push({ type: 'cta', text: state.cta || '¡Guarda este repaso!', med: state.medical || DEFAULT_MEDICAL_ADVICE });
+
+        const sIdx = Math.min(scenes.length - 1, Math.floor(u * scenes.length));
+        const su = (u * scenes.length) - sIdx;
+        const sc = scenes[sIdx];
+        triggerSound(`pill_${sIdx}`, su >= 0.02, () => playPop(460 + sIdx * 40), t);
+
+        const enter = easeOutBack(Math.min(1, su / 0.16));
+        const drawPill = (cx, cy, w, h, txt, borderCol, fillCol, textCol, scale) => {
+          ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale);
+          ctx.fillStyle = fillCol; ctx.strokeStyle = borderCol; ctx.lineWidth = 8;
+          ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 82); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = textCol; ctx.font = '800 48px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const lines = wrapText(txt, w - 110, ctx.font).slice(0, 4);
+          lines.forEach((ln, i) => ctx.fillText(ln, 0, i * 62 - (lines.length - 1) * 31));
+          ctx.restore();
+        };
+
+        if (sc.type === 'title') {
+          drawPill(W / 2, 920, 880, 440, sc.text, '#38bdf8', '#071c2c', '#ffffff', enter);
+        } else if (sc.type === 'pair') {
+          const isWarn = /no\b|evita|nunca|riesgo|cuidado|peligro/i.test(sc.a);
+          drawPill(W / 2, sc.b ? 720 : 920, 880, 340, sc.a, isWarn ? '#ffffff' : '#38bdf8', isWarn ? '#991b1b' : '#082032', '#ffffff', enter);
+          if (sc.b && su > 0.25) {
+            const enterB = easeOutBack(Math.min(1, (su - 0.25) / 0.16));
+            const isWarnB = /no\b|evita|nunca|riesgo|cuidado|peligro/i.test(sc.b);
+            triggerSound(`pill_${sIdx}_b`, true, () => playPop(600), t);
+            drawPill(W / 2, 1140, 880, 340, sc.b, isWarnB ? '#ffffff' : '#38bdf8', isWarnB ? '#991b1b' : '#082032', '#ffffff', enterB);
+          }
+        } else {
+          drawPill(W / 2, 760, 860, 320, sc.text, '#ffffff', '#0ea5e9', '#051412', enter);
+          if (su > 0.22) {
+            const enterM = easeOutBack(Math.min(1, (su - 0.22) / 0.16));
+            drawPill(W / 2, 1160, 840, 260, `⚕️ ${sc.med}`, '#38bdf8', '#061826', '#e0f2fe', enterM);
+          }
+        }
+        drawFloatingWatermark(W, H, t, '#ffffff');
+      }
+
+      /* ===== 2) MAPA MENTAL RADIAL ===== */
+      function drawMindmapFrame(t) {
+        const W = 1080, H = 1920, u = t / state.duration;
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#07131d'); grad.addColorStop(1, '#02060a');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        for (let i = 0; i < 12; i++) {
+          const bx = (i * 173 + 90) % W, by = ((i * 239) - t * (16 + (i % 4) * 8)) % H;
+          const yy = by < 0 ? by + H : by;
+          ctx.fillStyle = 'rgba(56,189,248,0.07)'; ctx.beginPath(); ctx.arc(bx, yy, 24 + (i % 4) * 14, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+
+        drawChrome(W, H, u, { accent: '#38bdf8' }, '#ffffff');
+
+        const pts = splitPoints(state.body);
+        const groups = [];
+        for (let i = 0; i < pts.length; i += 3) groups.push(pts.slice(i, i + 3));
+        groups.push([state.cta || '¡Guárdalo!', state.medical || DEFAULT_MEDICAL_ADVICE]);
+
+        const gIdx = Math.min(groups.length - 1, Math.floor(u * groups.length));
+        const gu = (u * groups.length) - gIdx;
+        const nodes = groups[gIdx];
+
+        const cx = W / 2, cy = 910;
+        const positions = [
+          { x: cx - 265, y: cy - 330 }, { x: cx + 265, y: cy - 330 },
+          { x: cx - 265, y: cy + 330 }, { x: cx + 265, y: cy + 330 }
+        ];
+
+        nodes.forEach((txt, i) => {
+          const start = 0.08 + i * 0.16; if (gu < start) return;
+          triggerSound(`mm_${gIdx}_${i}`, true, () => playPop(480 + i * 70), t);
+          const p = easeOutBack(Math.min(1, (gu - start) / 0.16));
+          const pos = positions[i % positions.length];
+          const isAlert = /no\b|ninguno|espora|peligro|riesgo|difficile|alerta/i.test(txt);
+          const isGold = gIdx === groups.length - 1 && i === 0;
+
+          ctx.save();
+          ctx.strokeStyle = isAlert ? '#ef4444' : '#38bdf8'; ctx.lineWidth = 8; ctx.globalAlpha = Math.min(1, p);
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + (pos.x - cx) * p, cy + (pos.y - cy) * p); ctx.stroke();
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(pos.x, pos.y); ctx.scale(p, p);
+          ctx.fillStyle = isGold ? '#facc15' : (isAlert ? '#991b1b' : '#082032');
+          ctx.strokeStyle = isAlert ? '#fca5a5' : (isGold ? '#ffffff' : '#38bdf8'); ctx.lineWidth = 8;
+          ctx.beginPath(); ctx.arc(0, 0, 185, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = isGold ? '#0f172a' : '#ffffff';
+          ctx.font = '800 34px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const lines = wrapText(txt, 290, ctx.font).slice(0, 4);
+          lines.forEach((ln, li) => ctx.fillText(ln, 0, li * 42 - (lines.length - 1) * 21));
+          ctx.restore();
+        });
+
+        const centerPulse = 1 + Math.sin(t * 2.5) * 0.025;
+        ctx.save();
+        ctx.translate(cx, cy); ctx.scale(centerPulse, centerPulse);
+        ctx.fillStyle = '#0ea5e9'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.arc(0, 0, 172, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 38px "Space Grotesk", Inter, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const cLines = wrapText(state.title, 260, ctx.font).slice(0, 3);
+        cLines.forEach((ln, li) => ctx.fillText(ln, 0, li * 46 - (cLines.length - 1) * 23));
+        ctx.restore();
+
+        drawFloatingWatermark(W, H, t, '#ffffff');
+      }
+
+      /* ===== 3) BURBUJAS PROGRESIVAS ===== */
+      function drawBubblesFrame(t) {
+        const W = 1080, H = 1920, u = t / state.duration;
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#ecfdf5'); grad.addColorStop(1, '#a7f3d0');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        for (let i = 0; i < 14; i++) {
+          const bx = (i * 151 + 70) % W, by = ((i * 211) - t * (22 + (i % 3) * 10)) % H;
+          const yy = by < 0 ? by + H : by;
+          ctx.fillStyle = 'rgba(4,120,87,0.08)'; ctx.strokeStyle = 'rgba(4,120,87,0.18)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(bx, yy, 26 + (i % 4) * 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+
+        drawChrome(W, H, u, { accent: '#065f46' }, '#064e3b');
+
+        const pts = splitPoints(state.body);
+        const scenes = [{ main: state.title, sub: '¿Lo dominas?' }];
+        for (let i = 0; i < pts.length; i += 2) scenes.push({ main: pts[i], sub: pts[i + 1] || null });
+        scenes.push({ main: state.cta || 'Repaso clave', sub: state.medical || DEFAULT_MEDICAL_ADVICE });
+
+        const sIdx = Math.min(scenes.length - 1, Math.floor(u * scenes.length));
+        const su = (u * scenes.length) - sIdx;
+        const sc = scenes[sIdx];
+        triggerSound(`bub_${sIdx}`, su >= 0.02, () => playPop(520), t);
+
+        const pA = easeOutBack(Math.min(1, su / 0.16));
+        const isDanger = /mielin|rápida|rapida|peligro|no\b|grave/i.test(sc.main);
+
+        ctx.save();
+        ctx.translate(W / 2, sc.sub ? 700 : 920); ctx.scale(pA, pA);
+        ctx.fillStyle = isDanger ? '#991b1b' : '#ffffff';
+        ctx.strokeStyle = isDanger ? '#fecaca' : '#065f46'; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.arc(0, 0, 310, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = isDanger ? '#ffffff' : '#064e3b';
+        ctx.font = '900 48px "Space Grotesk", Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const mLines = wrapText(sc.main, 460, ctx.font).slice(0, 4);
+        mLines.forEach((ln, i) => ctx.fillText(ln, 0, i * 60 - (mLines.length - 1) * 30));
+        ctx.restore();
+
+        if (sc.sub && su > 0.24) {
+          triggerSound(`bub_${sIdx}_b`, true, () => playPop(680), t);
+          const pB = easeOutBack(Math.min(1, (su - 0.24) / 0.16));
+          const isWarn = /máx|max|alto|cuidado|3%|baja/i.test(sc.sub);
+          ctx.save();
+          ctx.translate(W / 2, 1230); ctx.scale(pB, pB);
+          ctx.fillStyle = isWarn ? '#facc15' : '#065f46';
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10;
+          ctx.beginPath(); ctx.arc(0, 0, 235, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = isWarn ? '#0f172a' : '#ffffff';
+          ctx.font = '800 38px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const sLines = wrapText(sc.sub, 340, ctx.font).slice(0, 4);
+          sLines.forEach((ln, i) => ctx.fillText(ln, 0, i * 48 - (sLines.length - 1) * 24));
+          ctx.restore();
+        }
+        drawFloatingWatermark(W, H, t, '#064e3b');
+      }
+
+      /* ===== 4) TARJETAS CON DESLIZAMIENTO ===== */
+      function drawSlideCardsFrame(t) {
+        const W = 1080, H = 1920, u = t / state.duration;
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#07121b'); grad.addColorStop(1, '#02060a');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56,189,248,0.12)'; ctx.lineWidth = 3;
+        for (let i = 0; i < 10; i++) {
+          const x = (i * 197 + 40) % W, y = ((i * 251) - t * 22) % H;
+          ctx.strokeRect(x, y < 0 ? y + H : y, 64 + (i % 3) * 26, 64 + (i % 3) * 26);
+        }
+        ctx.restore();
+
+        drawChrome(W, H, u, { accent: '#38bdf8' }, '#ffffff');
+
+        const pts = splitPoints(state.body);
+        const slides = [{ title: state.title, sub: '¿Lo reconoces?' }];
+        pts.forEach(pt => slides.push({ title: pt, sub: state.tpl.cat }));
+        slides.push({ title: state.cta || '¡Guárdalo!', sub: state.medical || DEFAULT_MEDICAL_ADVICE, final: true });
+
+        const sIdx = Math.min(slides.length - 1, Math.floor(u * slides.length));
+        const su = (u * slides.length) - sIdx;
+        const sc = slides[sIdx];
+        triggerSound(`sl_${sIdx}`, su >= 0.02, () => playWhoosh(), t);
+
+        let slideX = 0;
+        if (su < 0.14) slideX = (1 - easeOutCubic(su / 0.14)) * 980;
+        else if (su > 0.88 && sIdx < slides.length - 1) slideX = -easeOutCubic((su - 0.88) / 0.12) * 1080;
+
+        ctx.save();
+        ctx.translate(W / 2 + slideX, 0);
+        ctx.fillStyle = sc.final ? '#0ea5e9' : '#082032';
+        ctx.strokeStyle = sc.final ? '#ffffff' : '#38bdf8'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.roundRect(-455, 520, 910, 560, 44); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = sc.final ? '#051412' : '#ffffff';
+        ctx.font = '900 56px "Space Grotesk", Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const tLines = wrapText(sc.title, 790, ctx.font).slice(0, 5);
+        tLines.forEach((ln, i) => ctx.fillText(ln, 0, 800 + i * 70 - (tLines.length - 1) * 35));
+
+        if (sc.sub && su > 0.18) {
+          const pSub = easeOutBack(Math.min(1, (su - 0.18) / 0.16));
+          ctx.save();
+          ctx.translate(0, 1265); ctx.scale(pSub, pSub);
+          ctx.fillStyle = '#061826'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.roundRect(-430, -110, 860, 220, 36); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e0f2fe'; ctx.font = '700 38px Inter,sans-serif';
+          const sLines = wrapText(sc.sub, 760, ctx.font).slice(0, 3);
+          sLines.forEach((ln, i) => ctx.fillText(ln, 0, i * 48 - (sLines.length - 1) * 24));
+          ctx.restore();
+        }
+        ctx.restore();
+        drawFloatingWatermark(W, H, t, '#ffffff');
+      }
+
+      /* ===== 5) QUIZ / PÍLDORA ANIMADA ===== */
+      const bubbles = Array.from({ length: 18 }, (_, i) => ({ x: (i * 137) % 1080, y: (i * 211) % 1920, r: 22 + (i % 5) * 18, speed: 30 + (i % 4) * 18, phase: i * 1.1 }));
+      const confetti = Array.from({ length: 64 }, (_, i) => {
+        const ang = (i / 64) * Math.PI * 2 + (i % 3) * 0.15;
+        const spd = 280 + (i % 7) * 120;
+        const cols = ['#fde047', '#34d399', '#38bdf8', '#fb7185', '#ffffff', '#f97316'];
+        return { vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 220, size: 12 + (i % 4) * 5, rot: (i % 6) * 0.8, col: cols[i % cols.length] };
+      });
+      function drawQuizIcon(cx, cy, icon, scale, t) {
+        ctx.save();
+        ctx.translate(cx, cy + Math.sin(t * 3.0) * 12); ctx.scale(scale, scale); ctx.rotate(Math.sin(t * 2.1) * 0.08);
+        ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 12;
+        if (icon === 'bone') {
+          ctx.fillStyle = '#fef9c3'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 10;
+          ctx.beginPath(); ctx.roundRect(-115, -28, 230, 56, 26); ctx.fill(); ctx.stroke();
+          [[-115,-26],[-115,26],[115,-26],[115,26]].forEach(([bx,by]) => { ctx.beginPath(); ctx.arc(bx, by, 32, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+          ctx.shadowColor = 'transparent'; ctx.fillRect(-108, -23, 216, 46);
+        } else if (icon === 'heart') {
+          const pulse = 1 + Math.sin(t * 6.5) * 0.08; ctx.scale(pulse, pulse);
+          ctx.fillStyle = '#fb7185'; ctx.strokeStyle = '#881337'; ctx.lineWidth = 10;
+          ctx.beginPath(); ctx.moveTo(0, 75); ctx.bezierCurveTo(-125, -10, -110, -105, 0, -35); ctx.bezierCurveTo(110, -105, 125, -10, 0, 75); ctx.fill(); ctx.stroke();
+        } else if (icon === 'lungs') {
+          ctx.fillStyle = '#7dd3fc'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 9;
+          ctx.beginPath(); ctx.ellipse(-58, 12, 48, 86, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(58, 12, 48, 86, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#bae6fd'; ctx.fillRect(-12, -92, 24, 92); ctx.strokeRect(-12, -92, 24, 92);
+        } else if (icon === 'brain') {
+          ctx.fillStyle = '#f9a8d4'; ctx.strokeStyle = '#831843'; ctx.lineWidth = 9;
+          ctx.beginPath(); ctx.ellipse(-42, 0, 62, 74, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(42, 0, 62, 74, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0369a1'; ctx.lineWidth = 10;
+          ctx.beginPath(); ctx.moveTo(0, -105); ctx.bezierCurveTo(95, 10, 95, 105, 0, 105); ctx.bezierCurveTo(-95, 105, -95, 10, 0, -105); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      function drawQuizFrame(t) {
+        const W = 1080, H = 1920, D = state.duration, u = t / D, p = state.tpl.palette;
+        triggerSound('q_intro', u >= 0.01, () => playPop(420), t);
+        triggerSound('q_t3', u >= 0.34, () => playTick(false), t);
+        triggerSound('q_t2', u >= 0.42, () => playTick(false), t);
+        triggerSound('q_t1', u >= 0.50, () => playTick(true), t);
+        triggerSound('q_win', u >= 0.58, () => playWinChime(), t);
+
+        const grad = ctx.createLinearGradient(0, 0, W, H); grad.addColorStop(0, p.bg1); grad.addColorStop(1, p.bg2); ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+        ctx.save(); ctx.translate(W / 2, H * 0.44); ctx.rotate(t * 0.18);
+        for (let i = 0; i < 16; i++) { ctx.rotate((Math.PI * 2) / 16); ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.04)'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-140, -1500); ctx.lineTo(140, -1500); ctx.closePath(); ctx.fill(); }
+        ctx.restore();
+        bubbles.forEach(b => { let yy = (b.y - t * b.speed) % (H + 120); if (yy < -60) yy += H + 120; ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.arc(b.x + Math.sin(t * 1.3 + b.phase) * 28, yy, b.r, 0, Math.PI * 2); ctx.fill(); });
+        drawChrome(W, H, u, { accent: '#fde047' }, '#ffffff');
+
+        if (u < 0.16) {
+          const sc = easeOutBack(Math.min(1, u / 0.06));
+          drawQuizIcon(W / 2, 740, state.quizIcon, 1.45 * sc, t);
+          ctx.save(); ctx.translate(W / 2, 1080); ctx.scale(sc, sc); ctx.fillStyle = '#ffffff'; ctx.font = '900 76px "Space Grotesk", Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          wrapText('¿SABÍAS ESTE DATO MÉDICO?', W - 160, ctx.font).forEach((ln, i, arr) => ctx.fillText(ln, 0, i * 90 - (arr.length - 1) * 45));
+          ctx.restore();
+        } else if (u < 0.68) {
+          const qIn = easeOutBack(Math.min(1, (u - 0.16) / 0.05));
+          drawQuizIcon(W / 2, 385, state.quizIcon, 0.9 * qIn, t);
+          ctx.save(); ctx.translate(W / 2, 620); ctx.scale(qIn, qIn); ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.beginPath(); ctx.roundRect(-455, -110, 910, 220, 38); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.font = '900 50px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          wrapText(state.quizQ, 830, ctx.font).slice(0, 3).forEach((ln, i, arr) => ctx.fillText(ln, 0, i * 60 - (arr.length - 1) * 30));
+          ctx.restore();
+
+          const revealed = u >= 0.58;
+          state.opts.forEach((optText, i) => {
+            const appearU = 0.21 + i * 0.04; if (u < appearU) return;
+            const slideX = (1 - easeOutCubic(Math.min(1, (u - appearU) / 0.05))) * (i % 2 === 0 ? -420 : 420);
+            const isCorrect = i === Number(state.correctIdx);
+            ctx.save(); ctx.translate(W / 2 + slideX, 870 + i * 168);
+            let bg = 'rgba(15,23,42,0.86)', border = 'rgba(255,255,255,0.38)', txtCol = '#ffffff', sc = 1;
+            if (revealed) { if (isCorrect) { bg = '#10b981'; border = '#fde047'; txtCol = '#051412'; sc = 1 + Math.sin((u - 0.58) * 28) * 0.035; } else ctx.globalAlpha = 0.42; }
+            ctx.scale(sc, sc); ctx.fillStyle = bg; ctx.strokeStyle = border; ctx.lineWidth = isCorrect && revealed ? 8 : 4;
+            ctx.beginPath(); ctx.roundRect(-430, -64, 860, 128, 64); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = txtCol; ctx.font = '800 40px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText((revealed && isCorrect ? '✅ ' : '') + optText, 0, 2); ctx.restore();
+          });
+
+          if (u >= 0.34 && u < 0.58) {
+            const cp = (u - 0.34) / 0.24, num = Math.max(1, 3 - Math.floor(cp * 3));
+            ctx.save(); ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.beginPath(); ctx.arc(W / 2, 1495, 92, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 14; ctx.stroke();
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(W / 2, 1495, 92, -Math.PI / 2, -Math.PI / 2 + (1 - cp) * Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#fde047'; ctx.font = '900 88px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(num), W / 2, 1499); ctx.restore();
+          }
+          if (revealed) {
+            const ct = (u - 0.58) * D;
+            confetti.forEach(c => { ctx.save(); ctx.translate(W / 2 + c.vx * ct, 980 + c.vy * ct + 260 * ct * ct); ctx.rotate(c.rot + ct * 6); ctx.fillStyle = c.col; ctx.globalAlpha = Math.max(0, 1 - ct * 0.6); ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.65); ctx.restore(); });
+          }
+        } else if (u < 0.90) {
+          ctx.fillStyle = '#fde047'; ctx.font = '900 58px "Space Grotesk", Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('📌 DATOS CLAVE', W / 2, 330);
+          state.facts.slice(0, 4).forEach((fact, i) => {
+            const fu = 0.68 + i * 0.04; if (u < fu) return;
+            const sx = (1 - easeOutCubic(Math.min(1, (u - fu) / 0.045))) * (i % 2 === 0 ? -500 : 500);
+            ctx.save(); ctx.translate(W / 2 + sx, 450 + i * 245); ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.beginPath(); ctx.roundRect(-450, -90, 900, 180, 32); ctx.fill();
+            ctx.fillStyle = p.bg1; ctx.beginPath(); ctx.arc(-370, 0, 40, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.font = '900 40px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), -370, 2);
+            ctx.fillStyle = '#0f172a'; ctx.font = '800 36px Inter,sans-serif'; ctx.textAlign = 'left';
+            wrapText(fact, 700, ctx.font).slice(0, 2).forEach((ln, li, arr) => ctx.fillText(ln, -305, li * 46 - (arr.length - 1) * 23));
+            ctx.restore();
+          });
+        } else {
+          const sc = easeOutBack(Math.min(1, (u - 0.90) / 0.05));
+          drawQuizIcon(W / 2, 720, state.quizIcon, 1.35 * sc, t);
+          ctx.save(); ctx.translate(W / 2, 1080); ctx.scale(sc, sc); ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.roundRect(-430, -82, 860, 164, 82); ctx.fill();
+          ctx.fillStyle = '#111827'; ctx.font = '900 50px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((state.cta || '¡Guárdalo!').slice(0, 28), 0, 2); ctx.restore();
+        }
+        drawFloatingWatermark(W, H, t, '#ffffff');
+      }
+
+      /* ===== 6) TARJETA CLÁSICA ===== */
+      function drawCardFrame(t) {
+        const W = 1080, H = 1920, p = state.tpl.palette, u = t / state.duration;
+        const grad = ctx.createLinearGradient(0, 0, W, H); grad.addColorStop(0, p.bg1); grad.addColorStop(1, p.bg2); ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+        drawChrome(W, H, u, p, p.text);
+
+        ctx.save(); ctx.translate(0, Math.sin(t * 1.9) * 6);
+        ctx.fillStyle = p.card; ctx.strokeStyle = p.accent; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(64, 285, W - 128, 1120, 48); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = p.text; ctx.font = `900 76px "${p.font}",sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        const tLines = wrapText(state.title, W - 240, ctx.font).slice(0, 3);
+        tLines.forEach((ln, i) => ctx.fillText(ln, 118, 355 + i * 92));
+        let curY = 355 + tLines.length * 92 + 36;
+        ctx.fillStyle = p.accent; ctx.beginPath(); ctx.roundRect(118, curY, 240, 14, 7); ctx.fill(); curY += 48;
+        ctx.fillStyle = p.body; ctx.font = '700 48px Inter,sans-serif';
+        wrapText(state.body, W - 236, ctx.font).slice(0, 9).forEach((ln, i) => ctx.fillText(ln, 118, curY + i * 70));
+        ctx.restore();
+        drawFloatingWatermark(W, H, t, p.text);
+      }
+
+      function drawFrame(t) {
+        switch (state.activeAnim) {
+          case 'pills': return drawPillsFrame(t);
+          case 'mindmap': return drawMindmapFrame(t);
+          case 'bubbles': return drawBubblesFrame(t);
+          case 'slidecards': return drawSlideCardsFrame(t);
+          case 'quiz': return drawQuizFrame(t);
+          default: return drawCardFrame(t);
+        }
+      }
+
+      let lastTs = performance.now(), fpsFrames = 0, fpsAcc = 0;
+      function loop(ts) {
+        try {
+          const dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
+          if (state.playing) state.elapsed = (state.elapsed + dt) % state.duration;
+          drawFrame(state.elapsed);
+          timeLabel.textContent = `${state.elapsed.toFixed(1)} / ${state.duration}s`;
+          fpsFrames++; fpsAcc += dt;
+          if (fpsAcc >= 0.5) {
+            fpsBadge.textContent = `${ANIM_LABELS[state.activeAnim]} · ${Math.round(fpsFrames / fpsAcc)} FPS`;
+            fpsFrames = 0; fpsAcc = 0;
+          }
+        } catch (err) { console.error(err); }
+        requestAnimationFrame(loop);
+      }
+
+      // Controles
+      document.getElementById('btnPresent').onclick = () => {
+        state.presentMode = !state.presentMode;
+        appRoot.classList.toggle('present-mode', state.presentMode);
+        document.getElementById('btnPresent').textContent = state.presentMode ? '↩️ Salir Presentación' : '🖥️ Presentación Grande';
+      };
+      document.getElementById('btnAudio').onclick = () => {
+        state.audioOn = !state.audioOn;
+        document.getElementById('btnAudio').textContent = state.audioOn ? '🔊 Audio' : '🔇 Audio';
+        if (state.audioOn) {
+          initAudioGraph();
+          if (customAudio) customAudio.play().catch(() => {});
+          else playPop(520);
+        } else {
+          if (customAudio) customAudio.pause();
+          if (audioCtx) audioCtx.suspend();
+        }
+      };
+      document.getElementById('audioUpload').addEventListener('change', (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        initAudioGraph();
+        if (customAudio) customAudio.pause();
+        customAudio = new Audio(URL.createObjectURL(file));
+        customAudio.loop = true;
+        customAudio.crossOrigin = 'anonymous';
+        customSource = audioCtx.createMediaElementSource(customAudio);
+        customSource.connect(masterGain);
+        if (state.audioOn) customAudio.play().catch(() => {});
+        showToast('Audio MP3/WAV conectado (volumen alto)');
+      });
+      document.getElementById('btnCover').onclick = () => {
+        const a = document.createElement('a');
+        a.download = `wdl-salud-${state.tpl.id}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast('Portada PNG descargada');
+      };
+      document.getElementById('btnExport').onclick = () => {
+        if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+          showToast('Sin soporte MediaRecorder');
+          return;
+        }
+        // Activar audio y mezclador maestro automáticamente para grabar con sonido muy alto
+        state.audioOn = true;
+        document.getElementById('btnAudio').textContent = '🔊 Audio';
+        initAudioGraph();
+
+        const videoStream = canvas.captureStream(30);
+        const tracks = [...videoStream.getVideoTracks()];
+        if (audioDest && audioDest.stream.getAudioTracks().length > 0) {
+          tracks.push(...audioDest.stream.getAudioTracks());
+        }
+        const combinedStream = new MediaStream(tracks);
+
+        const preferredMimes = [
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm'
+        ];
+        const mime = preferredMimes.find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+        const rec = new MediaRecorder(combinedStream, {
+          mimeType: mime,
+          audioBitsPerSecond: 192000,
+          videoBitsPerSecond: 5000000
+        });
+        const chunks = [];
+        rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        rec.onstop = () => {
+          if (customAudio) { customAudio.pause(); customAudio.currentTime = 0; }
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
+          a.download = `wdl-salud-${state.activeAnim}-${state.tpl.id}-AUDIO.webm`;
+          a.click();
+          showToast('Video descargado con sonido ALTO ✅');
+        };
+
+        firedEvents.clear();
+        state.elapsed = 0;
+        state.playing = true;
+        if (customAudio) { customAudio.currentTime = 0; customAudio.play().catch(() => {}); }
+        rec.start();
+        showToast(`Grabando ${state.duration}s con audio alto...`);
+        setTimeout(() => rec.stop(), state.duration * 1000);
+      };
+      document.getElementById('btnWA').onclick = async () => {
+        drawFrame(state.elapsed); const shareText = inCaption.value, filename = `wdl-salud-${state.tpl.id}.png`;
+        canvas.toBlob(async (blob) => {
+          if (!blob) { window.open('https://wa.me/?text=' + encodeURIComponent(shareText), '_blank'); return; }
+          const file = new File([blob], filename, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: state.title, text: shareText }); showToast('Plantilla compartida ✅'); return; } catch (err) { if (err?.name === 'AbortError') return; } }
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); navigator.clipboard?.writeText(shareText); showToast('Plantilla descargada · Adjúntala en WhatsApp'); setTimeout(() => window.open('https://wa.me/?text=' + encodeURIComponent(shareText), '_blank'), 450);
+        }, 'image/png');
+      };
+
+      const apiModal = document.getElementById('apiModal');
+      document.getElementById('btnOpenApi').onclick = () => { const a = getApis(); document.getElementById('apiIgUser').value = a.igUser || ''; document.getElementById('apiIgToken').value = a.igToken || ''; document.getElementById('apiTtWebhook').value = a.ttWebhook || ''; document.getElementById('apiTtToken').value = a.ttToken || ''; apiModal.classList.add('open'); };
+      document.getElementById('btnCloseApi').onclick = () => apiModal.classList.remove('open');
+      document.getElementById('btnSaveApi').onclick = () => { localStorage.setItem(API_KEY, JSON.stringify({ igUser: document.getElementById('apiIgUser').value.trim(), igToken: document.getElementById('apiIgToken').value.trim(), ttWebhook: document.getElementById('apiTtWebhook').value.trim(), ttToken: document.getElementById('apiTtToken').value.trim() })); apiModal.classList.remove('open'); showToast('APIs guardadas'); };
+      document.getElementById('btnAutoIG').onclick = () => { navigator.clipboard?.writeText(inCaption.value); showToast('Caption copiado · Abriendo Instagram'); window.open('https://www.instagram.com/', '_blank'); };
+      document.getElementById('btnAutoTT').onclick = () => { navigator.clipboard?.writeText(inCaption.value); showToast('Caption copiado · Abriendo TikTok'); window.open('https://www.tiktok.com/upload', '_blank'); };
+
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.onclick = () => { document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active')); btn.classList.add('active'); document.getElementById('tab-' + btn.dataset.tab).classList.add('active'); });
+      document.getElementById('tplSearch').oninput = e => { state.search = e.target.value; renderTemplates(); };
+      document.getElementById('tipSearch').oninput = e => { state.tipSearch = e.target.value; renderTips(); };
+      document.getElementById('btnRandom').onclick = () => applyTemplate(TEMPLATES[Math.floor(Math.random() * TEMPLATES.length)]);
+      document.getElementById('btnPlayPause').onclick = e => { state.playing = !state.playing; e.target.textContent = state.playing ? '⏸️ Pausar' : '▶️ Reproducir'; };
+      document.getElementById('btnRestart').onclick = () => { firedEvents.clear(); state.elapsed = 0; };
+
+      inMotion.onchange = e => { state.motionMode = e.target.value; state.elapsed = 0; firedEvents.clear(); resolveAnimForTopic(false); buildCaption(); showToast(`Animación: ${ANIM_LABELS[state.activeAnim]}`); };
+      inDuration.onchange = e => { state.duration = Number(e.target.value); state.elapsed = 0; firedEvents.clear(); };
+      inQuizIcon.onchange = e => { state.quizIcon = e.target.value; };
+      inQuizQ.oninput = e => { state.quizQ = e.target.value; buildCaption(); };
+      inOptA.oninput = e => { state.opts[0] = e.target.value; };
+      inOptB.oninput = e => { state.opts[1] = e.target.value; };
+      inOptC.oninput = e => { state.opts[2] = e.target.value; };
+      inCorrect.onchange = e => { state.correctIdx = Number(e.target.value); };
+      inFacts.oninput = e => { state.facts = e.target.value.split('\n').map(s => s.trim()).filter(Boolean); buildCaption(); };
+      inTitle.oninput = e => { state.title = e.target.value; buildCaption(); };
+      inBody.oninput = e => { state.body = e.target.value; buildCaption(); };
+      inMedical.oninput = e => { state.medical = e.target.value; buildCaption(); };
+      inCta.oninput = e => { state.cta = e.target.value; buildCaption(); };
+      inHandle.oninput = e => { state.handle = e.target.value; };
+      document.getElementById('btnCopyCaption').onclick = () => { navigator.clipboard?.writeText(inCaption.value); showToast('Caption copiado'); };
+      document.getElementById('btnAddSched').onclick = () => { const arr = getSched(); arr.unshift({ title: state.activeAnim === 'quiz' ? state.quizQ : state.title, net: document.getElementById('schedNet').value, date: document.getElementById('schedDate').value || new Date().toISOString().slice(0, 16) }); localStorage.setItem(SCHED_KEY, JSON.stringify(arr)); renderSched(); showToast('Guardado en agenda'); };
+
+      renderChips(); renderTemplates(); renderTips(); renderSched(); syncInputs();
+      drawFrame(0);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
