@@ -1,0 +1,40 @@
+let animCycleIdx = 0;
+
+function pickNextAnim() {
+  // Rota de forma garantizada por las 5 animaciones sin repetir la anterior
+  animCycleIdx = (animCycleIdx + 1) % ANIM_STYLES.length;
+  return ANIM_STYLES[animCycleIdx];
+}
+
+function syncQuizFromTopic(title, body) {
+  const pts = splitPoints(body);
+  state.quizQ = `¿Qué es clave en: ${title}?`;
+  state.opts = [
+    `A) ${ (pts[0] || 'Dato principal').slice(0, 34) }`,
+    `B) ${ (pts[1] || 'Evaluación clínica').slice(0, 34) }`,
+    `C) Ignorar los signos de alarma`
+  ];
+  state.correctIdx = 0;
+  state.facts = pts.slice(0, 4);
+  if (state.facts.length < 4) {
+    state.facts.push(state.medical || DEFAULT_MEDICAL_ADVICE);
+  }
+  inQuizQ.value = state.quizQ;
+  inOptA.value = state.opts[0];
+  inOptB.value = state.opts[1];
+  inOptC.value = state.opts[2];
+  inCorrect.value = String(state.correctIdx);
+  inFacts.value = state.facts.join('\n');
+}
+
+function resolveAnimForTopic(forceNext = false) {
+  if (state.motionMode === 'random' || forceNext) {
+    state.activeAnim = pickNextAnim();
+  } else {
+    state.activeAnim = state.motionMode;
+  }
+  if (state.activeAnim === 'quiz') {
+    syncQuizFromTopic(state.title, state.body);
+  }
+  quizPanel.style.display = state.activeAnim === 'quiz' ? 'flex' : 'none';
+}
